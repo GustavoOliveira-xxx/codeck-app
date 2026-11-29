@@ -26,3 +26,5 @@ backups/
 *.iml
 .DS_Store
 *.clixml
+dist-lab/
+*.tsbuildinfo

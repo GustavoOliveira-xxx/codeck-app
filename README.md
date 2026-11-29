@@ -62,4 +62,5 @@ Defina `SPRING_PROFILES_ACTIVE=tidb` e `CODECK_DB_HOST`, `CODECK_DB_PORT`, `CODE
 - [docs/OPERACAO.md](docs/OPERACAO.md): ambientes, variáveis, integrações (Google, Stripe, e-mail, Web Push), deploy, logs, backup e restauração
 - [docs/EXECUCAO.md](docs/EXECUCAO.md): matriz de execução por linguagem e limites do executor
 - [docs/CHECKLIST-V1.md](docs/CHECKLIST-V1.md): status de cada critério de aceite e pendências
+- [docs/design-lab/README.md](docs/design-lab/README.md): laboratório de design (três direções para a mesma aula, rota `/design-lab`)
 - [CLAUDE.md](CLAUDE.md): instruções de manutenção e autoria para o Claude
