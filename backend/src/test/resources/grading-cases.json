@@ -1,0 +1,560 @@
+{
+ "description": "Casos compartilhados de correção: Grader.java, StudentViews.offlineKey e frontend/src/lib/grading.ts devem concordar.",
+ "cases": [
+  {
+   "exercise": {
+    "id": "t-mc",
+    "type": "multiple_choice",
+    "options": [
+     {
+      "id": "a",
+      "text": "x"
+     },
+     {
+      "id": "b",
+      "text": "y"
+     }
+    ],
+    "answer": "b"
+   },
+   "answer": "b",
+   "expected": true,
+   "offlineKey": {
+    "alg": "sha256",
+    "h": [
+     "815277208c01e634dc55f36c1e443a0f2de67e673bb4770c927d515e158e3c08"
+    ]
+   }
+  },
+  {
+   "exercise": {
+    "id": "t-mc",
+    "type": "multiple_choice",
+    "options": [
+     {
+      "id": "a",
+      "text": "x"
+     },
+     {
+      "id": "b",
+      "text": "y"
+     }
+    ],
+    "answer": "b"
+   },
+   "answer": "a",
+   "expected": false,
+   "offlineKey": {
+    "alg": "sha256",
+    "h": [
+     "815277208c01e634dc55f36c1e443a0f2de67e673bb4770c927d515e158e3c08"
+    ]
+   }
+  },
+  {
+   "exercise": {
+    "id": "t-tf",
+    "type": "true_false",
+    "answer": false
+   },
+   "answer": false,
+   "expected": true,
+   "offlineKey": {
+    "alg": "sha256",
+    "h": [
+     "ab637a02b2447779f38192f400da59d9e1fedb05999dd550042e9a7653289bf7"
+    ]
+   }
+  },
+  {
+   "exercise": {
+    "id": "t-tf",
+    "type": "true_false",
+    "answer": false
+   },
+   "answer": true,
+   "expected": false,
+   "offlineKey": {
+    "alg": "sha256",
+    "h": [
+     "ab637a02b2447779f38192f400da59d9e1fedb05999dd550042e9a7653289bf7"
+    ]
+   }
+  },
+  {
+   "exercise": {
+    "id": "t-fb",
+    "type": "fill_blank",
+    "code": "___ x = ___;",
+    "blanks": [
+     {
+      "accept": [
+       "int",
+       "long"
+      ],
+      "caseSensitive": true
+     },
+     {
+      "accept": [
+       "Dez Reais"
+      ]
+     }
+    ]
+   },
+   "answer": [
+    "  long ",
+    "dez   reais"
+   ],
+   "expected": true,
+   "offlineKey": {
+    "alg": "sha256",
+    "blanks": [
+     [
+      "942a7136e633a1d09b1e31e807b8f87cfd85a8c0d868e48aad7119d9222fb296",
+      "c19c1cdb5e165142f946b3d5e852c4bfdf620dba4a568ed59e685f3261129717"
+     ],
+     [
+      "d486b06282a2a5170cf27cfeb64d11f8f1a2f5ea0d5a68e271fe954b5cee00af"
+     ]
+    ]
+   }
+  },
+  {
+   "exercise": {
+    "id": "t-fb",
+    "type": "fill_blank",
+    "code": "___ x = ___;",
+    "blanks": [
+     {
+      "accept": [
+       "int",
+       "long"
+      ],
+      "caseSensitive": true
+     },
+     {
+      "accept": [
+       "Dez Reais"
+      ]
+     }
+    ]
+   },
+   "answer": [
+    "Int",
+    "dez reais"
+   ],
+   "expected": false,
+   "offlineKey": {
+    "alg": "sha256",
+    "blanks": [
+     [
+      "942a7136e633a1d09b1e31e807b8f87cfd85a8c0d868e48aad7119d9222fb296",
+      "c19c1cdb5e165142f946b3d5e852c4bfdf620dba4a568ed59e685f3261129717"
+     ],
+     [
+      "d486b06282a2a5170cf27cfeb64d11f8f1a2f5ea0d5a68e271fe954b5cee00af"
+     ]
+    ]
+   }
+  },
+  {
+   "exercise": {
+    "id": "t-fb",
+    "type": "fill_blank",
+    "code": "___ x = ___;",
+    "blanks": [
+     {
+      "accept": [
+       "int",
+       "long"
+      ],
+      "caseSensitive": true
+     },
+     {
+      "accept": [
+       "Dez Reais"
+      ]
+     }
+    ]
+   },
+   "answer": [
+    "int"
+   ],
+   "expected": false,
+   "offlineKey": {
+    "alg": "sha256",
+    "blanks": [
+     [
+      "942a7136e633a1d09b1e31e807b8f87cfd85a8c0d868e48aad7119d9222fb296",
+      "c19c1cdb5e165142f946b3d5e852c4bfdf620dba4a568ed59e685f3261129717"
+     ],
+     [
+      "d486b06282a2a5170cf27cfeb64d11f8f1a2f5ea0d5a68e271fe954b5cee00af"
+     ]
+    ]
+   }
+  },
+  {
+   "exercise": {
+    "id": "t-or",
+    "type": "order",
+    "items": [
+     {
+      "id": "l1",
+      "text": "a"
+     },
+     {
+      "id": "l2",
+      "text": "b"
+     },
+     {
+      "id": "l3",
+      "text": "c"
+     }
+    ],
+    "answer": [
+     "l2",
+     "l1",
+     "l3"
+    ]
+   },
+   "answer": [
+    "l2",
+    "l1",
+    "l3"
+   ],
+   "expected": true,
+   "offlineKey": {
+    "alg": "sha256",
+    "h": [
+     "e2ab146332af15e0d753d06949ce7777f7da2f90945dd22351a081378ce2367a"
+    ]
+   }
+  },
+  {
+   "exercise": {
+    "id": "t-or",
+    "type": "order",
+    "items": [
+     {
+      "id": "l1",
+      "text": "a"
+     },
+     {
+      "id": "l2",
+      "text": "b"
+     },
+     {
+      "id": "l3",
+      "text": "c"
+     }
+    ],
+    "answer": [
+     "l2",
+     "l1",
+     "l3"
+    ]
+   },
+   "answer": [
+    "l1",
+    "l2",
+    "l3"
+   ],
+   "expected": false,
+   "offlineKey": {
+    "alg": "sha256",
+    "h": [
+     "e2ab146332af15e0d753d06949ce7777f7da2f90945dd22351a081378ce2367a"
+    ]
+   }
+  },
+  {
+   "exercise": {
+    "id": "t-ma",
+    "type": "match",
+    "left": [
+     {
+      "id": "a",
+      "text": "A"
+     },
+     {
+      "id": "b",
+      "text": "B"
+     }
+    ],
+    "right": [
+     {
+      "id": "x",
+      "text": "X"
+     },
+     {
+      "id": "y",
+      "text": "Y"
+     }
+    ],
+    "answer": {
+     "a": "y",
+     "b": "x"
+    }
+   },
+   "answer": {
+    "b": "x",
+    "a": "y"
+   },
+   "expected": true,
+   "offlineKey": {
+    "alg": "sha256",
+    "h": [
+     "bd49b3a46b29bac3344bcd6bdcf750da2968aa83f6429e3b0082b4241863cadb"
+    ]
+   }
+  },
+  {
+   "exercise": {
+    "id": "t-ma",
+    "type": "match",
+    "left": [
+     {
+      "id": "a",
+      "text": "A"
+     },
+     {
+      "id": "b",
+      "text": "B"
+     }
+    ],
+    "right": [
+     {
+      "id": "x",
+      "text": "X"
+     },
+     {
+      "id": "y",
+      "text": "Y"
+     }
+    ],
+    "answer": {
+     "a": "y",
+     "b": "x"
+    }
+   },
+   "answer": {
+    "a": "x",
+    "b": "y"
+   },
+   "expected": false,
+   "offlineKey": {
+    "alg": "sha256",
+    "h": [
+     "bd49b3a46b29bac3344bcd6bdcf750da2968aa83f6429e3b0082b4241863cadb"
+    ]
+   }
+  },
+  {
+   "exercise": {
+    "id": "t-out",
+    "type": "output",
+    "code": "print(1)",
+    "accept": [
+     "1\n2",
+     "1\r\n2  "
+    ]
+   },
+   "answer": "1\n2\n\n",
+   "expected": true,
+   "offlineKey": {
+    "alg": "sha256",
+    "h": [
+     "f6da81e59fe3ba9c3d65cbfc4ce903304d6e1923ecb250afa4a481c4e4d77a20",
+     "f6da81e59fe3ba9c3d65cbfc4ce903304d6e1923ecb250afa4a481c4e4d77a20"
+    ]
+   }
+  },
+  {
+   "exercise": {
+    "id": "t-out",
+    "type": "output",
+    "code": "print(1)",
+    "accept": [
+     "1\n2",
+     "1\r\n2  "
+    ]
+   },
+   "answer": "1 \r\n2",
+   "expected": true,
+   "offlineKey": {
+    "alg": "sha256",
+    "h": [
+     "f6da81e59fe3ba9c3d65cbfc4ce903304d6e1923ecb250afa4a481c4e4d77a20",
+     "f6da81e59fe3ba9c3d65cbfc4ce903304d6e1923ecb250afa4a481c4e4d77a20"
+    ]
+   }
+  },
+  {
+   "exercise": {
+    "id": "t-out",
+    "type": "output",
+    "code": "print(1)",
+    "accept": [
+     "1\n2",
+     "1\r\n2  "
+    ]
+   },
+   "answer": "1\n 2",
+   "expected": false,
+   "offlineKey": {
+    "alg": "sha256",
+    "h": [
+     "f6da81e59fe3ba9c3d65cbfc4ce903304d6e1923ecb250afa4a481c4e4d77a20",
+     "f6da81e59fe3ba9c3d65cbfc4ce903304d6e1923ecb250afa4a481c4e4d77a20"
+    ]
+   }
+  },
+  {
+   "exercise": {
+    "id": "t-db",
+    "type": "debug",
+    "code": "a\nb\nc",
+    "bugLine": 2,
+    "options": [
+     {
+      "id": "a",
+      "text": "x"
+     },
+     {
+      "id": "b",
+      "text": "y"
+     }
+    ],
+    "answer": "a"
+   },
+   "answer": {
+    "line": 2,
+    "option": "a"
+   },
+   "expected": true,
+   "offlineKey": {
+    "alg": "sha256",
+    "h": [
+     "5938de86d91f23168e52a269aee539c415ba6aa696c0dcb4a5c887996f2db85a"
+    ]
+   }
+  },
+  {
+   "exercise": {
+    "id": "t-db",
+    "type": "debug",
+    "code": "a\nb\nc",
+    "bugLine": 2,
+    "options": [
+     {
+      "id": "a",
+      "text": "x"
+     },
+     {
+      "id": "b",
+      "text": "y"
+     }
+    ],
+    "answer": "a"
+   },
+   "answer": {
+    "line": 1,
+    "option": "a"
+   },
+   "expected": false,
+   "offlineKey": {
+    "alg": "sha256",
+    "h": [
+     "5938de86d91f23168e52a269aee539c415ba6aa696c0dcb4a5c887996f2db85a"
+    ]
+   }
+  },
+  {
+   "exercise": {
+    "id": "t-fc",
+    "type": "flowchart",
+    "nodes": [
+     {
+      "id": "n1",
+      "kind": "start",
+      "label": "s"
+     },
+     {
+      "id": "n2",
+      "kind": "decision",
+      "slot": true,
+      "label": "?"
+     }
+    ],
+    "edges": [],
+    "options": [
+     {
+      "id": "a",
+      "text": "x"
+     },
+     {
+      "id": "b",
+      "text": "y"
+     }
+    ],
+    "answer": {
+     "n2": "b"
+    }
+   },
+   "answer": {
+    "n2": "b"
+   },
+   "expected": true,
+   "offlineKey": {
+    "alg": "sha256",
+    "h": [
+     "665e789a088821cc571f04ded5988e103878002e821f60019399e70eae90318e"
+    ]
+   }
+  },
+  {
+   "exercise": {
+    "id": "t-fc",
+    "type": "flowchart",
+    "nodes": [
+     {
+      "id": "n1",
+      "kind": "start",
+      "label": "s"
+     },
+     {
+      "id": "n2",
+      "kind": "decision",
+      "slot": true,
+      "label": "?"
+     }
+    ],
+    "edges": [],
+    "options": [
+     {
+      "id": "a",
+      "text": "x"
+     },
+     {
+      "id": "b",
+      "text": "y"
+     }
+    ],
+    "answer": {
+     "n2": "b"
+    }
+   },
+   "answer": {
+    "n2": "a"
+   },
+   "expected": false,
+   "offlineKey": {
+    "alg": "sha256",
+    "h": [
+     "665e789a088821cc571f04ded5988e103878002e821f60019399e70eae90318e"
+    ]
+   }
+  }
+ ]
+}
