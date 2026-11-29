@@ -27,4 +27,5 @@ backups/
 .DS_Store
 *.clixml
 dist-lab/
+dist-lab2/
 *.tsbuildinfo

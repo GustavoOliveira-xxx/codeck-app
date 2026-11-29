@@ -1,0 +1,230 @@
+{
+ "course": {
+  "id": "html",
+  "version": 2,
+  "title": {
+   "pt-BR": "HTML",
+   "en": "HTML"
+  },
+  "lessons": 12
+ },
+ "module": {
+  "id": "html-m1",
+  "title": {
+   "pt-BR": "Estrutura",
+   "en": "Structure"
+  },
+  "lessons": [
+   {
+    "id": "html-estrutura",
+    "title": {
+     "pt-BR": "Estrutura de um documento HTML",
+     "en": "Structure of an HTML document"
+    },
+    "minutes": 6
+   },
+   {
+    "id": "html-texto",
+    "title": {
+     "pt-BR": "Títulos, parágrafos e ênfase",
+     "en": "Headings, paragraphs and emphasis"
+    },
+    "minutes": 6
+   },
+   {
+    "id": "html-links-imagens",
+    "title": {
+     "pt-BR": "Links e imagens",
+     "en": "Links and images"
+    },
+    "minutes": 7
+   }
+  ]
+ },
+ "unit": {
+  "id": "html-m1-u1",
+  "title": {
+   "pt-BR": "Primeira página",
+   "en": "First page"
+  }
+ },
+ "modules": [
+  {
+   "id": "html-m1",
+   "title": {
+    "pt-BR": "Estrutura",
+    "en": "Structure"
+   },
+   "lessons": 3
+  },
+  {
+   "id": "html-m2",
+   "title": {
+    "pt-BR": "Semântica",
+    "en": "Semantics"
+   },
+   "lessons": 3
+  },
+  {
+   "id": "html-m3",
+   "title": {
+    "pt-BR": "Formulários",
+    "en": "Forms"
+   },
+   "lessons": 3
+  },
+  {
+   "id": "html-m4",
+   "title": {
+    "pt-BR": "Acessibilidade",
+    "en": "Accessibility"
+   },
+   "lessons": 3
+  }
+ ],
+ "lesson": {
+  "id": "html-estrutura",
+  "title": {
+   "pt-BR": "Estrutura de um documento HTML",
+   "en": "Structure of an HTML document"
+  },
+  "objective": {
+   "pt-BR": "Montar o esqueleto de uma página: doctype, html, head, body, title e meta charset.",
+   "en": "Build the skeleton of a page: doctype, html, head, body, title and meta charset."
+  },
+  "minutes": 6,
+  "content": [
+   {
+    "type": "text",
+    "body": {
+     "pt-BR": "Toda página HTML segue o mesmo esqueleto. A primeira linha, `<!DOCTYPE html>`, avisa o navegador para usar o modo padrão de renderização. Logo depois vem o elemento `<html>`, que envolve todo o resto. O atributo `lang` informa o idioma principal do conteúdo.\n\nDentro de `<html>` há duas partes:\n\n- `<head>`: metadados, ou seja, informações **sobre** a página que não aparecem no corpo dela (codificação, título da aba, links para CSS).\n- `<body>`: o conteúdo visível, como títulos, parágrafos, imagens e links.",
+     "en": "Every HTML page follows the same skeleton. The first line, `<!DOCTYPE html>`, tells the browser to use standards rendering mode. Right after it comes the `<html>` element, which wraps everything else. Its `lang` attribute states the main language of the content.\n\nInside `<html>` there are two parts:\n\n- `<head>`: metadata, that is, information **about** the page that is not shown in its body (character encoding, tab title, links to CSS).\n- `<body>`: the visible content, such as headings, paragraphs, images and links."
+    }
+   },
+   {
+    "type": "code",
+    "language": "html",
+    "code": "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n  <head>\n    <meta charset=\"utf-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Minha primeira página</title>\n  </head>\n  <body>\n    <h1>Olá, mundo!</h1>\n    <p>Esta é a minha primeira página.</p>\n  </body>\n</html>",
+    "caption": {
+     "pt-BR": "Esqueleto completo de uma página HTML.",
+     "en": "Complete skeleton of an HTML page."
+    }
+   },
+   {
+    "type": "text",
+    "body": {
+     "pt-BR": "Três elementos do `<head>` aparecem em praticamente toda página:\n\n- `<meta charset=\"utf-8\">` define a codificação de caracteres. Coloque-o como primeiro item do `<head>`, assim acentos como \"ã\" e \"ç\" aparecem corretamente.\n- `<meta name=\"viewport\" ...>` faz a página se ajustar à largura de celulares.\n- `<title>` é o título mostrado na aba do navegador, nos favoritos e nos resultados de busca. Leitores de tela também o anunciam ao abrir a página.",
+     "en": "Three `<head>` elements show up in practically every page:\n\n- `<meta charset=\"utf-8\">` sets the character encoding. Make it the first item in `<head>` so accented characters such as \"ã\" and \"ç\" display correctly.\n- `<meta name=\"viewport\" ...>` makes the page fit the width of phones.\n- `<title>` is the title shown in the browser tab, in bookmarks and in search results. Screen readers also announce it when the page opens."
+    }
+   },
+   {
+    "type": "analogy",
+    "body": {
+     "pt-BR": "Pense em uma encomenda: o `<head>` é a etiqueta do pacote, com dados sobre o conteúdo (remetente, peso, tipo). O `<body>` é o que vem dentro da caixa, aquilo que a pessoa realmente vê ao abrir.",
+     "en": "Think of a parcel: `<head>` is the shipping label, with data about the contents (sender, weight, type). `<body>` is what is inside the box, the part people actually see when they open it."
+    }
+   },
+   {
+    "type": "tip",
+    "body": {
+     "pt-BR": "Indente os elementos aninhados (dois espaços por nível é comum). O navegador ignora a indentação, mas ela deixa claro quem está dentro de quem e evita erros de fechamento.",
+     "en": "Indent nested elements (two spaces per level is common). The browser ignores indentation, but it makes clear what is inside what and helps you avoid closing mistakes."
+    }
+   }
+  ],
+  "exercises": [
+   {
+    "id": "html-estrutura-ex1",
+    "type": "multiple_choice",
+    "difficulty": 1,
+    "prompt": {
+     "pt-BR": "Para que serve a linha `<!DOCTYPE html>` no início do arquivo?",
+     "en": "What is the `<!DOCTYPE html>` line at the top of the file for?"
+    }
+   },
+   {
+    "id": "html-estrutura-ex2",
+    "type": "match",
+    "difficulty": 1,
+    "prompt": {
+     "pt-BR": "Associe cada elemento à sua função.",
+     "en": "Match each element to its purpose."
+    }
+   },
+   {
+    "id": "html-estrutura-ex3",
+    "type": "fill_blank",
+    "difficulty": 2,
+    "prompt": {
+     "pt-BR": "Complete o esqueleto com os nomes que faltam.",
+     "en": "Fill in the missing names in the skeleton."
+    }
+   },
+   {
+    "id": "html-estrutura-ex4",
+    "type": "order",
+    "difficulty": 2,
+    "prompt": {
+     "pt-BR": "Coloque as linhas na ordem correta para formar um documento HTML válido.",
+     "en": "Put the lines in the right order to form a valid HTML document."
+    }
+   },
+   {
+    "id": "html-estrutura-ex5",
+    "type": "debug",
+    "difficulty": 3,
+    "prompt": {
+     "pt-BR": "O validador de HTML acusa um erro nesta página: um elemento está na parte errada do documento. Encontre a linha com problema e escolha a correção.",
+     "en": "The HTML validator reports an error on this page: one element is in the wrong part of the document. Find the faulty line and choose the fix."
+    },
+    "code": "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n  <head>\n    <meta charset=\"utf-8\">\n  </head>\n  <body>\n    <title>Receitas</title>\n    <h1>Receitas da vó</h1>\n  </body>\n</html>",
+    "language": "html",
+    "hint": {
+     "pt-BR": "Procure o elemento que descreve a página em vez de aparecer nela. Em qual das duas grandes partes do documento ficam essas informações?",
+     "en": "Look for the element that describes the page instead of appearing on it. Which of the two main parts of the document holds that information?"
+    },
+    "options": [
+     {
+      "id": "a",
+      "text": {
+       "pt-BR": "Mover `<title>Receitas</title>` para dentro do `<head>`",
+       "en": "Move `<title>Receitas</title>` inside `<head>`"
+      }
+     },
+     {
+      "id": "b",
+      "text": {
+       "pt-BR": "Trocar `<title>` por `<h2>`",
+       "en": "Replace `<title>` with `<h2>`"
+      }
+     },
+     {
+      "id": "c",
+      "text": {
+       "pt-BR": "Apagar a linha, pois o título é opcional",
+       "en": "Delete the line, since the title is optional"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "graderResponse": {
+  "bugLine": 7,
+  "correct": "a",
+  "explanation": {
+   "pt-BR": "`<title>` é um metadado: descreve a página e por isso pertence ao `<head>`. Os navegadores toleram o erro e ainda mostram esse título na aba, mas o documento fica inválido e outras ferramentas podem não encontrá-lo.",
+   "en": "`<title>` is metadata: it describes the page, so it belongs in `<head>`. Browsers tolerate the mistake and still show that title on the tab, but the document becomes invalid and other tools may not find it."
+  },
+  "feedback": {
+   "b": {
+    "pt-BR": "Isso criaria um título visível a mais e deixaria o documento sem `<title>`: a aba ficaria sem nome. O título do documento é papel do `<title>` no `<head>`.",
+    "en": "That would add another visible heading and leave the document without `<title>`: the tab would have no name. The document title is the job of `<title>` in `<head>`."
+   },
+   "c": {
+    "pt-BR": "O `<title>` é exigido para um documento válido e é usado por abas, favoritos, buscadores e leitores de tela.",
+    "en": "`<title>` is required for a valid document and is used by tabs, bookmarks, search engines and screen readers."
+   }
+  }
+ }
+}

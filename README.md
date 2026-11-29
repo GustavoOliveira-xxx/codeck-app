@@ -63,4 +63,5 @@ Defina `SPRING_PROFILES_ACTIVE=tidb` e `CODECK_DB_HOST`, `CODECK_DB_PORT`, `CODE
 - [docs/EXECUCAO.md](docs/EXECUCAO.md): matriz de execução por linguagem e limites do executor
 - [docs/CHECKLIST-V1.md](docs/CHECKLIST-V1.md): status de cada critério de aceite e pendências
 - [docs/design-lab/README.md](docs/design-lab/README.md): laboratório de design (três direções para a mesma aula, rota `/design-lab`)
+- [docs/design-lab-v2/README.md](docs/design-lab-v2/README.md): laboratório de design 2 (tema escuro, movimento, ofensiva e Zolack em GIF e 3D, rota `/design-lab/v2`)
 - [CLAUDE.md](CLAUDE.md): instruções de manutenção e autoria para o Claude

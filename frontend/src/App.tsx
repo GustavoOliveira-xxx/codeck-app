@@ -17,6 +17,7 @@ import { Demo } from './pages/Demo';
 const Lab = lazy(() => import('./pages/Lab'));
 const Admin = lazy(() => import('./pages/Admin'));
 const DesignLab = lazy(() => import('./design-lab/DesignLab'));
+const DesignLabV2 = lazy(() => import('./design-lab-v2/LabV2'));
 
 function Loading() {
   const { t } = useI18n();
@@ -36,6 +37,10 @@ function RequireAuth({ children, roles }: { children: ReactNode; roles?: string[
 export function App() {
   const loc = useLocation();
   // Laboratório de design: rota própria, fora da casca do app, sem login e sem gravar dados.
+  // Lab 2 (tema escuro, movimento e ofensiva) em /design-lab/v2; o lab 1 continua em /design-lab.
+  if (loc.pathname.startsWith('/design-lab/v2')) {
+    return <Suspense fallback={<Loading />}><DesignLabV2 /></Suspense>;
+  }
   if (loc.pathname.startsWith('/design-lab')) {
     return <Suspense fallback={<Loading />}><DesignLab /></Suspense>;
   }
