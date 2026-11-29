@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "html",
-  "version": 1,
+  "version": 2,
   "languages": [
     "pt-BR",
     "en"
@@ -44,8 +44,8 @@
     }
   ],
   "changelog": {
-    "pt-BR": "Primeira versão publicada do curso, com quatro módulos e avaliação final. A aula \"Estrutura de um documento HTML\" mantém o ID do protótipo.",
-    "en": "First published version of the course, with four modules and a final assessment. The \"Structure of an HTML document\" lesson keeps its prototype ID."
+    "pt-BR": "Correção no exercício de depuração da aula Estrutura de um documento HTML: o enunciado agora descreve o comportamento real dos navegadores com um `<title>` fora do `<head>`.",
+    "en": "Fix in the debugging exercise of the Structure of an HTML document lesson: the prompt now describes how browsers really handle a `<title>` outside `<head>`."
   },
   "levels": [
     {
@@ -531,12 +531,12 @@
                   "difficulty": 3,
                   "competency": "html-comp-documento",
                   "prompt": {
-                    "pt-BR": "Esta página mostra \"Receitas\" no lugar errado e a aba fica sem título. Encontre a linha com problema e escolha a correção.",
-                    "en": "This page shows \"Receitas\" in the wrong place and the tab has no title. Find the faulty line and choose the fix."
+                    "pt-BR": "O validador de HTML acusa um erro nesta página: um elemento está na parte errada do documento. Encontre a linha com problema e escolha a correção.",
+                    "en": "The HTML validator reports an error on this page: one element is in the wrong part of the document. Find the faulty line and choose the fix."
                   },
                   "explanation": {
-                    "pt-BR": "`<title>` é um metadado: ele descreve a página e por isso pertence ao `<head>`. No `<body>` ele está fora do lugar.",
-                    "en": "`<title>` is metadata: it describes the page, so it belongs in `<head>`. Inside `<body>` it is out of place."
+                    "pt-BR": "`<title>` é um metadado: descreve a página e por isso pertence ao `<head>`. Os navegadores toleram o erro e ainda mostram esse título na aba, mas o documento fica inválido e outras ferramentas podem não encontrá-lo.",
+                    "en": "`<title>` is metadata: it describes the page, so it belongs in `<head>`. Browsers tolerate the mistake and still show that title on the tab, but the document becomes invalid and other tools may not find it."
                   },
                   "code": "<!DOCTYPE html>\n<html lang=\"pt-BR\">\n  <head>\n    <meta charset=\"utf-8\">\n  </head>\n  <body>\n    <title>Receitas</title>\n    <h1>Receitas da vó</h1>\n  </body>\n</html>",
                   "language": "html",
@@ -556,8 +556,8 @@
                         "en": "Replace `<title>` with `<h2>`"
                       },
                       "feedback": {
-                        "pt-BR": "Isso criaria mais um título visível, mas a aba continuaria sem título. O título do documento é papel do `<title>` no `<head>`.",
-                        "en": "That would add another visible heading, but the tab would still have no title. The document title is the job of `<title>` in `<head>`."
+                        "pt-BR": "Isso criaria um título visível a mais e deixaria o documento sem `<title>`: a aba ficaria sem nome. O título do documento é papel do `<title>` no `<head>`.",
+                        "en": "That would add another visible heading and leave the document without `<title>`: the tab would have no name. The document title is the job of `<title>` in `<head>`."
                       }
                     },
                     {
@@ -623,7 +623,11 @@
                       ],
                       "answer": "a"
                     }
-                  ]
+                  ],
+                  "hint": {
+                    "pt-BR": "Procure o elemento que descreve a página em vez de aparecer nela. Em qual das duas grandes partes do documento ficam essas informações?",
+                    "en": "Look for the element that describes the page instead of appearing on it. Which of the two main parts of the document holds that information?"
+                  }
                 }
               ]
             },
