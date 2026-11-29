@@ -1,0 +1,9 @@
+{
+  "name": "codeck",
+  "private": true,
+  "description": "CodeCK, plataforma de aprendizado de programação da Conscious Knowledge (monorepo)",
+  "scripts": {
+    "content:check": "node scripts/validate-content.mjs",
+    "content:import": "node scripts/import-content.mjs"
+  }
+}
