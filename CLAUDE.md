@@ -1,0 +1,44 @@
+# Instruções para o Claude no CodeCK
+
+Produto: **CodeCK** (Conscious Knowledge). Textos de produto em PT-BR e inglês. Não use travessões em textos do produto, documentação ou mensagens ao proprietário.
+
+## Mapa do código
+
+- `backend/src/main/java/br/com/ck/codeck/`
+  - `identity/`: contas, sessões (cookie `codeck_session`, hash no banco), CSRF double-submit (`codeck_csrf` + `X-CSRF-Token`), papéis (`@RequireRole`), Google OIDC, e-mail (outbox local ou SMTP)
+  - `learner/`: identidade de estudante separada da conta; adoção do progresso anônimo (cookie `codeck_learner`); `/api/me/*`
+  - `content/`: contrato e validação (`ContentValidator`, espelhado em `scripts/validate-content.mjs`), versões imutáveis, publicação, modelos do estudante sem gabarito (`StudentViews`), catálogo e aulas
+  - `study/`: correção (`Grader`, normalização em `content/Answers`), tentativas idempotentes (`AttemptService`), prática, diagnóstico, sincronização
+  - `progress/`: progresso por aula (`lesson_progress`, chave do protótipo), desbloqueio, domínio, revisão espaçada, recomendação determinística
+  - `gamification/`: XP (chaves idempotentes), ofensiva por replay, conquistas, certificados, compartilhamento
+  - `notify/`: preferências, lembretes, Web Push (JDK puro)
+  - `privacy/`, `admin/`, `executor/` (cliente e Laboratório), `demo/` (comércio isolado, tabelas `demo_*`)
+- `backend/src/main/resources/db/migration`: Flyway. Nunca edite uma migração já aplicada; crie `V<n>__descricao`. Mantenha compatível com TiDB (sem `CREATE TABLE ... SELECT`, sem FKs obrigatórias) e com H2 em modo MySQL.
+- `frontend/src`: `pages/` (telas), `components/` (ExerciseView/Runner, editor, Zolack), `lib/` (api, offline IndexedDB por conta, sync, correção offline), `i18n/` (catálogos com fallback para pt-BR).
+- `executor/`: servidor HTTP sem dependências; cada execução roda em contêiner descartável.
+
+## Regras que não podem regredir
+
+1. Progresso: nunca rebaixar uma aula concluída; `lesson_progress (learner_id, lesson_id)` é a chave do protótipo.
+2. Idempotência: toda tentativa e evento usa `clientEventId`; XP usa `xp_events.event_key` único; ofensiva é recalculada a partir de `activity_days`.
+3. Isolamento: todo dado do estudante sai de `CurrentUser`; nunca aceite `learnerId`/`userId` vindo do cliente.
+4. Modelos do estudante não expõem `answer`, `accept`, `bugLine`, `feedback` nem testes ocultos.
+5. Comércio demo não altera acesso educacional e só aceita chaves `sk_test_`.
+6. Código de estudante só roda no executor isolado; a API nunca executa código.
+7. Segredos só no ambiente ou no cofre do provedor; `.env` e bancos locais ficam fora do Git.
+
+## Como produzir conteúdo
+
+1. Leia `docs/AUTORIA.md`. IDs estáveis e prefixados pelo curso; bilíngue; `variants` em ao menos metade dos exercícios; `code` sempre com `alternative`.
+2. Escreva ou edite `content/courses/<curso>.json`. Para mudar um curso publicado, aumente `version` e preencha `changelog`.
+3. Confira saídas e soluções executando o código (java, gcc, g++, python3, node; C# pela imagem do executor).
+4. Rode `npm run content:check` e `cd backend && ./mvnw test -Dtest=ContentFilesTest`.
+5. Publique sem rebuild: `node scripts/import-content.mjs <arquivo> --publish` (papel ADMIN) ou pela tela Administração. Na carga inicial, a API publica versões novas de `content/` automaticamente.
+6. Partes escritas separadamente: `node scripts/merge-course-parts.mjs content/courses/x.json content/parts/x-parte.json`.
+
+## Verificação antes de entregar
+
+- `cd backend && ./mvnw verify`
+- `cd frontend && npx tsc -b && npm test && npm run build`
+- Com API + executor + Vite no ar: `cd frontend && npm run e2e && node e2e/a11y.mjs`
+- Mudanças de SQL: repita os testes do backend contra TiDB (comando no job `backend-tidb` de `.github/workflows/ci.yml`).

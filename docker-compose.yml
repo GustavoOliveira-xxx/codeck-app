@@ -1,0 +1,31 @@
+# Ambiente local completo: TiDB local + API (perfil tidb) + executor. Para H2, rode só a API com ./mvnw spring-boot:run.
+# Uso: docker compose up --build   (antes: docker build -t codeck-exec-csharp:1 executor/images/csharp)
+services:
+  tidb:
+    image: pingcap/tidb:v8.5.1
+    ports: ["4000:4000"]
+  executor:
+    build: ./executor
+    environment:
+      CODECK_EXECUTOR_TOKEN: ${CODECK_EXECUTOR_TOKEN:-dev-executor-token}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock   # somente em desenvolvimento local
+      - /tmp:/tmp
+  api:
+    build: .
+    ports: ["8080:8080"]
+    depends_on: [tidb, executor]
+    environment:
+      SPRING_PROFILES_ACTIVE: tidb
+      CODECK_DB_HOST: tidb
+      CODECK_DB_PORT: "4000"
+      CODECK_DB_NAME: codeck
+      CODECK_DB_USER: root
+      CODECK_DB_PASSWORD: ""
+      CODECK_DB_SSL_MODE: DISABLED                   # TiDB local sem TLS; TiDB Cloud usa VERIFY_IDENTITY
+      CODECK_DB_CREATE_IF_MISSING: "true"
+      CODECK_PUBLIC_URL: http://localhost:8080
+      CODECK_EXECUTOR_URL: http://executor:8090
+      CODECK_EXECUTOR_TOKEN: ${CODECK_EXECUTOR_TOKEN:-dev-executor-token}
+      CODECK_SEED_ENABLED: "true"
+      CODECK_SEED_PASSWORD: ${CODECK_SEED_PASSWORD:-codeck-dev-123}
