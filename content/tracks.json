@@ -1,0 +1,404 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "tracks": [
+    {
+      "id": "logica",
+      "title": {
+        "pt-BR": "Lógica de programação",
+        "en": "Programming logic"
+      },
+      "description": {
+        "pt-BR": "Para quem está começando do zero. Você aprende variáveis, condições, laços, funções e estruturas de dados comparando três linguagens (Python, JavaScript e C), até chegar à sintaxe de Java. Ao final, terá a base para seguir qualquer outra trilha.",
+        "en": "For complete beginners. You learn variables, conditions, loops, functions and data structures by comparing three languages (Python, JavaScript and C), and finish with Java syntax. By the end, you'll have the foundation for any other track."
+      },
+      "steps": [
+        {
+          "courseId": "python",
+          "moduleId": "python-m1"
+        },
+        {
+          "courseId": "javascript",
+          "moduleId": "javascript-m1"
+        },
+        {
+          "courseId": "c",
+          "moduleId": "c-m1"
+        },
+        {
+          "courseId": "python",
+          "moduleId": "python-m2"
+        },
+        {
+          "courseId": "javascript",
+          "moduleId": "javascript-m2"
+        },
+        {
+          "courseId": "c",
+          "moduleId": "c-m2"
+        },
+        {
+          "courseId": "python",
+          "moduleId": "python-m3"
+        },
+        {
+          "courseId": "c",
+          "moduleId": "c-m3"
+        },
+        {
+          "courseId": "java",
+          "moduleId": "java-m1"
+        }
+      ]
+    },
+    {
+      "id": "front-end",
+      "title": {
+        "pt-BR": "Front-end",
+        "en": "Front-end"
+      },
+      "description": {
+        "pt-BR": "Construa interfaces web: estrutura e semântica com HTML, estilo e layout responsivo com CSS (flexbox e grid), interatividade com JavaScript e o DOM, formulários acessíveis e versionamento com Git.",
+        "en": "Build web interfaces: structure and semantics with HTML, styling and responsive layout with CSS (flexbox and grid), interactivity with JavaScript and the DOM, accessible forms and version control with Git."
+      },
+      "steps": [
+        {
+          "courseId": "html",
+          "moduleId": "html-m1"
+        },
+        {
+          "courseId": "html",
+          "moduleId": "html-m2"
+        },
+        {
+          "courseId": "css",
+          "moduleId": "css-m1"
+        },
+        {
+          "courseId": "javascript",
+          "moduleId": "javascript-m1"
+        },
+        {
+          "courseId": "javascript",
+          "moduleId": "javascript-m2"
+        },
+        {
+          "courseId": "git",
+          "moduleId": "git-m1"
+        },
+        {
+          "courseId": "git",
+          "moduleId": "git-m2"
+        },
+        {
+          "courseId": "css",
+          "moduleId": "css-m2"
+        },
+        {
+          "courseId": "css",
+          "moduleId": "css-m3"
+        },
+        {
+          "courseId": "css",
+          "moduleId": "css-m4"
+        },
+        {
+          "courseId": "html",
+          "moduleId": "html-m3"
+        },
+        {
+          "courseId": "javascript",
+          "moduleId": "javascript-m3"
+        },
+        {
+          "courseId": "javascript",
+          "moduleId": "javascript-m4"
+        },
+        {
+          "courseId": "html",
+          "moduleId": "html-m4"
+        }
+      ]
+    },
+    {
+      "id": "back-end",
+      "title": {
+        "pt-BR": "Back-end",
+        "en": "Back-end"
+      },
+      "description": {
+        "pt-BR": "Desenvolva a parte do sistema que roda no servidor: Java com orientação a objetos, coleções e exceções, bancos de dados com SQL, testes automatizados, acesso a dados com JDBC e APIs com Spring, tudo versionado com Git.",
+        "en": "Build the part of a system that runs on the server: object-oriented Java with collections and exceptions, databases with SQL, automated tests, data access with JDBC and APIs with Spring, all versioned with Git."
+      },
+      "steps": [
+        {
+          "courseId": "java",
+          "moduleId": "java-m1"
+        },
+        {
+          "courseId": "java",
+          "moduleId": "java-m2"
+        },
+        {
+          "courseId": "java",
+          "moduleId": "java-m3"
+        },
+        {
+          "courseId": "java",
+          "moduleId": "java-m4"
+        },
+        {
+          "courseId": "git",
+          "moduleId": "git-m1"
+        },
+        {
+          "courseId": "git",
+          "moduleId": "git-m2"
+        },
+        {
+          "courseId": "git",
+          "moduleId": "git-m3"
+        },
+        {
+          "courseId": "sql",
+          "moduleId": "sql-m1"
+        },
+        {
+          "courseId": "sql",
+          "moduleId": "sql-m2"
+        },
+        {
+          "courseId": "sql",
+          "moduleId": "sql-m3"
+        },
+        {
+          "courseId": "sql",
+          "moduleId": "sql-m4"
+        },
+        {
+          "courseId": "java",
+          "moduleId": "java-m7"
+        },
+        {
+          "courseId": "java",
+          "moduleId": "java-m8"
+        },
+        {
+          "courseId": "java",
+          "moduleId": "java-m9"
+        }
+      ]
+    },
+    {
+      "id": "full-stack",
+      "title": {
+        "pt-BR": "Full-stack",
+        "en": "Full-stack"
+      },
+      "description": {
+        "pt-BR": "Do navegador ao servidor: HTML, CSS, JavaScript e TypeScript no front-end, SQL para dados, Java com JDBC e Spring Boot no back-end e Git para colaborar. Uma visão completa de como uma aplicação web é construída.",
+        "en": "From browser to server: HTML, CSS, JavaScript and TypeScript on the front end, SQL for data, Java with JDBC and Spring Boot on the back end, and Git to collaborate. A complete view of how a web application is built."
+      },
+      "steps": [
+        {
+          "courseId": "html",
+          "moduleId": "html-m1"
+        },
+        {
+          "courseId": "css",
+          "moduleId": "css-m1"
+        },
+        {
+          "courseId": "javascript",
+          "moduleId": "javascript-m1"
+        },
+        {
+          "courseId": "javascript",
+          "moduleId": "javascript-m2"
+        },
+        {
+          "courseId": "javascript",
+          "moduleId": "javascript-m4"
+        },
+        {
+          "courseId": "javascript",
+          "moduleId": "javascript-m5"
+        },
+        {
+          "courseId": "git",
+          "moduleId": "git-m1"
+        },
+        {
+          "courseId": "git",
+          "moduleId": "git-m3"
+        },
+        {
+          "courseId": "typescript",
+          "moduleId": "typescript-m1"
+        },
+        {
+          "courseId": "typescript",
+          "moduleId": "typescript-m2"
+        },
+        {
+          "courseId": "sql",
+          "moduleId": "sql-m1"
+        },
+        {
+          "courseId": "sql",
+          "moduleId": "sql-m3"
+        },
+        {
+          "courseId": "sql",
+          "moduleId": "sql-m5"
+        },
+        {
+          "courseId": "java",
+          "moduleId": "java-m1"
+        },
+        {
+          "courseId": "java",
+          "moduleId": "java-m2"
+        },
+        {
+          "courseId": "java",
+          "moduleId": "java-m8"
+        },
+        {
+          "courseId": "java",
+          "moduleId": "java-m9"
+        },
+        {
+          "courseId": "git",
+          "moduleId": "git-m4"
+        }
+      ]
+    },
+    {
+      "id": "mobile",
+      "title": {
+        "pt-BR": "Mobile",
+        "en": "Mobile"
+      },
+      "description": {
+        "pt-BR": "Prepare-se para criar apps para celular. Esta trilha cobre a base web e PWA responsiva (HTML, CSS com layouts que se adaptam a telas pequenas, JavaScript e acessibilidade) e TypeScript, usados por muitas ferramentas de apps multiplataforma. Os módulos de desenvolvimento nativo estão em expansão.",
+        "en": "Get ready to build apps for phones. This track covers the responsive web and PWA foundation (HTML, CSS with layouts that adapt to small screens, JavaScript and accessibility) and TypeScript, which many cross-platform app tools use. Native development modules are coming soon."
+      },
+      "steps": [
+        {
+          "courseId": "html",
+          "moduleId": "html-m1"
+        },
+        {
+          "courseId": "html",
+          "moduleId": "html-m2"
+        },
+        {
+          "courseId": "css",
+          "moduleId": "css-m1"
+        },
+        {
+          "courseId": "css",
+          "moduleId": "css-m2"
+        },
+        {
+          "courseId": "css",
+          "moduleId": "css-m3"
+        },
+        {
+          "courseId": "javascript",
+          "moduleId": "javascript-m1"
+        },
+        {
+          "courseId": "javascript",
+          "moduleId": "javascript-m2"
+        },
+        {
+          "courseId": "git",
+          "moduleId": "git-m1"
+        },
+        {
+          "courseId": "javascript",
+          "moduleId": "javascript-m4"
+        },
+        {
+          "courseId": "javascript",
+          "moduleId": "javascript-m5"
+        },
+        {
+          "courseId": "typescript",
+          "moduleId": "typescript-m1"
+        },
+        {
+          "courseId": "typescript",
+          "moduleId": "typescript-m2"
+        },
+        {
+          "courseId": "html",
+          "moduleId": "html-m4"
+        }
+      ]
+    },
+    {
+      "id": "dados",
+      "title": {
+        "pt-BR": "Dados",
+        "en": "Data"
+      },
+      "description": {
+        "pt-BR": "Aprenda a trabalhar com dados: Python para manipular listas, dicionários e arquivos, SQL para consultar, filtrar, juntar e agregar tabelas, modelagem de bancos e transações, com seus scripts versionados no Git.",
+        "en": "Learn to work with data: Python to handle lists, dictionaries and files, SQL to query, filter, join and aggregate tables, database modeling and transactions, with your scripts versioned in Git."
+      },
+      "steps": [
+        {
+          "courseId": "python",
+          "moduleId": "python-m1"
+        },
+        {
+          "courseId": "python",
+          "moduleId": "python-m2"
+        },
+        {
+          "courseId": "python",
+          "moduleId": "python-m3"
+        },
+        {
+          "courseId": "git",
+          "moduleId": "git-m1"
+        },
+        {
+          "courseId": "git",
+          "moduleId": "git-m2"
+        },
+        {
+          "courseId": "sql",
+          "moduleId": "sql-m1"
+        },
+        {
+          "courseId": "sql",
+          "moduleId": "sql-m2"
+        },
+        {
+          "courseId": "sql",
+          "moduleId": "sql-m3"
+        },
+        {
+          "courseId": "sql",
+          "moduleId": "sql-m4"
+        },
+        {
+          "courseId": "python",
+          "moduleId": "python-m5"
+        },
+        {
+          "courseId": "sql",
+          "moduleId": "sql-m5"
+        },
+        {
+          "courseId": "sql",
+          "moduleId": "sql-m6"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,936 @@
+{
+  "schemaVersion": 1,
+  "id": "diagnostico-geral",
+  "version": 1,
+  "languages": [
+    "pt-BR",
+    "en"
+  ],
+  "questions": [
+    {
+      "id": "diag-variavel",
+      "type": "multiple_choice",
+      "difficulty": 1,
+      "competency": "familiaridade",
+      "prompt": {
+        "pt-BR": "Em programação, o que é uma **variável**?",
+        "en": "In programming, what is a **variable**?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "pt-BR": "Um nome que guarda um valor, que pode mudar durante o programa",
+            "en": "A name that holds a value, which can change while the program runs"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "pt-BR": "Um erro que aparece quando o programa roda",
+            "en": "An error that shows up when the program runs"
+          },
+          "feedback": {
+            "pt-BR": "Erros têm outros nomes, como exceções ou bugs. Variável é um espaço com nome para guardar dados.",
+            "en": "Errors go by other names, like exceptions or bugs. A variable is a named place to store data."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "pt-BR": "Um programa que traduz código para a máquina",
+            "en": "A program that translates code for the machine"
+          },
+          "feedback": {
+            "pt-BR": "Isso descreve um compilador ou interpretador.",
+            "en": "That describes a compiler or interpreter."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "pt-BR": "Uma tela do aplicativo",
+            "en": "A screen in the app"
+          },
+          "feedback": {
+            "pt-BR": "Telas fazem parte da interface; variáveis vivem dentro do código.",
+            "en": "Screens are part of the interface; variables live inside the code."
+          }
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "pt-BR": "Uma variável é como uma caixa com etiqueta: o nome identifica a caixa e o valor guardado pode ser lido ou trocado.",
+        "en": "A variable is like a labeled box: the name identifies the box, and the value inside can be read or replaced."
+      }
+    },
+    {
+      "id": "diag-silogismo",
+      "type": "true_false",
+      "difficulty": 1,
+      "competency": "logica",
+      "prompt": {
+        "pt-BR": "Todo gato é um mamífero. Mia é um gato. Então Mia é um mamífero.",
+        "en": "Every cat is a mammal. Mia is a cat. So Mia is a mammal."
+      },
+      "answer": true,
+      "explanation": {
+        "pt-BR": "Verdadeiro. Se a regra vale para todos os gatos e Mia é um gato, a regra vale para Mia. É uma dedução válida.",
+        "en": "True. If the rule holds for every cat and Mia is a cat, it holds for Mia. It's a valid deduction."
+      }
+    },
+    {
+      "id": "diag-ordem-cha",
+      "type": "order",
+      "difficulty": 1,
+      "competency": "algoritmos",
+      "prompt": {
+        "pt-BR": "Um algoritmo é uma sequência de passos. Ordene os passos para preparar uma xícara de chá.",
+        "en": "An algorithm is a sequence of steps. Put the steps in order to make a cup of tea."
+      },
+      "items": [
+        {
+          "id": "s1",
+          "text": {
+            "pt-BR": "Esquentar a água",
+            "en": "Heat the water"
+          }
+        },
+        {
+          "id": "s2",
+          "text": {
+            "pt-BR": "Colocar o sachê na xícara",
+            "en": "Put the tea bag in the cup"
+          }
+        },
+        {
+          "id": "s3",
+          "text": {
+            "pt-BR": "Despejar a água quente na xícara",
+            "en": "Pour the hot water into the cup"
+          }
+        },
+        {
+          "id": "s4",
+          "text": {
+            "pt-BR": "Esperar alguns minutos",
+            "en": "Wait a few minutes"
+          }
+        },
+        {
+          "id": "s5",
+          "text": {
+            "pt-BR": "Retirar o sachê",
+            "en": "Remove the tea bag"
+          }
+        }
+      ],
+      "answer": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5"
+      ],
+      "explanation": {
+        "pt-BR": "Cada passo depende do anterior: não dá para despejar água que ainda não esquentou nem retirar um sachê que não foi colocado. Programas funcionam assim também: a ordem importa.",
+        "en": "Each step depends on the one before: you can't pour water that isn't hot yet or remove a tea bag that was never put in. Programs work the same way: order matters."
+      }
+    },
+    {
+      "id": "diag-soma",
+      "type": "output",
+      "difficulty": 1,
+      "competency": "logica",
+      "prompt": {
+        "pt-BR": "O que este programa em Python mostra na tela?",
+        "en": "What does this Python program print?"
+      },
+      "code": "x = 3\ny = 4\nprint(x + y)",
+      "language": "python",
+      "accept": [
+        "7"
+      ],
+      "explanation": {
+        "pt-BR": "`x` vale 3 e `y` vale 4. `print(x + y)` mostra o resultado da soma, 7.",
+        "en": "`x` is 3 and `y` is 4. `print(x + y)` shows the result of the sum, 7."
+      }
+    },
+    {
+      "id": "diag-laco",
+      "type": "multiple_choice",
+      "difficulty": 1,
+      "competency": "familiaridade",
+      "prompt": {
+        "pt-BR": "Para que serve um **laço de repetição** (como `for` ou `while`)?",
+        "en": "What is a **loop** (like `for` or `while`) for?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "pt-BR": "Executar um bloco de instruções várias vezes",
+            "en": "Run a block of instructions several times"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "pt-BR": "Guardar um único valor",
+            "en": "Store a single value"
+          },
+          "feedback": {
+            "pt-BR": "Guardar valores é papel das variáveis.",
+            "en": "Storing values is what variables do."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "pt-BR": "Desligar o computador",
+            "en": "Shut down the computer"
+          },
+          "feedback": {
+            "pt-BR": "Laços controlam repetição dentro do programa.",
+            "en": "Loops control repetition inside the program."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "pt-BR": "Escolher entre dois caminhos uma única vez",
+            "en": "Choose between two paths a single time"
+          },
+          "feedback": {
+            "pt-BR": "Isso é uma condição (`if`). O laço repete.",
+            "en": "That's a condition (`if`). A loop repeats."
+          }
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "pt-BR": "Laços evitam escrever a mesma instrução muitas vezes: o bloco se repete enquanto uma condição for verdadeira ou para cada item de uma lista.",
+        "en": "Loops save you from writing the same instruction many times: the block repeats while a condition is true or for each item in a list."
+      }
+    },
+    {
+      "id": "diag-regra-nota",
+      "type": "fill_blank",
+      "difficulty": 1,
+      "competency": "logica",
+      "prompt": {
+        "pt-BR": "Regra: se a nota for maior ou igual a 7, o resultado é **aprovado**; caso contrário, **reprovado**. Com nota 7, o resultado é ___.",
+        "en": "Rule: if the grade is greater than or equal to 7, the result is **pass**; otherwise, **fail**. With a grade of 7, the result is ___."
+      },
+      "blanks": [
+        {
+          "accept": [
+            "aprovado",
+            "approved",
+            "pass",
+            "passed"
+          ]
+        }
+      ],
+      "explanation": {
+        "pt-BR": "\"Maior ou igual\" inclui o próprio 7. Como 7 >= 7 é verdadeiro, o resultado é aprovado.",
+        "en": "\"Greater than or equal\" includes 7 itself. Since 7 >= 7 is true, the result is pass."
+      }
+    },
+    {
+      "id": "diag-fluxo-voto",
+      "type": "flowchart",
+      "difficulty": 1,
+      "competency": "algoritmos",
+      "prompt": {
+        "pt-BR": "Complete o fluxograma que decide se uma pessoa pode votar (idade mínima de 16 anos).",
+        "en": "Complete the flowchart that decides whether a person can vote (minimum age 16)."
+      },
+      "nodes": [
+        {
+          "id": "n1",
+          "kind": "start",
+          "label": {
+            "pt-BR": "Início",
+            "en": "Start"
+          }
+        },
+        {
+          "id": "n2",
+          "kind": "io",
+          "label": {
+            "pt-BR": "Ler idade",
+            "en": "Read age"
+          }
+        },
+        {
+          "id": "n3",
+          "kind": "decision",
+          "label": "?",
+          "slot": true
+        },
+        {
+          "id": "n4",
+          "kind": "io",
+          "label": {
+            "pt-BR": "Mostrar \"pode votar\"",
+            "en": "Show \"can vote\""
+          }
+        },
+        {
+          "id": "n5",
+          "kind": "io",
+          "label": {
+            "pt-BR": "Mostrar \"não pode votar\"",
+            "en": "Show \"cannot vote\""
+          }
+        },
+        {
+          "id": "n6",
+          "kind": "end",
+          "label": {
+            "pt-BR": "Fim",
+            "en": "End"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "n1",
+          "to": "n2"
+        },
+        {
+          "from": "n2",
+          "to": "n3"
+        },
+        {
+          "from": "n3",
+          "to": "n4",
+          "label": {
+            "pt-BR": "sim",
+            "en": "yes"
+          }
+        },
+        {
+          "from": "n3",
+          "to": "n5",
+          "label": {
+            "pt-BR": "não",
+            "en": "no"
+          }
+        },
+        {
+          "from": "n4",
+          "to": "n6"
+        },
+        {
+          "from": "n5",
+          "to": "n6"
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "pt-BR": "idade >= 16?",
+            "en": "age >= 16?"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "pt-BR": "idade = 16",
+            "en": "age = 16"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "pt-BR": "idade < 16?",
+            "en": "age < 16?"
+          }
+        }
+      ],
+      "answer": {
+        "n3": "a"
+      },
+      "explanation": {
+        "pt-BR": "O losango faz uma pergunta de sim ou não. Com `idade >= 16?`, o caminho \"sim\" leva a \"pode votar\". `idade < 16?` inverteria os caminhos, e `idade = 16` não é uma pergunta.",
+        "en": "The diamond asks a yes-or-no question. With `age >= 16?`, the \"yes\" path leads to \"can vote\". `age < 16?` would flip the paths, and `age = 16` isn't a question."
+      }
+    },
+    {
+      "id": "diag-condicao-limite",
+      "type": "output",
+      "difficulty": 2,
+      "competency": "logica",
+      "prompt": {
+        "pt-BR": "O que este programa em Python mostra na tela?",
+        "en": "What does this Python program print?"
+      },
+      "code": "n = 5\nif n > 5:\n    print(\"A\")\nelse:\n    print(\"B\")",
+      "language": "python",
+      "accept": [
+        "B"
+      ],
+      "explanation": {
+        "pt-BR": "`5 > 5` é falso (5 não é maior que ele mesmo), então o programa executa o `else` e mostra `B`.",
+        "en": "`5 > 5` is false (5 isn't greater than itself), so the program runs the `else` branch and prints `B`."
+      }
+    },
+    {
+      "id": "diag-acumulador",
+      "type": "output",
+      "difficulty": 2,
+      "competency": "algoritmos",
+      "prompt": {
+        "pt-BR": "O que este programa em Python mostra na tela? (`range(1, 4)` gera 1, 2 e 3.)",
+        "en": "What does this Python program print? (`range(1, 4)` produces 1, 2 and 3.)"
+      },
+      "code": "total = 0\nfor i in range(1, 4):\n    total = total + i\nprint(total)",
+      "language": "python",
+      "accept": [
+        "6"
+      ],
+      "explanation": {
+        "pt-BR": "O laço soma 1, depois 2, depois 3 ao total: 0 + 1 + 2 + 3 = 6. O `print` fica fora do laço, então mostra só o resultado final.",
+        "en": "The loop adds 1, then 2, then 3 to the total: 0 + 1 + 2 + 3 = 6. The `print` is outside the loop, so it shows only the final result."
+      }
+    },
+    {
+      "id": "diag-funcao",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "competency": "familiaridade",
+      "prompt": {
+        "pt-BR": "O que é uma **função** em programação?",
+        "en": "What is a **function** in programming?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "pt-BR": "Um bloco de código com nome, que pode receber valores, fazer uma tarefa e devolver um resultado",
+            "en": "A named block of code that can take values, do a task and return a result"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "pt-BR": "Um tipo de variável que só guarda números",
+            "en": "A kind of variable that only stores numbers"
+          },
+          "feedback": {
+            "pt-BR": "Funções executam tarefas; não são um tipo de variável numérica.",
+            "en": "Functions perform tasks; they're not a kind of numeric variable."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "pt-BR": "O arquivo onde o programa é salvo",
+            "en": "The file the program is saved in"
+          },
+          "feedback": {
+            "pt-BR": "Um arquivo pode conter várias funções.",
+            "en": "A file can contain many functions."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "pt-BR": "Um erro de digitação no código",
+            "en": "A typo in the code"
+          },
+          "feedback": {
+            "pt-BR": "Erros de digitação causam erros de sintaxe, não funções.",
+            "en": "Typos cause syntax errors, not functions."
+          }
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "pt-BR": "Funções permitem reutilizar código: você escreve a tarefa uma vez e a chama sempre que precisar, com valores diferentes.",
+        "en": "Functions let you reuse code: you write the task once and call it whenever you need it, with different values."
+      }
+    },
+    {
+      "id": "diag-compilador",
+      "type": "multiple_choice",
+      "difficulty": 2,
+      "competency": "familiaridade",
+      "prompt": {
+        "pt-BR": "O que um **compilador** faz?",
+        "en": "What does a **compiler** do?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "pt-BR": "Traduz o código-fonte escrito por pessoas para uma forma que o computador consegue executar",
+            "en": "Translates source code written by people into a form the computer can run"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "pt-BR": "Desenha a interface do aplicativo",
+            "en": "Draws the app's interface"
+          },
+          "feedback": {
+            "pt-BR": "Interfaces são criadas por código e ferramentas de design, não pelo compilador.",
+            "en": "Interfaces are built with code and design tools, not by the compiler."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "pt-BR": "Guarda o histórico de versões do código",
+            "en": "Keeps the version history of the code"
+          },
+          "feedback": {
+            "pt-BR": "Isso é papel de um sistema de controle de versão, como o Git.",
+            "en": "That's the job of a version control system, like Git."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "pt-BR": "Conecta o computador à internet",
+            "en": "Connects the computer to the internet"
+          },
+          "feedback": {
+            "pt-BR": "Compiladores trabalham com código, não com redes.",
+            "en": "Compilers work with code, not networks."
+          }
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "pt-BR": "Linguagens como C e Java passam por compilação antes de rodar; outras, como Python, costumam ser executadas por um interpretador. Nos dois casos, o código precisa ser traduzido para a máquina.",
+        "en": "Languages like C and Java are compiled before they run; others, like Python, are usually run by an interpreter. Either way, the code has to be translated for the machine."
+      }
+    },
+    {
+      "id": "diag-e-logico",
+      "type": "true_false",
+      "difficulty": 2,
+      "competency": "logica",
+      "prompt": {
+        "pt-BR": "A expressão `(5 > 3) E (2 > 4)` é verdadeira.",
+        "en": "The expression `(5 > 3) AND (2 > 4)` is true."
+      },
+      "answer": false,
+      "explanation": {
+        "pt-BR": "Falso. No E lógico, as duas partes precisam ser verdadeiras. `5 > 3` é verdadeiro, mas `2 > 4` é falso, então o resultado é falso.",
+        "en": "False. With logical AND, both parts must be true. `5 > 3` is true, but `2 > 4` is false, so the result is false."
+      }
+    },
+    {
+      "id": "diag-tipos",
+      "type": "match",
+      "difficulty": 2,
+      "competency": "familiaridade",
+      "prompt": {
+        "pt-BR": "Associe cada valor ao seu tipo de dado mais comum.",
+        "en": "Match each value to its most common data type."
+      },
+      "left": [
+        {
+          "id": "a",
+          "text": "42"
+        },
+        {
+          "id": "b",
+          "text": "\"olá\""
+        },
+        {
+          "id": "c",
+          "text": "3.14"
+        },
+        {
+          "id": "d",
+          "text": "true"
+        }
+      ],
+      "right": [
+        {
+          "id": "w",
+          "text": {
+            "pt-BR": "número inteiro",
+            "en": "integer"
+          }
+        },
+        {
+          "id": "x",
+          "text": {
+            "pt-BR": "texto (string)",
+            "en": "text (string)"
+          }
+        },
+        {
+          "id": "y",
+          "text": {
+            "pt-BR": "número decimal",
+            "en": "decimal number"
+          }
+        },
+        {
+          "id": "z",
+          "text": {
+            "pt-BR": "booleano (verdadeiro ou falso)",
+            "en": "boolean (true or false)"
+          }
+        }
+      ],
+      "answer": {
+        "a": "w",
+        "b": "x",
+        "c": "y",
+        "d": "z"
+      },
+      "explanation": {
+        "pt-BR": "Números sem parte decimal são inteiros; com ponto, decimais. Aspas indicam texto, e `true`/`false` são os valores booleanos.",
+        "en": "Numbers with no decimal part are integers; with a point, decimals. Quotes mark text, and `true`/`false` are the boolean values."
+      }
+    },
+    {
+      "id": "diag-ordem-maior",
+      "type": "order",
+      "difficulty": 2,
+      "competency": "algoritmos",
+      "prompt": {
+        "pt-BR": "Ordene os passos de um algoritmo que encontra o maior número de uma lista.",
+        "en": "Put in order the steps of an algorithm that finds the largest number in a list."
+      },
+      "items": [
+        {
+          "id": "s1",
+          "text": {
+            "pt-BR": "Guardar o primeiro número da lista como maior",
+            "en": "Store the first number in the list as the largest"
+          }
+        },
+        {
+          "id": "s2",
+          "text": {
+            "pt-BR": "Para cada número seguinte da lista:",
+            "en": "For each following number in the list:"
+          }
+        },
+        {
+          "id": "s3",
+          "text": {
+            "pt-BR": "Se o número for maior que o maior guardado, guardar esse número como maior",
+            "en": "If the number is greater than the stored largest, store it as the largest"
+          }
+        },
+        {
+          "id": "s4",
+          "text": {
+            "pt-BR": "Mostrar o maior guardado",
+            "en": "Show the stored largest"
+          }
+        }
+      ],
+      "answer": [
+        "s1",
+        "s2",
+        "s3",
+        "s4"
+      ],
+      "explanation": {
+        "pt-BR": "Começa-se com um candidato, compara-se cada número com ele dentro de um laço e só no fim mostra-se o resultado. Mostrar antes do laço daria uma resposta incompleta.",
+        "en": "You start with a candidate, compare each number with it inside a loop and only show the result at the end. Showing it before the loop would give an incomplete answer."
+      }
+    },
+    {
+      "id": "diag-while-dobro",
+      "type": "output",
+      "difficulty": 3,
+      "competency": "algoritmos",
+      "prompt": {
+        "pt-BR": "O que este programa em Python mostra na tela?",
+        "en": "What does this Python program print?"
+      },
+      "code": "x = 1\nwhile x < 20:\n    x = x * 2\nprint(x)",
+      "language": "python",
+      "accept": [
+        "32"
+      ],
+      "explanation": {
+        "pt-BR": "`x` passa por 1, 2, 4, 8, 16 e 32. Quando vale 32, a condição `x < 20` fica falsa e o laço para. Repare que o último valor ultrapassa 20.",
+        "en": "`x` goes through 1, 2, 4, 8, 16 and 32. At 32, the condition `x < 20` becomes false and the loop stops. Note that the last value goes past 20."
+      }
+    },
+    {
+      "id": "diag-debug-media",
+      "type": "debug",
+      "difficulty": 3,
+      "competency": "algoritmos",
+      "prompt": {
+        "pt-BR": "Este programa deveria mostrar a média das três notas (8.0), mas mostra 12.0. Encontre a linha com erro e a correção.",
+        "en": "This program should print the average of the three grades (8.0), but it prints 12.0. Find the faulty line and the fix."
+      },
+      "code": "notas = [8, 6, 10]\nsoma = 0\nfor n in notas:\n    soma = soma + n\nmedia = soma / 2\nprint(media)",
+      "language": "python",
+      "bugLine": 5,
+      "options": [
+        {
+          "id": "a",
+          "text": "media = soma / len(notas)"
+        },
+        {
+          "id": "b",
+          "text": "media = soma * 3",
+          "feedback": {
+            "pt-BR": "Multiplicar aumenta o valor; a média divide a soma pela quantidade.",
+            "en": "Multiplying increases the value; an average divides the sum by the count."
+          }
+        },
+        {
+          "id": "c",
+          "text": "media = soma - 3",
+          "feedback": {
+            "pt-BR": "Subtrair a quantidade não calcula média.",
+            "en": "Subtracting the count doesn't compute an average."
+          }
+        },
+        {
+          "id": "d",
+          "text": "soma = soma + n + 1",
+          "feedback": {
+            "pt-BR": "A soma está correta (24); o problema está na divisão.",
+            "en": "The sum is correct (24); the problem is the division."
+          }
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "pt-BR": "A soma é 24 e há 3 notas, então a média é 24 / 3 = 8.0. Dividir por `len(notas)` funciona para listas de qualquer tamanho.",
+        "en": "The sum is 24 and there are 3 grades, so the average is 24 / 3 = 8.0. Dividing by `len(notas)` works for lists of any size."
+      }
+    },
+    {
+      "id": "diag-fluxo-contagem",
+      "type": "flowchart",
+      "difficulty": 3,
+      "competency": "algoritmos",
+      "prompt": {
+        "pt-BR": "Complete o fluxograma que mostra os números de 1 a 5.",
+        "en": "Complete the flowchart that shows the numbers from 1 to 5."
+      },
+      "nodes": [
+        {
+          "id": "n1",
+          "kind": "start",
+          "label": {
+            "pt-BR": "Início",
+            "en": "Start"
+          }
+        },
+        {
+          "id": "n2",
+          "kind": "process",
+          "label": "i = 1"
+        },
+        {
+          "id": "n3",
+          "kind": "decision",
+          "label": "?",
+          "slot": true
+        },
+        {
+          "id": "n4",
+          "kind": "io",
+          "label": {
+            "pt-BR": "Mostrar i",
+            "en": "Show i"
+          }
+        },
+        {
+          "id": "n5",
+          "kind": "process",
+          "label": "?",
+          "slot": true
+        },
+        {
+          "id": "n6",
+          "kind": "end",
+          "label": {
+            "pt-BR": "Fim",
+            "en": "End"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "n1",
+          "to": "n2"
+        },
+        {
+          "from": "n2",
+          "to": "n3"
+        },
+        {
+          "from": "n3",
+          "to": "n4",
+          "label": {
+            "pt-BR": "sim",
+            "en": "yes"
+          }
+        },
+        {
+          "from": "n4",
+          "to": "n5"
+        },
+        {
+          "from": "n5",
+          "to": "n3"
+        },
+        {
+          "from": "n3",
+          "to": "n6",
+          "label": {
+            "pt-BR": "não",
+            "en": "no"
+          }
+        }
+      ],
+      "options": [
+        {
+          "id": "a",
+          "text": "i <= 5?"
+        },
+        {
+          "id": "b",
+          "text": "i = i + 1"
+        },
+        {
+          "id": "c",
+          "text": "i = i - 1"
+        },
+        {
+          "id": "d",
+          "text": "i == 5?"
+        }
+      ],
+      "answer": {
+        "n3": "a",
+        "n5": "b"
+      },
+      "explanation": {
+        "pt-BR": "O laço continua enquanto `i <= 5` e soma 1 a cada volta. Com `i == 5?`, o fluxo pararia já no primeiro teste (1 não é 5); com `i = i - 1`, `i` nunca chegaria a 6 e o laço não terminaria.",
+        "en": "The loop keeps going while `i <= 5` and adds 1 each time around. With `i == 5?`, the flow would stop at the first test (1 isn't 5); with `i = i - 1`, `i` would never reach 6 and the loop would never end."
+      }
+    },
+    {
+      "id": "diag-consequente",
+      "type": "multiple_choice",
+      "difficulty": 3,
+      "competency": "logica",
+      "prompt": {
+        "pt-BR": "\"Se chove, a rua fica molhada.\" Você vê que a rua está molhada. O que se pode concluir com certeza?",
+        "en": "\"If it rains, the street gets wet.\" You see that the street is wet. What can you conclude for sure?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "pt-BR": "Nada sobre a chuva: a rua pode ter sido molhada por outro motivo",
+            "en": "Nothing about rain: the street may have gotten wet some other way"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "pt-BR": "Choveu",
+            "en": "It rained"
+          },
+          "feedback": {
+            "pt-BR": "A regra diz que chuva molha a rua, não que só a chuva molha. Uma mangueira também molharia.",
+            "en": "The rule says rain wets the street, not that only rain does. A hose would too."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "pt-BR": "Não choveu",
+            "en": "It didn't rain"
+          },
+          "feedback": {
+            "pt-BR": "Também não dá para afirmar isso; pode ter chovido.",
+            "en": "You can't claim that either; it may have rained."
+          }
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "pt-BR": "Da regra \"se A, então B\", saber que B aconteceu não garante A. Esse engano é comum ao escrever condições em programas.",
+        "en": "From the rule \"if A, then B\", knowing B happened doesn't guarantee A. This mistake is common when writing conditions in programs."
+      }
+    },
+    {
+      "id": "diag-pares",
+      "type": "output",
+      "difficulty": 3,
+      "competency": "logica",
+      "prompt": {
+        "pt-BR": "O que este programa em Python mostra na tela? (`range(5)` gera 0, 1, 2, 3 e 4; `%` é o resto da divisão.)",
+        "en": "What does this Python program print? (`range(5)` produces 0, 1, 2, 3 and 4; `%` is the remainder of division.)"
+      },
+      "code": "for i in range(5):\n    if i % 2 == 0:\n        print(i)",
+      "language": "python",
+      "accept": [
+        "0\n2\n4"
+      ],
+      "explanation": {
+        "pt-BR": "`i % 2 == 0` é verdadeiro para números pares. Entre 0 e 4, os pares são 0, 2 e 4, cada um em uma linha.",
+        "en": "`i % 2 == 0` is true for even numbers. From 0 to 4, the even ones are 0, 2 and 4, each on its own line."
+      }
+    },
+    {
+      "id": "diag-funcao-dobro",
+      "type": "output",
+      "difficulty": 3,
+      "competency": "familiaridade",
+      "prompt": {
+        "pt-BR": "O que este programa em Python mostra na tela?",
+        "en": "What does this Python program print?"
+      },
+      "code": "def dobro(n):\n    return n * 2\n\nprint(dobro(dobro(3)))",
+      "language": "python",
+      "accept": [
+        "12"
+      ],
+      "explanation": {
+        "pt-BR": "A chamada de dentro roda primeiro: `dobro(3)` devolve 6. Depois, `dobro(6)` devolve 12.",
+        "en": "The inner call runs first: `dobro(3)` returns 6. Then `dobro(6)` returns 12."
+      }
+    },
+    {
+      "id": "diag-troca",
+      "type": "fill_blank",
+      "difficulty": 3,
+      "competency": "algoritmos",
+      "prompt": {
+        "pt-BR": "Para trocar os valores de `a` e `b`, usamos uma variável auxiliar. Complete a última linha.",
+        "en": "To swap the values of `a` and `b`, we use a helper variable. Complete the last line."
+      },
+      "code": "aux = a\na = b\nb = ___",
+      "language": "python",
+      "blanks": [
+        {
+          "accept": [
+            "aux"
+          ],
+          "caseSensitive": true
+        }
+      ],
+      "explanation": {
+        "pt-BR": "`aux` guarda o valor original de `a` antes que ele seja sobrescrito por `b`. Por isso `b` recebe `aux`. Escrever `b = a` daria a `b` o próprio valor de `b`.",
+        "en": "`aux` keeps `a`'s original value before it's overwritten by `b`. That's why `b` gets `aux`. Writing `b = a` would give `b` its own value back."
+      }
+    }
+  ]
+}

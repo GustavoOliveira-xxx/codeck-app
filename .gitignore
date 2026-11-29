@@ -1,0 +1,28 @@
+# Build
+target/
+node_modules/
+dist/
+*.log
+coverage/
+playwright-report/
+test-results/
+
+# Local data (H2, backups) and secrets
+data/
+*.mv.db
+*.trace.db
+.env
+.env.*
+!.env.example
+*.secret
+*.pem.key
+backend/tidb-local.properties
+backend/*.enc
+backups/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.DS_Store
+*.clixml
