@@ -1,0 +1,101 @@
+/* Proposta 3: Oficina do Zolack. Linguagem própria do CodeCK: placas, visor do personagem, dourado de atenção. */
+.p-workshop {
+  --black: #14101c; --plum: #2a1840; --violet: #5a1e9c; --violet-2: #7b3fd0; --gold: #f2b705; --gold-deep: #8a6100; --cream: #fbf8f2; --steel: #e9e4ef;
+  --ok: #146c3a; --bad: #a3231a;
+  background: var(--steel); color: var(--black); min-height: 100%; display: flex; flex-direction: column;
+  font-family: "Chakra Petch", "Segoe UI", system-ui, sans-serif; font-size: 16px; line-height: 1.5; font-variant-ligatures: none;
+}
+.p-workshop :focus-visible { outline: 3px solid #0a66d6; outline-offset: 3px; }
+.p-workshop code { font-family: "JetBrains Mono", monospace; font-size: .9em; background: #fff; padding: 0 4px; border: 1px solid #cfc6db; }
+.w-app { flex: 1; display: flex; flex-direction: column; }
+.p-workshop code { font-variant-ligatures: none; }
+.w-label { font: 700 .74rem "Chakra Petch", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--violet); margin: 0; }
+.w-top { display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: var(--black); color: #fff; border-bottom: 4px solid var(--gold); }
+.w-brand { display: flex; align-items: center; gap: 10px; background: none; border: 0; color: #fff; font: 700 1.2rem "Chakra Petch", sans-serif; letter-spacing: .04em; cursor: pointer; }
+.w-nav { display: flex; gap: 6px; margin-left: 20px; }
+.w-nav a { display: flex; align-items: center; gap: 8px; color: #d8cfe6; text-decoration: none; padding: 8px 12px; min-height: 44px; border: 2px solid transparent; font-weight: 600; }
+.w-nav a[aria-current="page"] { color: var(--black); background: var(--gold); border-color: var(--gold); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.w-bell { margin-left: auto; display: flex; align-items: center; gap: 4px; background: var(--plum); color: #fff; border: 2px solid #4a3666; min-height: 44px; min-width: 44px; padding: 0 10px; font: 700 .85rem "Chakra Petch"; cursor: pointer; }
+.w-gold { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 22px; background: var(--gold); color: var(--black); border: 3px solid var(--black); font: 700 1.05rem "Chakra Petch", sans-serif; letter-spacing: .02em; cursor: pointer; box-shadow: 4px 4px 0 var(--black); }
+.w-gold:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--black); }
+.w-gold:disabled { opacity: .6; }
+.w-outline { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px 18px; background: #fff; color: var(--black); border: 3px solid var(--black); font: 700 1rem "Chakra Petch", sans-serif; cursor: pointer; }
+.w-linkbtn { background: none; border: 0; padding: 8px 0; min-height: 44px; color: var(--gold); font: 700 .98rem "Chakra Petch"; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; text-align: left; }
+
+/* Aprender */
+.w-home { padding: 24px 20px 48px; max-width: 1120px; width: 100%; margin: 0 auto; display: grid; gap: 20px; }
+.w-hero { position: relative; display: grid; grid-template-columns: 1fr; background: var(--plum); color: #fff; border: 4px solid var(--black); box-shadow: 8px 8px 0 var(--black); overflow: hidden; padding: 24px; }
+.w-hero::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 6px); pointer-events: none; }
+.w-hero .w-label { color: var(--gold); }
+.w-hero h1 { font-size: 2.4rem; line-height: 1.05; margin: 6px 0 8px; }
+.w-where { margin: 0 0 6px; color: #e4dbf2; }
+.w-diag { border-left: 4px solid var(--gold); padding-left: 12px; margin: 12px 0 18px; max-width: 46ch; }
+.w-hero-text { position: relative; z-index: 1; }
+.w-hero-zolack { display: none; }
+.w-gauge { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; background: #fff; border: 3px solid var(--black); padding: 14px 18px; }
+.w-gauge ol { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.w-gauge li { width: 34px; height: 40px; border: 3px solid var(--black); display: grid; place-items: center; font-weight: 700; background: #fff; }
+.w-gauge li.on { background: var(--violet); color: #fff; }
+.w-gauge li.today { border-style: dashed; }
+.w-gauge p { margin: 0; }
+.w-drawers { background: #fff; border: 3px solid var(--black); padding: 16px 18px; }
+.w-drawers h2 { font-size: 1.1rem; margin: 0 0 10px; text-transform: uppercase; letter-spacing: .08em; }
+.w-drawers ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.w-drawers li { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; padding: 8px 10px; background: var(--steel); border: 2px solid var(--black); font-weight: 600; }
+.w-drawers b { font-family: "JetBrains Mono", monospace; }
+.w-plate { background: var(--black); color: var(--gold); font: 700 .85rem "JetBrains Mono", monospace; text-align: center; padding: 6px 0; }
+.w-review { display: flex; gap: 8px; align-items: center; margin: 12px 0 0; font-weight: 600; }
+
+/* Aula */
+.w-lessonbar { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; padding: 10px 20px; background: var(--plum); color: #fff; }
+.w-lessonbar p { margin: 0; font-weight: 700; font-size: 1.05rem; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.w-lessonbar .w-label { color: var(--gold); }
+.w-plates { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.w-plates li { width: 34px; height: 30px; display: grid; place-items: center; border: 2px solid #8f7bb0; color: #d8cfe6; font: 700 .9rem "JetBrains Mono", monospace; }
+.w-plates li.done { background: var(--gold); border-color: var(--gold); color: var(--black); }
+.w-plates li.current { border: 3px solid #fff; color: #fff; }
+.w-bench { display: grid; grid-template-columns: 1fr; gap: 20px; padding: 20px; max-width: 1280px; width: 100%; margin: 0 auto; }
+.w-work { min-width: 0; }
+.w-task h1 { font-size: 2rem; margin: 4px 0 6px; }
+.w-task p { max-width: 70ch; }
+.w-editor { border: 4px solid var(--black); box-shadow: 6px 6px 0 var(--black); background: var(--cream); }
+.w-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0 10px; }
+.w-meters { list-style: none; padding: 0; margin: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+.w-meters li { display: flex; gap: 6px; align-items: center; border: 2px solid var(--black); padding: 4px 10px; background: #fff; font-weight: 600; font-size: .92rem; }
+.w-meters li.fail { border-style: dashed; color: var(--bad); }
+.w-meters li.pass { color: var(--ok); }
+.w-rail { display: grid; gap: 12px; align-content: start; }
+/* Moldura do visor: mesma silhueta chanfrada da tela do peito do Zolack. */
+.w-visor { --c: 22px; padding: 10px; background: linear-gradient(160deg, #7b3fd0, #3b1670); clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c)); }
+.w-visor-screen { --c: 16px; background: #0d1622; color: #e8f4ff; padding: 18px 20px; min-height: 150px; clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c)); background-image: repeating-linear-gradient(0deg, rgba(160,210,255,.06) 0 1px, transparent 1px 4px); font-size: 1rem; }
+.w-visor-screen p { margin: 0 0 8px; }
+.w-visor-title { font: 700 .82rem "Chakra Petch"; letter-spacing: .14em; text-transform: uppercase; color: #9fd3ff; }
+.w-visor-error .w-visor-title { color: #ffb4ab; }
+.w-visor-hint .w-visor-title, .w-visor-hint .w-linkbtn, .w-visor-error .w-linkbtn { color: var(--gold); }
+.w-visor-done .w-visor-title { color: #8be0a4; }
+.w-rail-zolack { justify-self: center; width: 200px; height: auto; margin-top: -8px; }
+.w-progress { background: #fff; border: 3px solid var(--black); padding: 14px; }
+.w-progress p { margin: 0 0 10px; }
+
+@container (min-width: 900px) {
+  .w-hero { grid-template-columns: 1fr 300px; align-items: end; padding: 32px 36px 0; }
+  .w-hero-text { padding-bottom: 32px; }
+  .w-hero h1 { font-size: 3.2rem; }
+  .w-hero-zolack { display: block; width: 300px; height: auto; margin-bottom: -40px; }
+  .w-bench { grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; padding: 24px 28px; }
+  .w-rail { position: sticky; top: 16px; }
+}
+@container (max-width: 560px) {
+  .w-top { padding: 8px 12px; gap: 8px; flex-wrap: wrap; }
+  .w-nav { order: 3; width: 100%; margin: 0; justify-content: space-between; }
+  .w-nav a { flex-direction: column; gap: 2px; padding: 6px 4px; font-size: .74rem; flex: 1; align-items: center; }
+  .w-nav a[aria-current="page"] { clip-path: none; }
+  .w-home, .w-bench { padding: 14px 12px; }
+  .w-hero { padding: 18px; box-shadow: 5px 5px 0 var(--black); }
+  .w-hero h1 { font-size: 1.9rem; }
+  .w-rail-zolack { display: none; }
+  .w-visor-screen { min-height: 0; padding: 12px 14px; font-size: .95rem; }
+  .w-editor .cm-editor { font-size: 15px !important; }
+}
+.w-visor-screen code { background: #1c2a3d; color: #ffe08a; border-color: #2d4360; }
+.w-visor-screen strong { color: #ffe08a; }

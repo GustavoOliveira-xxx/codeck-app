@@ -1,0 +1,113 @@
+/* Proposta 1: Manual de campo. Publicação técnica: papel, tinta, uma coluna de leitura, índice na margem. */
+.p-manual {
+  --ink: #1d1a16; --ink-2: #4f463b; --paper: #faf6ee; --sheet: #fffdf8; --rule: #d9d0c2; --accent: #3b1d6e; --mark: #8a5a00;
+  --ok: #17603a; --bad: #9b1c14;
+  background: var(--paper); color: var(--ink); min-height: 100%; display: flex; flex-direction: column;
+  font-family: "Newsreader", "Iowan Old Style", Georgia, serif; font-size: 18px; line-height: 1.6;
+}
+.p-manual :focus-visible { outline: 3px solid #0a66d6; outline-offset: 3px; border-radius: 2px; }
+.p-manual code, .p-manual pre { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .86em; }
+.p-manual :not(pre) > code { background: #f0e9dc; padding: 0 4px; border-radius: 3px; overflow-wrap: anywhere; font-variant-ligatures: none; }
+.p-manual pre code { font-variant-ligatures: none; }
+.p-manual h1 { font-size: 2.3rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.12; margin: .2em 0 .3em; }
+.p-manual h2 { font-size: 1.35rem; font-weight: 600; margin: 2em 0 .6em; padding-top: .6em; border-top: 1px solid var(--rule); display: flex; gap: .6em; align-items: baseline; }
+.p-manual h2 span { font-family: "IBM Plex Mono", monospace; font-size: .8rem; color: var(--ink-2); }
+.p-manual h3 { font-size: 1.2rem; font-weight: 600; margin: .4em 0; }
+.p-manual a, .p-manual .m-link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.m-kicker { font-family: "IBM Plex Mono", monospace; font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 .3em; }
+.m-small { font-size: .85rem; color: var(--ink-2); }
+.m-mast { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 24px; padding: 14px 28px; border-bottom: 2px solid var(--ink); background: var(--sheet); }
+.m-wordmark { background: none; border: 0; font: 600 1.35rem "Newsreader", Georgia, serif; color: var(--ink); cursor: pointer; padding: 0; text-align: left; }
+.m-wordmark span { font-style: italic; font-weight: 400; color: var(--ink-2); font-size: 1rem; margin-left: 6px; }
+.m-nav { display: flex; gap: 20px; justify-self: end; flex-wrap: wrap; }
+.m-nav a { color: var(--ink); text-decoration: none; font-size: 1rem; padding: 8px 0; border-bottom: 2px solid transparent; }
+.m-nav a[aria-current="page"] { border-color: var(--ink); }
+.m-count { font-family: "IBM Plex Mono", monospace; font-size: .75rem; border: 1px solid var(--ink); border-radius: 999px; padding: 0 6px; margin-left: 2px; }
+.m-streak { grid-column: 1 / -1; margin: 0; font-size: .92rem; color: var(--ink-2); font-style: italic; }
+.m-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 20px; background: var(--ink); color: var(--sheet); border: 2px solid var(--ink); border-radius: 2px; font: 600 1rem "Newsreader", Georgia, serif; cursor: pointer; }
+.m-btn:disabled { opacity: .6; }
+.m-link { background: none; border: 0; font: inherit; font-size: 1rem; cursor: pointer; padding: 10px 4px; min-height: 44px; }
+.m-kbd { font-family: "IBM Plex Mono", monospace; font-size: .7rem; border: 1px solid currentColor; padding: 1px 5px; border-radius: 3px; opacity: .8; }
+.m-actions { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 14px 0; }
+
+/* Aprender */
+.m-home { max-width: 760px; margin: 0 auto; padding: 40px 28px 64px; }
+.m-continue { padding-bottom: 28px; border-bottom: 1px solid var(--rule); }
+.m-continue h1 { font-size: 2.8rem; }
+.m-where { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 6px; }
+.m-where svg { color: var(--mark); }
+.m-last { color: var(--ink-2); max-width: 60ch; }
+.m-toc-home h2 { border: 0; margin-top: 28px; }
+.m-leaders { list-style: none; padding: 0; margin: 0; }
+.m-leaders li { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; }
+.m-leaders i { flex: 1; border-bottom: 1px dotted var(--ink-2); transform: translateY(-4px); }
+.m-leaders li span:last-child { font-family: "IBM Plex Mono", monospace; font-size: .85rem; }
+.m-review { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 20px; font-size: 1rem; }
+
+/* Aula */
+.m-lesson { display: grid; grid-template-columns: 1fr; max-width: 1180px; margin: 0 auto; padding: 0 20px 64px; }
+.m-index { display: none; }
+.m-index-mobile { position: sticky; top: 0; z-index: 2; background: var(--sheet); border-bottom: 1px solid var(--rule); margin: 0 -20px; padding: 0 20px; }
+.m-index-mobile summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-family: "IBM Plex Mono", monospace; font-size: .82rem; }
+.m-index-list { list-style: none; padding: 0; margin: 0 0 12px; }
+.m-index-list a { display: flex; gap: 10px; align-items: center; color: var(--ink); text-decoration: none; padding: 8px 0; min-height: 40px; font-size: 1rem; }
+.m-index-list a span { font-family: "IBM Plex Mono", monospace; font-size: .78rem; color: var(--ink-2); width: 1.2em; }
+.m-index-mark a { color: var(--mark); font-style: italic; }
+.m-rule { display: flex; gap: 4px; margin: 12px 0 4px; }
+.m-rule span { flex: 1; height: 6px; border: 1px solid var(--ink); }
+.m-rule span.on { background: var(--ink); }
+.m-body { max-width: 68ch; padding-top: 28px; min-width: 0; }
+.m-dek p { margin-top: 0; }
+.m-dek { font-style: italic; font-size: 1.2rem; color: var(--ink-2); margin-top: 0; }
+.m-annotated { margin: 0; }
+.m-annotated pre { background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--ink); padding: 14px 16px; overflow-x: auto; line-height: 1.7; margin: 0; }
+.m-ln { display: inline-block; width: 2em; color: #6b6150; user-select: none; }
+.m-callout { font: 600 .7rem "IBM Plex Mono", monospace; background: var(--ink); color: var(--sheet); border-radius: 999px; padding: 0 5px; margin-left: 8px; }
+.m-notes { margin: 10px 0 0; padding-left: 1.6em; font-size: .95rem; color: var(--ink-2); }
+.m-notes li::marker { font-family: "IBM Plex Mono", monospace; font-weight: 600; color: var(--ink); }
+.m-flow { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 16px; font-family: "IBM Plex Mono", monospace; font-size: .85rem; }
+.m-flow li { border: 1px solid var(--ink); padding: 4px 10px; background: var(--sheet); }
+.m-flow li.decision { border-style: double; border-width: 3px; }
+.m-flow li.start, .m-flow li.end { border-radius: 999px; }
+.m-flow li + li::before { content: "→"; margin: 0 8px 0 -2px; color: var(--ink-2); border: 0; }
+.m-flow li + li { position: relative; }
+.m-editor-note { border-left: 2px solid var(--ink); padding: 4px 0 4px 16px; margin: 18px 0; font-size: 1rem; color: var(--ink-2); }
+.m-solved { list-style: none; padding: 0; margin: 0; }
+.m-solved li { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px dotted var(--rule); }
+.m-solved svg { color: var(--ok); }
+.m-mark { position: relative; margin: 26px 0 10px; padding: 10px 14px 10px 30px; background: #f3e9d2; border-top: 1px solid var(--mark); border-bottom: 1px solid var(--mark); scroll-margin-top: 60px; }
+.m-mark p { margin: 0; font-size: .98rem; }
+.m-ribbon { position: absolute; left: 8px; top: -6px; width: 12px; height: calc(100% + 12px); background: var(--mark); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%); }
+.m-exercise { padding-top: 8px; }
+.m-editor-frame { border: 1px solid var(--ink); box-shadow: 4px 4px 0 var(--rule); }
+.m-erratum { margin: 18px 0; padding: 14px 18px; border: 1px solid var(--bad); border-left: 6px solid var(--bad); background: #fff6f3; }
+.m-erratum h4 { margin: 0 0 6px; font-size: 1.1rem; }
+.m-diff { border-collapse: collapse; font-family: "IBM Plex Mono", monospace; font-size: .9rem; margin: 8px 0; }
+.m-diff caption { text-align: left; font-family: "Newsreader", serif; font-style: italic; color: var(--ink-2); padding-bottom: 4px; }
+.m-diff th, .m-diff td { border: 1px solid var(--rule); padding: 4px 12px; text-align: left; }
+.m-diff del { color: var(--bad); }
+.m-footnote { font-size: .98rem; border-top: 1px solid var(--ink); padding-top: 8px; margin-top: 18px; max-width: 60ch; }
+.m-colophon { margin: 22px 0; padding: 18px 0; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.m-big { font-size: 1.6rem; font-weight: 600; margin: 0; }
+
+@container (min-width: 900px) {
+  .m-lesson { grid-template-columns: 220px minmax(0, 1fr); gap: 56px; padding: 0 40px 80px; }
+  .m-index { display: block; position: sticky; top: 0; align-self: start; padding-top: 34px; max-height: 100vh; }
+  .m-index-mobile { display: none; }
+  .m-annotated { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 20px; align-items: start; width: calc(100% + 240px); }
+  .m-notes { margin: 0; border-left: 1px solid var(--rule); padding-left: 1.8em; }
+}
+@container (max-width: 560px) {
+  .p-manual { font-size: 17px; }
+  .m-mast { grid-template-columns: 1fr; padding: 12px 16px; }
+  .m-nav { justify-self: stretch; gap: 4px 14px; font-size: .95rem; }
+  .m-nav a { padding: 10px 0; }
+  .p-manual h1, .m-continue h1 { font-size: 1.9rem; }
+  .m-home { padding: 24px 16px 48px; }
+  .m-lesson { padding: 0 16px 48px; }
+  .m-index-mobile { margin: 0 -16px; padding: 0 16px; }
+}
+
+.m-page { flex: 1; }
+.m-footnote { display: flex; gap: 6px; align-items: baseline; }
+.m-footnote p { margin: 0; }

@@ -1,0 +1,286 @@
+{
+ "course": {
+  "id": "javascript",
+  "version": 1,
+  "title": {
+   "pt-BR": "JavaScript",
+   "en": "JavaScript"
+  },
+  "standard": {
+   "pt-BR": "ECMAScript 2024 (Node.js 20+ e navegadores atuais)",
+   "en": "ECMAScript 2024 (Node.js 20+ and current browsers)"
+  }
+ },
+ "module": {
+  "id": "javascript-m1",
+  "title": {
+   "pt-BR": "Fundamentos",
+   "en": "Fundamentals"
+  },
+  "lessons": [
+   {
+    "id": "javascript-variaveis-tipos",
+    "title": {
+     "pt-BR": "Variáveis e tipos",
+     "en": "Variables and types"
+    },
+    "minutes": 6
+   },
+   {
+    "id": "javascript-condicionais",
+    "title": {
+     "pt-BR": "Operadores e condicionais",
+     "en": "Operators and conditionals"
+    },
+    "minutes": 7
+   },
+   {
+    "id": "javascript-repeticao",
+    "title": {
+     "pt-BR": "Laços de repetição",
+     "en": "Loops"
+    },
+    "minutes": 7
+   }
+  ]
+ },
+ "unit": {
+  "id": "javascript-m1-u1",
+  "title": {
+   "pt-BR": "Primeiros passos",
+   "en": "First steps"
+  }
+ },
+ "courseLessons": 14,
+ "otherCourses": [
+  {
+   "id": "java",
+   "title": {
+    "pt-BR": "Java",
+    "en": "Java"
+   },
+   "lessons": 33
+  },
+  {
+   "id": "python",
+   "title": {
+    "pt-BR": "Python",
+    "en": "Python"
+   },
+   "lessons": 12
+  },
+  {
+   "id": "sql",
+   "title": {
+    "pt-BR": "SQL",
+    "en": "SQL"
+   },
+   "lessons": 12
+  }
+ ],
+ "lesson": {
+  "id": "javascript-repeticao",
+  "kind": "lesson",
+  "title": {
+   "pt-BR": "Laços de repetição",
+   "en": "Loops"
+  },
+  "objective": {
+   "pt-BR": "Repetir instruções com `for`, `while` e `for...of`, controlando o fluxo com `break` e `continue`.",
+   "en": "Repeat instructions with `for`, `while` and `for...of`, controlling the flow with `break` and `continue`."
+  },
+  "minutes": 7,
+  "competencies": [
+   "javascript-lacos"
+  ],
+  "content": [
+   {
+    "type": "text",
+    "body": {
+     "pt-BR": "Laços repetem um bloco enquanto uma condição for verdadeira.\n\n- `for (início; condição; atualização)`: ideal quando você sabe quantas vezes repetir ou precisa do índice.\n- `while (condição)`: repete enquanto a condição valer; útil quando você não sabe de antemão quantas voltas serão.\n- `for (const item of colecao)`: percorre os **valores** de arrays, strings e outras coleções iteráveis.",
+     "en": "Loops repeat a block while a condition holds.\n\n- `for (init; condition; update)`: ideal when you know how many times to repeat or need the index.\n- `while (condition)`: repeats while the condition holds; useful when you do not know the number of iterations in advance.\n- `for (const item of collection)`: walks through the **values** of arrays, strings and other iterables."
+    }
+   },
+   {
+    "type": "text",
+    "body": {
+     "pt-BR": "Dentro de qualquer laço, `break` encerra o laço imediatamente e `continue` pula para a próxima volta. Arrays começam no índice 0, então o último índice é `array.length - 1`.",
+     "en": "Inside any loop, `break` ends the loop immediately and `continue` skips to the next iteration. Arrays start at index 0, so the last index is `array.length - 1`."
+    }
+   },
+   {
+    "type": "code",
+    "language": "javascript",
+    "code": "for (let i = 0; i < 3; i++) {\n  console.log(\"lap\", i);     // lap 0, lap 1, lap 2\n}\n\nconst fruits = [\"apple\", \"pear\", \"grape\"];\nfor (const fruit of fruits) {\n  if (fruit === \"pear\") continue;  // skip pear\n  console.log(fruit);              // apple, grape\n}\n\nlet attempts = 0;\nwhile (attempts < 3) {\n  attempts++;\n}\nconsole.log(attempts);  // 3"
+   },
+   {
+    "type": "flowchart",
+    "nodes": [
+     {
+      "id": "n1",
+      "kind": "start",
+      "label": {
+       "pt-BR": "Início",
+       "en": "Start"
+      }
+     },
+     {
+      "id": "n2",
+      "kind": "process",
+      "label": "let i = 0"
+     },
+     {
+      "id": "n3",
+      "kind": "decision",
+      "label": "i < 3?"
+     },
+     {
+      "id": "n4",
+      "kind": "process",
+      "label": {
+       "pt-BR": "Executar o corpo",
+       "en": "Run the body"
+      }
+     },
+     {
+      "id": "n5",
+      "kind": "process",
+      "label": "i++"
+     },
+     {
+      "id": "n6",
+      "kind": "end",
+      "label": {
+       "pt-BR": "Fim",
+       "en": "End"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "from": "n1",
+      "to": "n2"
+     },
+     {
+      "from": "n2",
+      "to": "n3"
+     },
+     {
+      "from": "n3",
+      "to": "n4",
+      "label": {
+       "pt-BR": "sim",
+       "en": "yes"
+      }
+     },
+     {
+      "from": "n4",
+      "to": "n5"
+     },
+     {
+      "from": "n5",
+      "to": "n3"
+     },
+     {
+      "from": "n3",
+      "to": "n6",
+      "label": {
+       "pt-BR": "não",
+       "en": "no"
+      }
+     }
+    ],
+    "caption": {
+     "pt-BR": "Como um `for` executa: inicializa uma vez, testa, executa o corpo, atualiza e volta ao teste.",
+     "en": "How a `for` runs: initialize once, test, run the body, update and go back to the test."
+    }
+   },
+   {
+    "type": "analogy",
+    "body": {
+     "pt-BR": "Um laço é como dar voltas em uma pista: antes de cada volta você confere o painel (a condição). Se esquecer de avançar o contador, o painel nunca muda e você corre para sempre, o famoso laço infinito.",
+     "en": "A loop is like running laps on a track: before each lap you check the scoreboard (the condition). If you forget to advance the counter, the scoreboard never changes and you run forever: the infamous infinite loop."
+    }
+   },
+   {
+    "type": "tip",
+    "body": {
+     "pt-BR": "Para percorrer um array sem precisar do índice, prefira `for...of`: há menos chance de errar os limites.",
+     "en": "To walk through an array when you do not need the index, prefer `for...of`: there is less room for boundary mistakes."
+    }
+   }
+  ],
+  "exercises": [
+   {
+    "id": "javascript-lacos-ex1",
+    "type": "output",
+    "difficulty": 1,
+    "competency": "javascript-lacos",
+    "prompt": {
+     "pt-BR": "O que este código imprime?",
+     "en": "What does this code print?"
+    }
+   },
+   {
+    "id": "javascript-lacos-ex2",
+    "type": "multiple_choice",
+    "difficulty": 1,
+    "competency": "javascript-lacos",
+    "prompt": {
+     "pt-BR": "Em `for (const ch of \"abc\")`, o que `ch` recebe a cada volta?",
+     "en": "In `for (const ch of \"abc\")`, what does `ch` receive on each iteration?"
+    }
+   },
+   {
+    "id": "javascript-lacos-ex3",
+    "type": "order",
+    "difficulty": 2,
+    "competency": "javascript-lacos",
+    "prompt": {
+     "pt-BR": "Ordene as linhas para somar os números de 1 a 5 e imprimir o resultado (15).",
+     "en": "Order the lines to add the numbers from 1 to 5 and print the result (15)."
+    }
+   },
+   {
+    "id": "javascript-lacos-ex4",
+    "type": "debug",
+    "difficulty": 2,
+    "competency": "javascript-lacos",
+    "prompt": {
+     "pt-BR": "O código deveria imprimir `a`, `b` e `c`, mas imprime também `undefined`. Encontre a linha com erro e a correção.",
+     "en": "The code should print `a`, `b` and `c`, but it also prints `undefined`. Find the faulty line and the fix."
+    }
+   },
+   {
+    "id": "javascript-lacos-ex5",
+    "type": "code",
+    "difficulty": 3,
+    "competency": "javascript-lacos",
+    "prompt": {
+     "pt-BR": "Leia um inteiro `N` da entrada e imprima os números de 1 a `N`, um por linha, trocando múltiplos de 3 por `Fizz`, múltiplos de 5 por `Buzz` e múltiplos de ambos por `FizzBuzz`.",
+     "en": "Read an integer `N` from input and print the numbers from 1 to `N`, one per line, replacing multiples of 3 with `Fizz`, multiples of 5 with `Buzz` and multiples of both with `FizzBuzz`."
+    },
+    "language": "javascript",
+    "starter": "const input = require('fs').readFileSync(0, 'utf8');\nconst n = Number(input.trim());\n\nfor (let i = 1; i <= n; i++) {\n  // decida o que imprimir para cada i\n}",
+    "tests": [
+     {
+      "stdin": "5\n",
+      "expected": "1\n2\nFizz\n4\nBuzz"
+     },
+     {
+      "stdin": "15\n",
+      "expected": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz"
+     },
+     {
+      "stdin": "1\n",
+      "expected": "1"
+     }
+    ],
+    "hint": {
+     "pt-BR": "`i % 3 === 0` significa que `i` é múltiplo de 3.",
+     "en": "`i % 3 === 0` means `i` is a multiple of 3."
+    }
+   }
+  ]
+ }
+}
