@@ -165,21 +165,29 @@ await step('Seguir HTML e Java (vários cursos ao mesmo tempo)', async () => {
 await step('Retomar e concluir a aula html-estrutura com XP, ofensiva e conquista', async () => {
   await page.goto(BASE + '/aprender');
   await page.getByText('Você parou no meio desta aula.').waitFor();
-  await page.getByRole('link', { name: 'Retomar' }).click();
-  await page.getByRole('button', { name: 'Começar exercícios' }).click();
+  await page.getByRole('link', { name: /Continuar aula|Retomar/ }).click();
+  // Aula em andamento: a marca de leitura mostra onde parou e o botão retoma do exercício seguinte.
+  await page.getByText('Você parou aqui').waitFor();
+  await page.getByRole('button', { name: /Continuar aula|Começar exercícios/ }).click();
   const remaining = first.exercises.filter((e) => e.id !== first.exercises[0].id);
   for (const ex of remaining) { await answer(page, ex); await nextBtn(page); }
   // revisão de fim de sessão (se houve erro na primeira tentativa) não acontece aqui.
-  await page.getByRole('heading', { name: 'Aula concluída!' }).waitFor();
+  await page.getByText('Aula concluída!').waitFor();
   await page.getByText(/\+15 XP/).waitFor();
+  // O contador da ofensiva muda na conclusão (0 → 1) com a mensagem do dia garantido.
+  await page.getByText(/Dia garantido\. 1 dia\./).waitFor({ timeout: 8000 });
   await page.getByText(/Primeira aula/).waitFor();
   await shot(page, '05-aula-concluida');
 });
 
 await step('Painel mostra XP, ofensiva e próxima aula recomendada', async () => {
   await page.goto(BASE + '/aprender');
-  await page.getByText('⭐ 15').waitFor();
-  await page.getByText(/🔥 1 dia$/).first().waitFor();
+  await page.locator('.stat', { hasText: 'XP total' }).getByText('15', { exact: true }).waitFor();
+  await page.getByRole('button', { name: /^Ofensiva: 1 dia\. Hoje garantido/ }).waitFor();
+  // Tocar no contador abre histórico, recorde e proteções.
+  await page.getByRole('button', { name: /^Ofensiva: 1 dia/ }).click();
+  await page.getByRole('dialog', { name: '1 dia seguido' }).waitFor();
+  await page.keyboard.press('Escape');
   await page.getByText('Próxima aula do seu percurso.').waitFor();
   await shot(page, '06-aprender');
 });

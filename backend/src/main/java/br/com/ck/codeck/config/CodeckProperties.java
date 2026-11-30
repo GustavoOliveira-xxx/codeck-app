@@ -25,7 +25,10 @@ public record CodeckProperties(
 
     public record Cookies(boolean secure) {}
     public record Session(int ttlDays, int recentAuthMinutes) {}
-    public record Mail(String mode, String from) {}
+    /** requireVerification=false: contas novas entram sem confirmar o e-mail (primeira versão sem provedor de e-mail). */
+    public record Mail(String mode, String from, Boolean requireVerification) {
+        public boolean verificationRequired() { return requireVerification == null || requireVerification; }
+    }
     public record Seed(boolean enabled, String password) {}
     public record Google(String clientId, String clientSecret) {
         public boolean enabled() { return clientId != null && !clientId.isBlank() && clientSecret != null && !clientSecret.isBlank(); }

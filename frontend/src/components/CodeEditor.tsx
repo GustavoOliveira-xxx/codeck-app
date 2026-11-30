@@ -13,11 +13,17 @@ import { sql } from '@codemirror/lang-sql';
 import { html } from '@codemirror/lang-html';
 import { css } from '@codemirror/lang-css';
 
-// Ajustes de contraste (WCAG AA) sobre o realce padrão: tokens que ficavam abaixo de 4,5:1 no fundo claro.
+// Realce para o tema escuro do CodeCK (fundo #0c0910), todas as cores com contraste AA (4,5:1 ou mais).
 const accessibleHighlight = HighlightStyle.define([
-  { tag: [tags.special(tags.string), tags.regexp], color: '#9a3412' },
-  { tag: tags.invalid, color: '#b42318' },
-  { tag: tags.comment, color: '#6b5a00', fontStyle: 'italic' },
+  { tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword, tags.definitionKeyword, tags.moduleKeyword], color: '#ffcf5c' },
+  { tag: [tags.string, tags.special(tags.string), tags.regexp, tags.character], color: '#a5e3a1' },
+  { tag: [tags.number, tags.bool, tags.null, tags.atom], color: '#ffa98a' },
+  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: '#a99bc4', fontStyle: 'italic' },
+  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: '#9fe7ff' },
+  { tag: [tags.typeName, tags.className, tags.tagName], color: '#c9b6ff' },
+  { tag: [tags.attributeName, tags.propertyName], color: '#ffd9a8' },
+  { tag: [tags.variableName, tags.name, tags.punctuation, tags.operator, tags.bracket], color: '#eae3f2' },
+  { tag: tags.invalid, color: '#ff9a9a' },
 ]);
 
 function langExt(l: string) {

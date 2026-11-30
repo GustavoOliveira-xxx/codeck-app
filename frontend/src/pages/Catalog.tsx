@@ -6,6 +6,7 @@ import { useAuth } from '../lib/auth';
 import { pick } from '../lib/loc';
 import { CodeBlock } from '../components/CodeBlock';
 import { Markdown } from '../components/Markdown';
+import { Icon } from '../components/Icon';
 
 function LangBadges({ langs }: { langs: string[] }) {
   const { t, lang } = useI18n();
@@ -51,7 +52,7 @@ export function Catalog() {
   );
 }
 
-function stateIcon(s: string) { return s === 'completed' ? '✓' : s === 'locked' ? '🔒' : s === 'in_progress' ? '…' : '▶'; }
+function stateIcon(s: string) { return s === 'completed' ? <Icon name="check" size={18} /> : s === 'locked' ? <Icon name="shield" size={16} /> : s === 'in_progress' ? <Icon name="bookmark" size={16} /> : <Icon name="play" size={16} />; }
 
 function LessonLink({ l }: { l: any }) {
   const { t, lang } = useI18n();

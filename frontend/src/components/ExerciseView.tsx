@@ -3,7 +3,8 @@ import { useI18n } from '../i18n';
 import { pick } from '../lib/loc';
 import { CodeBlock } from './CodeBlock';
 import { Flowchart } from './Flowchart';
-import { Markdown } from './Markdown';
+import { inline, Markdown } from './Markdown';
+import { Icon } from './Icon';
 
 // Editor carregado sob demanda: só exercícios de código baixam o CodeMirror.
 const CodeEditor = lazy(() => import('./CodeEditor').then((m) => ({ default: m.CodeEditor })));
@@ -46,7 +47,7 @@ export function ExerciseInput({ ex, value, onChange, disabled, onSubmit }: { ex:
   const gid = useId();
   const txt = (x: any) => pick(x, lang);
   const isCode = (x: any) => typeof x === 'string';
-  const optionLabel = (o: any) => (isCode(o.text) && /[;{}()=<>]|^\s*[a-z_]+\s*$/i.test(o.text) ? <code>{o.text}</code> : txt(o.text));
+  const optionLabel = (o: any) => (isCode(o.text) && /[;{}()=<>]|^\s*[a-z_]+\s*$/i.test(o.text) ? <code>{o.text}</code> : /`[^`]+`/.test(txt(o.text)) ? inline(txt(o.text), o.id) : txt(o.text));
 
   switch (ex.type) {
     case 'multiple_choice':
@@ -222,7 +223,8 @@ export function Feedback({ ex, result }: { ex: any; result: Result }) {
   };
   return (
     <div className={`feedback ${ok ? 'ok' : 'bad'}`} role="status" aria-live="polite">
-      <h3>{ok ? '✓ ' + t('lesson.correct') : '✗ ' + (result.status && result.status !== 'GRADED' ? t(`lesson.status.${result.status}` as any) : t('lesson.incorrect'))}</h3>
+      {ok && <span className="fx-stamp" aria-hidden="true">{t('lesson.stamp')}</span>}
+      <h3><span className="fb-icon"><Icon name={ok ? 'check' : 'cross'} size={22} /></span>{ok ? t('lesson.correct') : (result.status && result.status !== 'GRADED' ? t(`lesson.status.${result.status}` as any) : t('lesson.incorrect'))}</h3>
       {result.offline && <p className="small">{t('lesson.offlineGraded')}</p>}
       {result.feedback && <Markdown text={pick(result.feedback, lang)} />}
       {result.stderr && <pre className="output" style={{ minHeight: 0 }}>{result.stderr}</pre>}

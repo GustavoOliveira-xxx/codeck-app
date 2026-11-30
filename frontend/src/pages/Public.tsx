@@ -21,7 +21,7 @@ export function PublicCertificate() {
       {notFound && <div className="alert error" role="alert" style={{ marginTop: 12 }}>{t('cert.notFound')}</div>}
       {c && (
         <div style={{ marginTop: 16 }} role="status">
-          <p className={`alert ${c.valid ? 'success' : 'error'}`}>{c.valid ? '✓ ' + t('cert.valid') : t('cert.invalid')}</p>
+          <p className={`alert ${c.valid ? 'success' : 'error'}`}>{c.valid ? t('cert.valid') : t('cert.invalid')}</p>
           <dl>
             {c.studentName && (<><dt>{t('cert.student')}</dt><dd>{c.studentName}</dd></>)}
             <dt>{t('cert.course')}</dt><dd>{pick(c.courseTitle, lang) || c.courseId}</dd>

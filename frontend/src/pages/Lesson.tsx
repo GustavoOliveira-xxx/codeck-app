@@ -10,6 +10,10 @@ import { ContentBlocks } from '../components/ContentBlocks';
 import { ExerciseRunner } from '../components/ExerciseRunner';
 import type { Result } from '../components/ExerciseView';
 import { Zolack } from '../components/Zolack';
+import { Icon } from '../components/Icon';
+import { RollingNumber, Sparks, StreakIcon, type ApiStreak } from '../components/StreakUI';
+import { isMilestone, ZolackModal } from '../components/ZolackFx';
+import { emitFx } from '../lib/fx';
 
 type Phase = 'intro' | 'exercises' | 'review' | 'done';
 
@@ -30,6 +34,31 @@ export function LessonPage() {
   const [offlineMode, setOfflineMode] = useState(false);
   const sessionId = useRef(eventId());
   const account = me?.authenticated ? me.id! : null;
+  const [before, setBefore] = useState<{ streak: ApiStreak; courses: any[] } | null>(null);
+  const [after, setAfter] = useState<{ streak: ApiStreak; courses: any[] } | null>(null);
+  const [step, setStep] = useState(0);
+  const [milestone, setMilestone] = useState<number | null>(null);
+
+  // Ofensiva antes da aula: o contador só muda na conclusão.
+  useEffect(() => { if (account) api('/api/me/dashboard').then((d) => setBefore({ streak: d.streak, courses: d.courses })).catch(() => {}); }, [account, lessonId]);
+  useEffect(() => {
+    if (phase !== 'done') return;
+    emitFx('celebrate');
+    setStep(0);
+    const ts = [setTimeout(() => setStep(1), 300), setTimeout(() => setStep(2), 900), setTimeout(() => setStep(3), 1500)];
+    if (account) api('/api/me/dashboard').then((d) => setAfter({ streak: d.streak, courses: d.courses })).catch(() => {});
+    return () => ts.forEach(clearTimeout);
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Marco de ofensiva: comemoração grande uma vez por marco.
+  useEffect(() => {
+    if (step < 3 || !after || !before || !account) return;
+    const n = after.streak.current;
+    if (n > before.streak.current && isMilestone(n)) {
+      const key = `codeck:milestone:${account}:${n}`;
+      try { if (!localStorage.getItem(key)) { localStorage.setItem(key, '1'); setMilestone(n); } } catch { setMilestone(n); }
+    }
+    if (n > before.streak.current) emitFx('streak');
+  }, [step, after]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (loading) return; // espera a sessão: com conta, a aula também vai para o cache offline
@@ -75,7 +104,7 @@ export function LessonPage() {
   const header = (
     <div className="row" style={{ justifyContent: 'space-between' }}>
       <div>
-        <div className="small muted"><Link to={`/cursos/${lesson.courseId}`}>{pick(lesson.courseTitle, lang)}</Link> · {t(`kind.${lesson.kind}` as any)}</div>
+        <p className="kicker"><Link to={`/cursos/${lesson.courseId}`}>{pick(lesson.courseTitle, lang)}</Link> · {t(`kind.${lesson.kind}` as any)}</p>
         <h1 style={{ margin: '4px 0' }}>{pick(lesson.title, lang)}</h1>
         {isFallback(lesson.title, lang) && <p className="small muted">{t('common.fallback')}</p>}
       </div>
@@ -83,13 +112,32 @@ export function LessonPage() {
     </div>
   );
 
+  const solvedCount = (lesson.solvedExercises || []).length;
+  const resumeAt = Math.min(solvedCount + 1, lesson.exercises.length);
+  const go = (id: string) => { const el = document.getElementById(id); el?.scrollIntoView({ behavior: 'smooth', block: 'start' }); el?.focus({ preventScroll: true }); };
   if (phase === 'intro') return (
-    <article className="card">
-      {header}
-      <p><strong>{t('lesson.objective')}:</strong> {pick(lesson.objective, lang)} · <span className="muted">{t('common.minutes', { n: lesson.minutes })}</span></p>
-      {scored && <div className="alert">{t('lesson.challengeIntro')}</div>}
-      <ContentBlocks blocks={lesson.content || []} />
-      <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn" onClick={() => setPhase('exercises')} autoFocus>{t('lesson.start')}</button></div>
+    <article className="card manual">
+      <div className="manual-grid">
+        <aside className="manual-index" aria-label={t('lesson.contents')}>
+          <p className="kicker">{t('lesson.contents')}</p>
+          <ol>
+            <li><a href="#m-read" onClick={(e) => { e.preventDefault(); go('m-read'); }}><span>1</span>{t('lesson.sectionRead')}</a></li>
+            <li><a href="#m-ex" onClick={(e) => { e.preventDefault(); go('m-ex'); }}><span>2</span>{t('lesson.sectionExercises')}</a></li>
+            {solvedCount > 0 && !scored && <li><a className="mark-link" href="#m-ex" onClick={(e) => { e.preventDefault(); go('m-ex'); }}><Icon name="bookmark" size={16} /> {t('lesson.readingMarkText', { n: resumeAt, total: lesson.exercises.length })}</a></li>}
+          </ol>
+          <div className="progress" aria-hidden="true"><span style={{ width: `${(solvedCount / Math.max(1, lesson.exercises.length)) * 100}%` }} /></div>
+        </aside>
+        <div className="manual-read">
+          {header}
+          <p className="dek">{pick(lesson.objective, lang)} · <span className="muted">{t('common.minutes', { n: lesson.minutes })}</span></p>
+          {scored && <div className="alert">{t('lesson.challengeIntro')}</div>}
+          <h2 className="manual-section" id="m-read" tabIndex={-1}><span>1</span>{t('lesson.sectionRead')}</h2>
+          <ContentBlocks blocks={lesson.content || []} />
+          <h2 className="manual-section" id="m-ex" tabIndex={-1}><span>2</span>{t('lesson.sectionExercises')}</h2>
+          {solvedCount > 0 && !scored && <div className="reading-mark"><strong>{t('lesson.readingMark')}</strong> · {t('lesson.readingMarkText', { n: resumeAt, total: lesson.exercises.length })}</div>}
+          <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn gold" onClick={() => setPhase('exercises')}>{solvedCount > 0 && !scored ? t('learn.continueLesson') : t('lesson.start')} <Icon name="arrow" size={18} /></button></div>
+        </div>
+      </div>
     </article>
   );
 
@@ -100,7 +148,7 @@ export function LessonPage() {
       <article className="card">
         {header}
         <p className="small muted" aria-live="polite">{t('lesson.exercise', { n: idx + 1, total: queue.length })}</p>
-        <div className="progress" aria-hidden="true" style={{ marginBottom: 16 }}><span style={{ width: `${(idx / queue.length) * 100}%` }} /></div>
+        <div className="progress" aria-hidden="true" style={{ marginBottom: 16 }}><span key={idx} style={{ width: `${(idx / queue.length) * 100}%` }} /></div>
         <ExerciseRunner key={ex.id} ex={ex} submit={submit} offline={offlineCtx} singleAttempt={scored}
           onResult={(r, first) => onResult(r, first, ex)}
           onNext={() => { if (!last) setIdx(idx + 1); else setPhase(missed.length ? 'review' : 'done'); }} />
@@ -122,22 +170,53 @@ export function LessonPage() {
   }
 
   const passed = scored ? lastLesson?.passed : true;
-  const completed = lastLesson?.completed || offlineMode;
+  const bs = before?.streak, as = after?.streak;
+  const shownStreak = step >= 3 && as ? as.current : bs?.current ?? 0;
+  const increased = !!(bs && as && as.current > bs.current);
+  const course = after?.courses?.find((c: any) => c.id === lesson.courseId) || before?.courses?.find((c: any) => c.id === lesson.courseId);
+  const days = (n: number) => (n === 1 ? t('stats.day', { n }) : t('stats.days', { n }));
   return (
-    <article className="card celebrate" aria-live="polite">
-      <Zolack move={passed === false ? 'heart' : 'celebrate'} size={170} />
-      <h1>{passed === false ? t('lesson.failed', { min: Math.round((lesson.passScore || 0.7) * 100) }) : completed ? t('lesson.done') : t('lesson.done')}</h1>
-      {lastLesson?.score != null && <p className="kpi">{t('lesson.score', { score: Math.round(lastLesson.score * 100) })} {passed && '· ' + t('lesson.passed')}</p>}
-      {offlineMode && <p className="small">{t('lesson.offlineGraded')}</p>}
-      {xp > 0 && <p className="kpi" style={{ color: 'var(--gold-600)' }}>{t('lesson.xp', { n: xp })}</p>}
-      {achievements.map((a) => <p key={a} className="badge gold">🏅 {t('lesson.newAchievement', { name: t(`ach.${a}` as any) })}</p>)}
-      <div className="row" style={{ justifyContent: 'center', marginTop: 12 }}>
-        {passed === false && <button className="btn" onClick={() => { sessionId.current = eventId(); setIdx(0); setPhase('exercises'); }}>{t('lesson.tryAgain')}</button>}
-        {lesson.nextLessonId && passed !== false && <Link className="btn gold" to={`/aulas/${lesson.nextLessonId}`}>{t('lesson.nextLesson')}</Link>}
-        <Link className="btn ghost" to={`/cursos/${lesson.courseId}`}>{t('lesson.backCourse')}</Link>
-        {me?.authenticated && <Link className="btn ghost" to="/praticar">{t('nav.practice')}</Link>}
+    <article className="card celebrate" aria-live="polite" style={{ position: 'relative', overflow: 'hidden' }}>
+      {passed !== false && step >= 1 && <div className="fx-rays" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--a': `${i * 36}deg`, '--d': `${i * 35}ms` } as React.CSSProperties} />)}</div>}
+      <div style={{ position: 'relative' }}>
+        {passed !== false ? <div className="done-seal"><Icon name="check" size={46} /></div> : <Zolack move="heart" size={150} />}
+        <p className="kicker" style={{ color: 'var(--success)' }}>{passed === false ? '' : t('lesson.done')}</p>
+        <h1>{passed === false ? t('lesson.failed', { min: Math.round((lesson.passScore || 0.7) * 100) }) : pick(lesson.title, lang)}</h1>
+        {lastLesson?.score != null && <p className="kpi">{t('lesson.score', { score: Math.round(lastLesson.score * 100) })} {passed && '· ' + t('lesson.passed')}</p>}
+        {offlineMode && <p className="small">{t('lesson.offlineGraded')}</p>}
+        <div className="done-stats">
+          {xp > 0 && step >= 2 && (
+            <div className="done-stat xp">
+              <span className="fx-orbs" aria-hidden="true">{Array.from({ length: 7 }, (_, i) => <i key={i} style={{ '--i': i } as React.CSSProperties} />)}</span>
+              <Icon name="star" size={24} /><span><strong>+{xp} XP</strong><small>{t('lesson.xpToday')}</small></span>
+            </div>
+          )}
+          {bs && (
+            <div className={`done-stat streak${step >= 3 && increased ? ' is-on' : ''}`}>
+              {step >= 3 && increased && <Sparks />}
+              <StreakIcon state={step >= 3 && (as?.studiedToday) ? (milestone ? 'milestone' : 'active') : 'pending'} size={36} />
+              <span><strong><RollingNumber value={shownStreak} /> {shownStreak === 1 ? t('stats.day', { n: 1 }).replace(/^1 /, '') : t('stats.days', { n: 0 }).replace(/^0 /, '')}</strong>
+                <small>{step < 3 || !as ? t('stats.streak') : increased ? t('streak.dayKept', { n: days(as.current) }) : t('streak.alreadyKept', { n: days(as.current) })}</small></span>
+            </div>
+          )}
+        </div>
+        {course && step >= 2 && (
+          <div className="done-progress">
+            <small>{t('lesson.moduleProgress', { done: course.completed, total: course.total })}</small>
+            <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={course.total} aria-valuenow={course.completed} aria-label={pick(course.title, lang)}><span style={{ width: `${course.total ? (course.completed / course.total) * 100 : 0}%` }} /></div>
+          </div>
+        )}
+        {passed !== false && step >= 1 && <Zolack move="celebrate" size={130} decorative />}
+        {achievements.map((a) => <p key={a} className="badge gold"><Icon name="medal" size={16} /> {t('lesson.newAchievement', { name: t(`ach.${a}` as any) })}</p>)}
+        <div className="row" style={{ justifyContent: 'center', marginTop: 12 }}>
+          {passed === false && <button className="btn" onClick={() => { sessionId.current = eventId(); setIdx(0); setPhase('exercises'); }}>{t('lesson.tryAgain')}</button>}
+          {lesson.nextLessonId && passed !== false && <Link className="btn gold" to={`/aulas/${lesson.nextLessonId}`}>{t('lesson.nextLesson')} <Icon name="arrow" size={18} /></Link>}
+          <Link className="btn ghost" to={`/cursos/${lesson.courseId}`}>{t('lesson.backCourse')}</Link>
+          {me?.authenticated && <Link className="btn ghost" to="/praticar">{t('nav.practice')}</Link>}
+        </div>
+        {!me?.authenticated && <p style={{ marginTop: 16 }}><Link className="btn" to="/cadastro">{t('landing.cta')}</Link></p>}
       </div>
-      {!me?.authenticated && <p style={{ marginTop: 16 }}><Link className="btn" to="/cadastro">{t('landing.cta')}</Link></p>}
+      {milestone && <ZolackModal kind="marco" value={milestone} onClose={() => setMilestone(null)} />}
     </article>
   );
 }

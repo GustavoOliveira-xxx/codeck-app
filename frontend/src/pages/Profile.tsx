@@ -6,6 +6,7 @@ import { useAuth } from '../lib/auth';
 import { pick } from '../lib/loc';
 import { Stats } from './Learn';
 import { useErrorText } from './Auth';
+import { Icon } from '../components/Icon';
 
 const TABS = ['overview', 'achievements', 'certificates', 'evolution', 'history', 'preferences', 'privacy', 'sessions'] as const;
 
@@ -67,7 +68,7 @@ function Achievements() {
       <div className="grid cols-3">
         {r.allAchievements.map((code: string) => (
           <div key={code} className="card" style={{ opacity: owned.has(code) ? 1 : 0.5 }}>
-            <div style={{ fontSize: '1.6rem' }} aria-hidden="true">{owned.has(code) ? '🏅' : '🔒'}</div>
+            <div style={{ color: owned.has(code) ? 'var(--gold-tx)' : 'var(--text-muted)' }}><Icon name={owned.has(code) ? 'medal' : 'shield'} size={30} /></div>
             <strong>{t(`ach.${code}` as any)}</strong>
             {owned.has(code) && <div><button className="btn small secondary" onClick={() => share(code)}>{t('profile.share')}</button></div>}
           </div>
@@ -107,7 +108,7 @@ function Certificates() {
         const f = (c.public_fields || '').split(',').filter(Boolean);
         return (
           <div key={c.code} className="card">
-            <h2>🎓 {c.course_id} · v{c.course_version}</h2>
+            <h2><Icon name="trophy" size={20} /> {c.course_id} · v{c.course_version}</h2>
             <p className="small">{t('cert.issued')}: {new Date(c.issued_at).toLocaleDateString(lang)} · <code>{c.code}</code></p>
             <p className="small">{t('profile.verify')}: <a href={`/verificar/${c.code}`}>{location.origin}/verificar/{c.code}</a></p>
             <fieldset style={{ border: 0, padding: 0 }}>

@@ -2,6 +2,7 @@ package br.com.ck.codeck;
 
 import br.com.ck.codeck.identity.GoogleAuthService;
 import br.com.ck.codeck.identity.GoogleIdTokenVerifier;
+import br.com.ck.codeck.support.Answers;
 import br.com.ck.codeck.support.Client;
 import br.com.ck.codeck.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
@@ -105,7 +106,7 @@ class AuthAndIsolationTest extends IntegrationTest {
         // Papéis: estudante não acessa administração, painel comercial nem publicação.
         assertThat(a.get("/api/admin/metrics").status()).isEqualTo(403);
         assertThat(a.get("/api/demo/admin").status()).isEqualTo(403);
-        assertThat(a.post("/api/admin/content/html/versions/1/publish", null).status()).isEqualTo(403);
+        assertThat(a.post("/api/admin/content/html/versions/" + Answers.course("html").path("version").asInt() + "/publish", null).status()).isEqualTo(403);
         assertThat(client().get("/api/me/dashboard").status()).isEqualTo(401);
     }
 
@@ -113,9 +114,9 @@ class AuthAndIsolationTest extends IntegrationTest {
     void editorNaoPublicaAdministradorPublica() {
         Client editor = login("editor@codeck.local", "codeck-test-123");
         assertThat(editor.get("/api/admin/metrics").status()).isEqualTo(200);
-        assertThat(editor.post("/api/admin/content/html/versions/1/publish", null).status()).isEqualTo(403);
+        assertThat(editor.post("/api/admin/content/html/versions/" + Answers.course("html").path("version").asInt() + "/publish", null).status()).isEqualTo(403);
         Client admin = login("admin@codeck.local", "codeck-test-123");
-        assertThat(admin.post("/api/admin/content/html/versions/1/publish", null).status()).isEqualTo(200);
+        assertThat(admin.post("/api/admin/content/html/versions/" + Answers.course("html").path("version").asInt() + "/publish", null).status()).isEqualTo(200);
     }
 
     @Test

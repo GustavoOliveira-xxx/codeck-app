@@ -69,6 +69,7 @@ public class AuthService {
         if (existing.isPresent()) {
             // Resposta idêntica ao cadastro novo, para não revelar se o e-mail existe.
             User u = existing.get();
+            if (!props.mail().verificationRequired()) return;
             if (u.emailVerified()) {
                 String[] m = MailTemplates.existing(locale, props.publicUrl() + "/entrar");
                 mailer.send(email, m[0], m[1]);
@@ -79,12 +80,13 @@ public class AuthService {
         }
         Instant now = clock.instant();
         String learnerId = Ids.uuid();
-        User u = new User(Ids.uuid(), email, false, encoder.encode(cmd.password()), name, EnumSet.of(Role.STUDENT), learnerId,
+        boolean verified = !props.mail().verificationRequired();
+        User u = new User(Ids.uuid(), email, verified, encoder.encode(cmd.password()), name, EnumSet.of(Role.STUDENT), learnerId,
                 minor, minor ? now : null, now, 0, null, now);
         users.insert(u, now);
         learners.createUserLearner(learnerId, u.id());
         preferences.createDefaults(u.id(), locale, cmd.timezone());
-        sendVerification(u, locale);
+        if (!verified) sendVerification(u, locale);
     }
 
     public void sendVerification(User u, String locale) {
@@ -124,7 +126,7 @@ public class AuthService {
             users.recordFailedLogin(u.id(), failed >= MAX_FAILED ? 0 : failed, failed >= MAX_FAILED ? now.plus(Duration.ofMinutes(15)) : null, now);
             throw invalidCredentials();
         }
-        if (!u.emailVerified()) {
+        if (!u.emailVerified() && props.mail().verificationRequired()) {
             sendVerification(u, preferences.locale(u.id()));
             throw new ApiException(HttpStatus.FORBIDDEN, "email_not_verified", "Confirme seu e-mail. Enviamos um novo link.");
         }

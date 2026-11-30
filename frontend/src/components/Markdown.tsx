@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 
 // Markdown leve do contrato de autoria: parágrafos, listas com "- ", `código` e **negrito**. Sem HTML bruto.
-function inline(text: string, key: string): ReactNode[] {
+export function inline(text: string, key: string): ReactNode[] {
   const out: ReactNode[] = [];
   const re = /(`[^`]+`|\*\*[^*]+\*\*)/g;
   let last = 0, m: RegExpExecArray | null, i = 0;

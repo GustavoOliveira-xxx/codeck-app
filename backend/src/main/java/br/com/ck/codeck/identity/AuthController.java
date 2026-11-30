@@ -25,11 +25,13 @@ public class AuthController {
     private final Cookies cookies;
     private final MeView meView;
     private final String publicUrl;
+    private final boolean verificationRequired;
 
     public AuthController(AuthService auth, GoogleAuthService google, SessionService sessions, Cookies cookies, MeView meView,
                           br.com.ck.codeck.config.CodeckProperties props) {
         this.auth = auth; this.google = google; this.sessions = sessions; this.cookies = cookies; this.meView = meView;
         this.publicUrl = props.publicUrl();
+        this.verificationRequired = props.mail().verificationRequired();
     }
 
     public record RegisterRequest(String email, String password, String displayName, String locale, String timezone,
@@ -51,7 +53,8 @@ public class AuthController {
     @Operation(summary = "Cadastro por e-mail e senha", description = "Sempre responde 202 com a mesma mensagem (evita enumeração). Envia link de verificação de uso único (24 h).")
     public ResponseEntity<Map<String, String>> register(@RequestBody RegisterRequest r, HttpServletRequest req) {
         auth.register(new AuthService.RegisterCommand(r.email(), r.password(), r.displayName(), r.locale(), r.timezone(), r.acceptTerms(), r.ageGroup(), r.guardianConsent()), ClientIp.of(req));
-        return ResponseEntity.accepted().body(Map.of("status", "check_email"));
+        // Sem verificação obrigatória a conta já pode entrar; a resposta não muda para e-mail existente ou novo.
+        return ResponseEntity.accepted().body(Map.of("status", verificationRequired ? "check_email" : "can_login"));
     }
 
     @PostMapping("/verify-email")
@@ -78,6 +81,7 @@ public class AuthController {
     @Operation(summary = "Solicita link de redefinição (30 min, uso único). Sempre 202.")
     public ResponseEntity<Map<String, String>> forgot(@RequestBody EmailRequest r, HttpServletRequest req) {
         auth.forgotPassword(r.email(), ClientIp.of(req));
+        // Sem verificação obrigatória a conta já pode entrar; a resposta não muda para e-mail existente ou novo.
         return ResponseEntity.accepted().body(Map.of("status", "check_email"));
     }
 
