@@ -107,6 +107,7 @@ Ao sair da conta, os dados guardados no aparelho são apagados.
 | `e2e/run.mjs` | API + TiDB local + executor + Vite | 22 de 22 cenários |
 | `e2e/devices.mjs` | produção simulada (perfil prod, app servido pela API, TiDB local) | cadastro, login no celular com a mesma conta, retomada no exercício 3 de 5, conclusão, XP, ofensiva e estudo offline sincronizado e visto no PC |
 | `e2e/pwa.mjs` | produção simulada | Service Worker, manifesto instalável, recarga offline e aula guardada abrindo sem rede |
+| Imagem `Dockerfile` | contêiner com as mesmas variáveis do `render.yaml`, limitado a 512 MB | sobe em 6 s usando cerca de 190 MB; `devices.mjs` e `pwa.mjs` passam contra ela; `/api/dev/outbox` responde 404 |
 | `e2e/a11y.mjs` | Vite | axe sem problemas sérios ou críticos |
 | `scripts/tidb_cloud_check.py` | TiDB local | contagem, estudo da conta de teste, verificação após reiniciar a API e comparação sem perda |
 

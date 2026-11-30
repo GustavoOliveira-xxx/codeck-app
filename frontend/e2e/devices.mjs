@@ -40,6 +40,8 @@ async function answer(page, ex) {
   await b.getByText('Correto!').waitFor();
 }
 const next = (page) => box(page).locator('.btn.gold').last().click();
+// Consulta a API pelo navegador, com os cookies da sessão (o cliente HTTP do Playwright não envia cookies Secure por http).
+const apiGet = (page, path) => page.evaluate((u) => fetch(u, { credentials: 'same-origin' }).then((r) => r.json()), path);
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const pc = await browser.newContext({ viewport: { width: 1280, height: 820 }, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
@@ -101,7 +103,7 @@ await step('PC: vê a aula concluída, XP 15 e ofensiva de 1 dia com hoje garant
   await p1.goto(BASE + '/aprender');
   await p1.locator('.stat', { hasText: 'XP total' }).getByText('15', { exact: true }).waitFor();
   await p1.getByRole('button', { name: /^Ofensiva: 1 dia\. Hoje garantido/ }).waitFor();
-  const l = await (await p1.request.get(`${BASE}/api/lessons/${first.id}`)).json();
+  const l = await apiGet(p1, `/api/lessons/${first.id}`);
   if (!l.completed) throw new Error('aula não aparece concluída no PC');
 });
 
@@ -123,7 +125,7 @@ await step('Celular offline: estuda a próxima aula do cache e sincroniza ao vol
 await step('PC: recebe o exercício feito offline no celular', async () => {
   let solved = [];
   for (let i = 0; i < 20 && !solved.includes(second.exercises[0].id); i++) {
-    solved = (await (await p1.request.get(`${BASE}/api/lessons/${second.id}`)).json()).solvedExercises || [];
+    solved = (await apiGet(p1, `/api/lessons/${second.id}`)).solvedExercises || [];
     if (!solved.includes(second.exercises[0].id)) await p1.waitForTimeout(1000);
   }
   if (!solved.includes(second.exercises[0].id)) throw new Error('tentativa offline não chegou ao servidor');
