@@ -4,14 +4,16 @@ import { useI18n, type Lang } from '../i18n';
 import { hasRole, useAuth } from '../lib/auth';
 import { api } from '../lib/api';
 import { flush, subscribeSync, type SyncState } from '../lib/sync';
+import { AppBackground, useAppTheme } from '../theme/AppTheme';
+import { Icon, type IconName } from './Icon';
 
 function SyncBar() {
   const { t } = useI18n();
   const [s, setS] = useState<SyncState | null>(null);
   useEffect(() => subscribeSync(setS), []);
   if (!s) return null;
-  if (!s.online) return <div className="syncbar" role="status">📴 {t('sync.offline')}{s.pending > 0 && <> · {t('sync.pending', { n: s.pending })}</>}</div>;
-  if (s.status === 'syncing') return <div className="syncbar" role="status">🔄 {t('sync.syncing')}</div>;
+  if (!s.online) return <div className="syncbar" role="status"><Icon name="offline" size={18} /> {t('sync.offline')}{s.pending > 0 && <> · {t('sync.pending', { n: s.pending })}</>}</div>;
+  if (s.status === 'syncing') return <div className="syncbar" role="status"><Icon name="sync" size={18} /> {t('sync.syncing')}</div>;
   if (s.pending > 0) return <div className="syncbar" role="status">{s.status === 'failed' ? t('sync.failed') : t('sync.pending', { n: s.pending })} <button className="btn small ghost" onClick={() => flush()}>{t('sync.now')}</button></div>;
   return null;
 }
@@ -24,8 +26,8 @@ function Notifications() {
   const text = (n: any) => t(`notif.${n.kind}` as any, n.params || {});
   return (
     <div style={{ position: 'relative' }}>
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`${t('notif.title')}${data?.unread ? ` (${data.unread})` : ''}`}>
-        🔔{data?.unread ? <span className="chip-stat" style={{ marginLeft: 4 }}>{data.unread}</span> : null}
+      <button type="button" className="topbar-btn" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`${t('notif.title')}${data?.unread ? ` (${data.unread})` : ''}`}>
+        <Icon name="bell" size={20} />{data?.unread ? <span className="chip-stat" style={{ marginLeft: 4 }}>{data.unread}</span> : null}
       </button>
       {open && (
         <div className="card" style={{ position: 'absolute', right: 0, top: 46, width: 300, maxWidth: '85vw', color: 'var(--text)', zIndex: 40 }} role="dialog" aria-label={t('notif.title')}>
@@ -43,23 +45,25 @@ export function Layout({ children }: { children: ReactNode }) {
   const { t, lang, setLang } = useI18n();
   const { me } = useAuth();
   const loc = useLocation();
+  const reduced = useAppTheme(me?.preferences?.reducedMotion);
   const authed = !!me?.authenticated;
-  const nav = [
-    { to: '/aprender', icon: '📘', label: t('nav.learn') },
-    { to: '/praticar', icon: '🎯', label: t('nav.practice') },
-    { to: '/laboratorio', icon: '🧪', label: t('nav.lab') },
-    { to: '/perfil', icon: '👤', label: t('nav.profile') },
+  const nav: { to: string; icon: IconName; label: string }[] = [
+    { to: '/aprender', icon: 'learn', label: t('nav.learn') },
+    { to: '/praticar', icon: 'practice', label: t('nav.practice') },
+    { to: '/laboratorio', icon: 'lab', label: t('nav.lab') },
+    { to: '/perfil', icon: 'profile', label: t('nav.profile') },
   ];
-  const extra = [
-    ...(hasRole(me, 'EDITOR', 'ADMIN') ? [{ to: '/admin', icon: '🛠️', label: t('nav.admin') }] : []),
-    ...(hasRole(me, 'COMMERCE_OPERATOR', 'ADMIN') ? [{ to: '/demo/painel', icon: '🧾', label: t('demo.admin') }] : []),
+  const extra: { to: string; icon: IconName; label: string }[] = [
+    ...(hasRole(me, 'EDITOR', 'ADMIN') ? [{ to: '/admin', icon: 'wrench' as IconName, label: t('nav.admin') }] : []),
+    ...(hasRole(me, 'COMMERCE_OPERATOR', 'ADMIN') ? [{ to: '/demo/painel', icon: 'list' as IconName, label: t('demo.admin') }] : []),
   ];
   const inDemo = loc.pathname.startsWith('/demo');
   return (
     <div className="app">
+      <AppBackground reduced={reduced} />
       <a href="#conteudo" className="skip-link">{t('nav.skip')}</a>
       <header className="topbar">
-        <Link to={authed ? '/aprender' : '/'} className="brand"><img src="/logo-160.png" alt="" width="36" height="38" /><span>CodeCK</span></Link>
+        <Link to={authed ? '/aprender' : '/'} className="brand"><img src="/logo-160.png" alt="" width="36" height="38" /><span>CodeCK <em>caderno</em></span></Link>
         <span className="spacer" />
         <label className="sr-only" htmlFor="lang-select">{t('lang.switch')}</label>
         <select id="lang-select" value={lang} onChange={(e) => setLang(e.target.value as Lang)} aria-label={t('lang.switch')}>
@@ -73,10 +77,10 @@ export function Layout({ children }: { children: ReactNode }) {
       <div className="main-wrap">
         {authed && (
           <nav className="sidenav" aria-label={t('nav.main')}>
-            {[...nav, ...extra, { to: '/demo', icon: '🛒', label: t('nav.demo') }].map((n) => <NavLink key={n.to} to={n.to}><span aria-hidden="true">{n.icon}</span>{n.label}</NavLink>)}
+            {[...nav, ...extra, { to: '/demo', icon: 'cart' as IconName, label: t('nav.demo') }].map((n) => <NavLink key={n.to} to={n.to}><Icon name={n.icon} size={20} />{n.label}</NavLink>)}
           </nav>
         )}
-        <main id="conteudo" tabIndex={-1}>{children}</main>
+        <main id="conteudo" tabIndex={-1}><div className="scr" key={loc.pathname}>{children}</div></main>
       </div>
       <footer className="footer">
         <Link to="/legal">{t('footer.terms')} · {t('footer.privacy')}</Link>
@@ -86,7 +90,7 @@ export function Layout({ children }: { children: ReactNode }) {
       </footer>
       {authed && (
         <nav className="bottomnav" aria-label={t('nav.main')}>
-          {nav.map((n) => <NavLink key={n.to} to={n.to}><span className="nav-icon" aria-hidden="true">{n.icon}</span>{n.label}</NavLink>)}
+          {nav.map((n) => <NavLink key={n.to} to={n.to}><Icon name={n.icon} size={22} />{n.label}</NavLink>)}
         </nav>
       )}
     </div>

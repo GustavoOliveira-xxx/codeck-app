@@ -1,0 +1,45 @@
+# Blueprint do Render: um Web Service gratuito com a imagem única (API + app na mesma origem, HTTPS do Render).
+# No painel do Render: New > Blueprint > este repositório. Os valores com sync:false são pedidos na criação
+# (credenciais do TiDB Cloud) e ficam só no cofre do Render. Nada aqui é segredo.
+services:
+  - type: web
+    name: codeck
+    runtime: docker
+    plan: free
+    branch: claude/beautiful-knuth-i2x82s
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    autoDeploy: true
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: tidb,prod
+      # TiDB Cloud existente (Connect > Java/General no console do TiDB). Host, usuário e senha ficam no cofre.
+      - key: CODECK_DB_HOST
+        sync: false
+      - key: CODECK_DB_PORT
+        value: "4000"
+      - key: CODECK_DB_NAME
+        sync: false
+      - key: CODECK_DB_USER
+        sync: false
+      - key: CODECK_DB_PASSWORD
+        sync: false
+      # Primeira versão sem provedor de e-mail: contas entram sem confirmar o e-mail.
+      # Quando houver SMTP, troque para smtp, defina SPRING_MAIL_* e volte a exigir a verificação.
+      - key: CODECK_MAIL_MODE
+        value: outbox
+      - key: CODECK_REQUIRE_EMAIL_VERIFICATION
+        value: "false"
+      # Sem executor de código hospedado: exercícios de código usam a atividade alternativa.
+      - key: CODECK_EXECUTOR_URL
+        value: http://127.0.0.1:9
+      - key: CODECK_EXECUTOR_TOKEN
+        generateValue: true
+      - key: CODECK_DEMO_LOCAL_WEBHOOK_SECRET
+        generateValue: true
+      - key: CODECK_SWAGGER_ENABLED
+        value: "false"
+      # Plano gratuito: 512 MB e pouca CPU. Partida mais rápida e memória contida.
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k

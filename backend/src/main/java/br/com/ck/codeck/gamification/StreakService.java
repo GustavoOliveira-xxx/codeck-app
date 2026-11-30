@@ -37,7 +37,15 @@ public class StreakService {
         this.db = db; this.clock = clock; this.cfg = props.streak();
     }
 
-    public record Streak(int current, int best, int freezes, boolean studiedToday, List<LocalDate> protectedDays, LocalDate today) {}
+    public record Streak(int current, int best, int freezes, boolean studiedToday, List<LocalDate> protectedDays, LocalDate today, List<LocalDate> recentDays) {
+        public Streak(int current, int best, int freezes, boolean studiedToday, List<LocalDate> protectedDays, LocalDate today) {
+            this(current, best, freezes, studiedToday, protectedDays, today, List.of());
+        }
+        /** Mesma ofensiva com os dias estudados das últimas 5 semanas (para o histórico na tela Aprender). */
+        public Streak withRecent(NavigableSet<LocalDate> studied) {
+            return new Streak(current, best, freezes, studiedToday, protectedDays, today, List.copyOf(studied.subSet(today.minusDays(41), true, today, true)));
+        }
+    }
 
     /** Registra o dia da atividade (no fuso da conta). Retorna true se o dia era novo. */
     public boolean recordActivity(String learnerId, Instant occurredAt, ZoneId zone) {
@@ -55,7 +63,8 @@ public class StreakService {
     public Streak get(String learnerId, ZoneId zone) {
         List<LocalDate> days = db.sql("SELECT activity_day FROM activity_days WHERE learner_id = ? ORDER BY activity_day")
                 .param(learnerId).query((rs, i) -> rs.getDate(1).toLocalDate()).list();
-        return compute(new TreeSet<>(days), LocalDate.ofInstant(clock.instant(), zone), cfg);
+        TreeSet<LocalDate> set = new TreeSet<>(days);
+        return compute(set, LocalDate.ofInstant(clock.instant(), zone), cfg).withRecent(set);
     }
 
     public static Streak compute(NavigableSet<LocalDate> studied, LocalDate today, CodeckProperties.Streak cfg) {

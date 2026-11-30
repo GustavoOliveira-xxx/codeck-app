@@ -84,6 +84,8 @@ function ConsentFields({ terms, setTerms, age, setAge, guardian, setGuardian }: 
 
 export function Register() {
   const { t, lang } = useI18n();
+  const { refresh } = useAuth();
+  const navigate = useNavigate();
   const errText = useErrorText();
   const [f, setF] = useState({ email: '', password: '', displayName: '' });
   const [terms, setTerms] = useState(false);
@@ -95,7 +97,14 @@ export function Register() {
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setBusy(true); setError('');
     try {
-      await api('/api/auth/register', { method: 'POST', body: { ...f, locale: lang, timezone: timezone(), acceptTerms: terms, ageGroup: age, guardianConsent: guardian } });
+      const r: any = await api('/api/auth/register', { method: 'POST', body: { ...f, locale: lang, timezone: timezone(), acceptTerms: terms, ageGroup: age, guardianConsent: guardian } });
+      if (r?.status === 'can_login') {
+        // Hospedagem sem provedor de e-mail: a conta já está ativa, então entra direto.
+        await api('/api/auth/login', { method: 'POST', body: { email: f.email, password: f.password } });
+        await refresh();
+        navigate('/aprender', { replace: true });
+        return;
+      }
       setDone(true);
     } catch (err) { setError(errText(err)); } finally { setBusy(false); }
   };

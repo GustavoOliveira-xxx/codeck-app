@@ -52,24 +52,26 @@ class ContentPublishingTest extends IntegrationTest {
         doc.put("changelog", "x");
         assertThat(admin.post("/api/admin/content/import", doc).json().path("error").asText()).isIn("version_immutable", "version_too_low");
         // Rascunho inválido: erros acionáveis e publicação bloqueada.
-        doc.put("version", 2);
+        // Próxima versão a partir da publicada (os cursos evoluem; o teste não pode fixar números).
+        int next = doc.path("version").asInt() + 1;
+        doc.put("version", next);
         ((ObjectNode) doc.path("modules").get(0).path("units").get(0).path("lessons").get(0).path("exercises").get(0)).put("competency", "inexistente");
         doc.remove("changelog");
         JsonNode imported = admin.post("/api/admin/content/import", doc).json();
         assertThat(imported.path("status").asText()).isEqualTo("DRAFT");
-        JsonNode validated = admin.post("/api/admin/content/git/versions/2/validate", null).json();
+        JsonNode validated = admin.post("/api/admin/content/git/versions/" + next + "/validate", null).json();
         assertThat(validated.path("errors").toString()).contains("competência inexistente");
-        Client.Res blocked = admin.post("/api/admin/content/git/versions/2/publish", null);
+        Client.Res blocked = admin.post("/api/admin/content/git/versions/" + next + "/publish", null);
         assertThat(blocked.status()).isEqualTo(422);
         // Corrige, valida, pré-visualiza e publica sem rebuild.
         ObjectNode fixed = (ObjectNode) Answers.course("git").deepCopy();
-        fixed.put("version", 2);
+        fixed.put("version", next);
         fixed.set("changelog", Json.object().put("pt-BR", "Revisão de textos").put("en", "Text review"));
         admin.post("/api/admin/content/import", fixed);
-        assertThat(admin.post("/api/admin/content/git/versions/2/validate", null).json().path("status").asText()).isEqualTo("VALIDATED");
-        assertThat(admin.get("/api/admin/content/git/versions/2/preview").json().path("lessons").size()).isGreaterThan(0);
-        assertThat(admin.post("/api/admin/content/git/versions/2/publish", null).json().path("status").asText()).isEqualTo("PUBLISHED");
-        assertThat(client().get("/api/courses/git").json().path("version").asInt()).isEqualTo(2);
+        assertThat(admin.post("/api/admin/content/git/versions/" + next + "/validate", null).json().path("status").asText()).isEqualTo("VALIDATED");
+        assertThat(admin.get("/api/admin/content/git/versions/" + next + "/preview").json().path("lessons").size()).isGreaterThan(0);
+        assertThat(admin.post("/api/admin/content/git/versions/" + next + "/publish", null).json().path("status").asText()).isEqualTo("PUBLISHED");
+        assertThat(client().get("/api/courses/git").json().path("version").asInt()).isEqualTo(next);
         JsonNode versions = admin.get("/api/admin/content/git/versions").json();
         assertThat(versions.toString()).contains("SUPERSEDED");
         // Arquivar tira do catálogo e preserva histórico; reativar devolve.
@@ -86,20 +88,21 @@ class ContentPublishingTest extends IntegrationTest {
         Client admin = login("admin@codeck.local", "codeck-test-123");
         Client c = signedUp(uniqueEmail());
         ObjectNode v2 = (ObjectNode) Answers.course("css").deepCopy();
-        v2.put("version", 2);
+        int published = v2.path("version").asInt();
+        v2.put("version", published + 1);
         JsonNode ex = v2.path("modules").get(0).path("units").get(0).path("lessons").get(0).path("exercises").get(0);
         String lessonId = v2.path("modules").get(0).path("units").get(0).path("lessons").get(0).path("id").asText();
         JsonNode v1Answer = Answers.correct(ex);
         admin.post("/api/admin/content/import", v2);
-        admin.post("/api/admin/content/css/versions/2/publish", null);
-        // Evento offline gerado na versão 1 continua corrigido pelo gabarito da versão 1.
+        admin.post("/api/admin/content/css/versions/" + (published + 1) + "/publish", null);
+        // Evento offline gerado na versão anterior continua corrigido pelo gabarito daquela versão.
         Map<String, Object> body = new java.util.HashMap<>();
         body.put("clientEventId", "ev-old-version-" + System.nanoTime());
         body.put("exerciseId", ex.path("id").asText());
         body.put("answer", v1Answer);
-        body.put("courseVersion", 1);
+        body.put("courseVersion", published);
         JsonNode r = c.post("/api/lessons/" + lessonId + "/attempts", body).json();
-        assertThat(r.path("courseVersion").asInt()).isEqualTo(1);
+        assertThat(r.path("courseVersion").asInt()).isEqualTo(published);
         assertThat(r.path("correct").asBoolean()).isTrue();
     }
 }

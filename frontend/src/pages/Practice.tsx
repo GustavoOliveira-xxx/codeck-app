@@ -9,6 +9,7 @@ import { cachedPractice, enqueue } from '../lib/offline';
 import { refreshPending } from '../lib/sync';
 import { ExerciseRunner } from '../components/ExerciseRunner';
 import { Zolack } from '../components/Zolack';
+import { Icon } from '../components/Icon';
 
 function Hub() {
   const { t } = useI18n();
@@ -16,9 +17,9 @@ function Hub() {
     <div>
       <h1>{t('practice.title')}</h1>
       <div className="grid cols-3">
-        {[['treinar', 'train', '🏋️'], ['revisar', 'review', '🔁'], ['debug', 'debug', '🐞']].map(([path, key, icon]) => (
+        {([['treinar', 'train', 'practice'], ['revisar', 'review', 'review'], ['debug', 'debug', 'wrench']] as const).map(([path, key, icon]) => (
           <Link key={key} to={`/praticar/${path}`} className="card" style={{ textDecoration: 'none', color: 'inherit' }}>
-            <div style={{ fontSize: '2rem' }} aria-hidden="true">{icon}</div>
+            <div style={{ color: 'var(--gold-tx)' }}><Icon name={icon} size={34} /></div>
             <h2>{t(`practice.${key}` as any)}</h2>
             <p className="small muted">{t(`practice.${key}Text` as any)}</p>
           </Link>
