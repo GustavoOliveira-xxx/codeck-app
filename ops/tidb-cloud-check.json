@@ -1,0 +1,5 @@
+{
+  "etapa": "backup",
+  "api": "",
+  "nota": "Edite este arquivo para disparar o workflow TiDB Cloud nesta branch: etapa backup (só backup cifrado) ou verificar (precisa da URL publicada em api)."
+}

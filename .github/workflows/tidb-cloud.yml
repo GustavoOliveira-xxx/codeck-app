@@ -1,0 +1,90 @@
+# Backup cifrado e verificação NÃO destrutiva do TiDB Cloud existente (nada é apagado, truncado ou recriado).
+# Segredos do repositório (Settings > Secrets and variables > Actions):
+#   CODECK_DB_HOST, CODECK_DB_USER, CODECK_DB_PASSWORD, CODECK_DB_NAME  credenciais do TiDB Cloud (Connect > General)
+#   BACKUP_PASSPHRASE    frase que cifra o backup (o repositório é público: o arquivo só sobe cifrado)
+#   CODECK_TEST_PASSWORD senha da conta de teste usada na verificação de persistência
+# Como rodar: Actions > "TiDB Cloud: backup e persistência" > Run workflow (depois que esta branch estiver na branch
+# padrão), ou editando ops/tidb-cloud-check.json nesta branch (cada push nesse arquivo dispara uma execução).
+name: "TiDB Cloud: backup e persistência"
+on:
+  workflow_dispatch:
+    inputs:
+      etapa:
+        description: "backup (só o backup cifrado) ou verificar (backup, estudo da conta de teste e comparação)"
+        type: choice
+        options: [backup, verificar]
+        default: backup
+      api:
+        description: "URL publicada do app (necessária para verificar), ex.: https://codeck.onrender.com"
+        required: false
+  push:
+    paths: ["ops/tidb-cloud-check.json"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tidb-cloud
+  cancel-in-progress: false
+
+jobs:
+  tidb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CODECK_DB_HOST: ${{ secrets.CODECK_DB_HOST }}
+      CODECK_DB_PORT: "4000"
+      CODECK_DB_USER: ${{ secrets.CODECK_DB_USER }}
+      CODECK_DB_PASSWORD: ${{ secrets.CODECK_DB_PASSWORD }}
+      CODECK_DB_NAME: ${{ secrets.CODECK_DB_NAME }}
+      CODECK_DB_SSL_CA: infrastructure/certificates/isrgrootx1.pem
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      TEST_PASSWORD: ${{ secrets.CODECK_TEST_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parâmetros
+        id: p
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "etapa=${{ inputs.etapa }}" >> "$GITHUB_OUTPUT"; echo "api=${{ inputs.api }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "etapa=$(jq -r '.etapa // "backup"' ops/tidb-cloud-check.json)" >> "$GITHUB_OUTPUT"
+            echo "api=$(jq -r '.api // ""' ops/tidb-cloud-check.json)" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -z "$CODECK_DB_HOST" ] || [ -z "$CODECK_DB_PASSWORD" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::warning::Faltam segredos (CODECK_DB_HOST, CODECK_DB_PASSWORD ou BACKUP_PASSPHRASE). Nada foi feito."
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v5
+        if: steps.p.outputs.skip != '1'
+        with: { python-version: "3.12" }
+      - run: pip install pymysql==1.1.1
+        if: steps.p.outputs.skip != '1'
+      - name: Contagem antes (somente leitura)
+        if: steps.p.outputs.skip != '1'
+        run: python3 scripts/tidb_cloud_check.py snapshot antes.json
+      - name: Backup lógico cifrado
+        if: steps.p.outputs.skip != '1'
+        run: |
+          python3 scripts/backup_db.py backup codeck-backup.jsonl.gz
+          gpg --batch --yes --pinentry-mode loopback --symmetric --cipher-algo AES256 --passphrase "$BACKUP_PASSPHRASE" -o "codeck-backup-$(date -u +%Y%m%d-%H%M).jsonl.gz.gpg" codeck-backup.jsonl.gz
+          rm -f codeck-backup.jsonl.gz
+      - uses: actions/upload-artifact@v4
+        if: steps.p.outputs.skip != '1'
+        with:
+          name: backup-tidb-cifrado
+          path: codeck-backup-*.jsonl.gz.gpg
+          retention-days: 30
+      - name: Conta de teste estuda pela API publicada
+        if: steps.p.outputs.skip != '1' && steps.p.outputs.etapa == 'verificar'
+        env: { API: "${{ steps.p.outputs.api }}" }
+        run: python3 scripts/tidb_cloud_check.py persist
+      - name: Outra sessão recupera o progresso (API e banco)
+        if: steps.p.outputs.skip != '1' && steps.p.outputs.etapa == 'verificar'
+        env: { API: "${{ steps.p.outputs.api }}" }
+        run: python3 scripts/tidb_cloud_check.py verify
+      - name: Contagem depois e comparação (nenhuma tabela pode perder linhas)
+        if: steps.p.outputs.skip != '1'
+        run: |
+          python3 scripts/tidb_cloud_check.py snapshot depois.json
+          python3 scripts/tidb_cloud_check.py compare antes.json depois.json

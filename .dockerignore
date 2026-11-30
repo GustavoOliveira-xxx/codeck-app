@@ -1,0 +1,18 @@
+# Contexto mínimo da imagem: nada de dependências locais, builds, bancos de desenvolvimento ou segredos.
+.git
+**/node_modules
+frontend/dist
+frontend/dist-lab
+frontend/dist-lab2
+frontend/test-results
+backend/target
+backend/data
+executor/target
+content/parts
+**/*.log
+**/.env
+**/.env.*
+!**/.env.example
+*.db
+*.mv.db
+*.lock.db

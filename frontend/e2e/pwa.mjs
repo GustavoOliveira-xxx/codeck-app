@@ -16,10 +16,21 @@ controlled ? ok('Service Worker instalado e controlando a página') : fail('Serv
 const manifest = await (await page.request.get(BASE + '/manifest.webmanifest')).json();
 manifest.icons?.some((i) => i.purpose === 'maskable') && manifest.display === 'standalone' ? ok('Manifesto instalável com ícones da marca') : fail('manifesto incompleto');
 
-await page.goto(BASE + '/entrar');
-await page.getByLabel('E-mail').fill('estudante@codeck.local');
-await page.getByLabel('Senha').fill(process.env.SEED_PASSWORD || 'codeck-dev-123');
-await page.getByRole('button', { name: 'Entrar' }).click();
+if (process.env.REGISTER === '1') {
+  // Hospedagem sem contas de exemplo e sem confirmação de e-mail: cria uma conta e entra direto.
+  await page.goto(BASE + '/cadastro');
+  await page.getByLabel('Nome de exibição').fill('Teste PWA');
+  await page.getByLabel('E-mail').fill(`pwa-${Date.now().toString(36)}@example.com`);
+  await page.getByLabel('Senha', { exact: true }).fill('senha-pwa-segura-123');
+  await page.getByLabel('Tenho 18 anos ou mais').check();
+  await page.getByRole('checkbox', { name: /Li e aceito/ }).check();
+  await page.getByRole('button', { name: 'Criar conta' }).click();
+} else {
+  await page.goto(BASE + '/entrar');
+  await page.getByLabel('E-mail').fill(process.env.LOGIN_EMAIL || 'estudante@codeck.local');
+  await page.getByLabel('Senha').fill(process.env.SEED_PASSWORD || 'codeck-dev-123');
+  await page.getByRole('button', { name: 'Entrar' }).click();
+}
 await page.waitForURL(/aprender|boas-vindas/);
 await page.goto(BASE + '/aulas/html-estrutura');
 await page.getByRole('button', { name: 'Começar exercícios' }).waitFor();
