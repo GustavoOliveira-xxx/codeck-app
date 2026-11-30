@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "css",
-  "version": 1,
+  "version": 2,
   "languages": [
     "pt-BR",
     "en"
@@ -44,8 +44,8 @@
     }
   ],
   "changelog": {
-    "pt-BR": "Primeira versão publicada do curso, com cinco módulos e avaliação final.",
-    "en": "First published version of the course, with five modules and a final assessment."
+    "pt-BR": "Novo módulo Variáveis e temas, com três aulas: propriedades personalizadas, variáveis com calc() e componentes, e temas claro e escuro, terminando com um desafio prático de tema para um painel. Aulas e exercícios existentes não mudaram.",
+    "en": "New Variables and themes module, with three lessons: custom properties, variables with calc() and components, and light and dark themes, ending with a hands-on dashboard theme challenge. Existing lessons and exercises are unchanged."
   },
   "levels": [
     {
@@ -125,6 +125,27 @@
       "title": {
         "pt-BR": "@keyframes e movimento reduzido",
         "en": "@keyframes and reduced motion"
+      }
+    },
+    {
+      "id": "css-comp-variaveis",
+      "title": {
+        "pt-BR": "Propriedades personalizadas (variáveis)",
+        "en": "Custom properties (variables)"
+      }
+    },
+    {
+      "id": "css-comp-calc",
+      "title": {
+        "pt-BR": "calc() com variáveis",
+        "en": "calc() with variables"
+      }
+    },
+    {
+      "id": "css-comp-temas",
+      "title": {
+        "pt-BR": "Temas e modo escuro",
+        "en": "Themes and dark mode"
       }
     }
   ],
@@ -5684,6 +5705,1590 @@
         ],
         "passScore": 0.7
       }
+    },
+    {
+      "id": "css-m6",
+      "level": "intermediario",
+      "title": {
+        "pt-BR": "Variáveis e temas",
+        "en": "Variables and themes"
+      },
+      "summary": {
+        "pt-BR": "Tokens de design com propriedades personalizadas, contas com calc(), variações de componentes e temas claro e escuro que respeitam a preferência de cada pessoa.",
+        "en": "Design tokens with custom properties, math with calc(), component variations and light and dark themes that respect each person's preference."
+      },
+      "languages": [
+        "pt-BR",
+        "en"
+      ],
+      "status": "available",
+      "units": [
+        {
+          "id": "css-m6-u1",
+          "title": {
+            "pt-BR": "Design tokens no CSS",
+            "en": "Design tokens in CSS"
+          },
+          "lessons": [
+            {
+              "id": "css-variaveis",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Propriedades personalizadas (variáveis)",
+                "en": "Custom properties (variables)"
+              },
+              "objective": {
+                "pt-BR": "Declarar e usar variáveis CSS com valor reserva, entendendo herança, escopo e diferença entre maiúsculas e minúsculas.",
+                "en": "Declare and use CSS variables with a fallback value, understanding inheritance, scope and case sensitivity."
+              },
+              "minutes": 8,
+              "competencies": [
+                "css-comp-variaveis"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Uma **propriedade personalizada**, chamada no dia a dia de variável CSS, é declarada com dois hífens no começo do nome: `--cor-primaria: #2563eb;`. Para usar o valor, escreva `var(--cor-primaria)` em qualquer propriedade.\n\nO lugar mais comum para declarar é `:root`, que representa o elemento `<html>`. Assim a variável vale para a página inteira. Os nomes diferenciam maiúsculas de minúsculas: `--cor` e `--Cor` são variáveis diferentes.",
+                    "en": "A **custom property**, usually called a CSS variable, is declared with two hyphens at the start of its name: `--cor-primaria: #2563eb;`. To use the value, write `var(--cor-primaria)` in any property.\n\nThe most common place to declare it is `:root`, which represents the `<html>` element. That way the variable applies to the whole page. Names are case sensitive: `--cor` and `--Cor` are different variables."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "css",
+                  "code": ":root {\n  /* Tokens: decisões de design em um só lugar */\n  --cor-primaria: #2563eb;\n  --cor-texto: #1f2937;\n  --raio: 8px;\n}\n\n.botao {\n  background-color: var(--cor-primaria);\n  color: white;\n  border-radius: var(--raio);\n}\n\n.link {\n  color: var(--cor-primaria); /* muda junto com o botão */\n}\n\n.selo {\n  /* Se --selo-fundo não existir, usa gold */\n  background-color: var(--selo-fundo, gold);\n}",
+                  "caption": {
+                    "pt-BR": "Trocar --cor-primaria no :root muda o botão e o link de uma vez.",
+                    "en": "Changing --cor-primaria in :root changes the button and the link at once."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "O segundo argumento de `var()` é o **valor reserva**: `var(--selo-fundo, gold)` usa `gold` quando `--selo-fundo` não foi definida. Tudo o que vem depois da primeira vírgula faz parte da reserva, então `var(--fonte, Georgia, serif)` funciona.\n\nVariáveis são **herdadas**: um elemento enxerga o valor definido em qualquer ancestral. Para mudar o valor só em uma parte da página, redefina a variável em um seletor; ela passa a valer ali dentro, e o resto continua com o valor do `:root`.",
+                    "en": "The second argument of `var()` is the **fallback value**: `var(--selo-fundo, gold)` uses `gold` when `--selo-fundo` has not been defined. Everything after the first comma is part of the fallback, so `var(--fonte, Georgia, serif)` works.\n\nVariables are **inherited**: an element sees the value defined on any ancestor. To change the value only in part of the page, redefine the variable in a selector; it then applies inside that element, and the rest keeps the `:root` value."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "Como o navegador resolve var(--x, reserva).",
+                    "en": "How the browser resolves var(--x, fallback)."
+                  },
+                  "nodes": [
+                    {
+                      "id": "v1",
+                      "kind": "start",
+                      "label": "var(--x, reserva)"
+                    },
+                    {
+                      "id": "v2",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "--x está definida no elemento ou em um ancestral?",
+                        "en": "Is --x defined on the element or an ancestor?"
+                      }
+                    },
+                    {
+                      "id": "v3",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Usa o valor de --x",
+                        "en": "Uses the value of --x"
+                      }
+                    },
+                    {
+                      "id": "v4",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "Há valor reserva?",
+                        "en": "Is there a fallback?"
+                      }
+                    },
+                    {
+                      "id": "v5",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Usa a reserva",
+                        "en": "Uses the fallback"
+                      }
+                    },
+                    {
+                      "id": "v6",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "A propriedade herda do pai ou volta ao valor inicial",
+                        "en": "The property inherits from the parent or goes back to its initial value"
+                      }
+                    },
+                    {
+                      "id": "v7",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Fim",
+                        "en": "End"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "v1",
+                      "to": "v2"
+                    },
+                    {
+                      "from": "v2",
+                      "to": "v3",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "v2",
+                      "to": "v4",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "v4",
+                      "to": "v5",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "v4",
+                      "to": "v6",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "v3",
+                      "to": "v7"
+                    },
+                    {
+                      "from": "v5",
+                      "to": "v7"
+                    },
+                    {
+                      "from": "v6",
+                      "to": "v7"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Uma variável é como um contato na agenda do celular: você liga para \"Suporte\" sem decorar o número. Se o número mudar, você atualiza o contato uma vez e todas as ligações continuam funcionando.",
+                    "en": "A variable is like a contact in your phone: you call \"Support\" without memorizing the number. If the number changes, you update the contact once and every call keeps working."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Dê nomes pelo **papel**, não pela aparência: `--cor-destaque` é melhor que `--azul`, porque amanhã o destaque pode ser verde e o nome `--azul` vai mentir.",
+                    "en": "Name variables by **role**, not appearance: `--cor-destaque` is better than `--azul` (blue), because tomorrow the highlight may be green and the name will lie."
+                  }
+                },
+                {
+                  "type": "alternative",
+                  "body": {
+                    "pt-BR": "Em resumo: declare com `--nome: valor;`, leia com `var(--nome)` e, se quiser, dê uma reserva com `var(--nome, reserva)`. A variável desce pela árvore como a cor do texto, e redefini-la em um elemento muda o valor só dentro dele.",
+                    "en": "In short: declare with `--name: value;`, read with `var(--name)` and, if you want, give a fallback with `var(--name, fallback)`. The variable flows down the tree like text color, and redefining it on an element changes the value only inside it."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "css-variaveis-ex1",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "css-comp-variaveis",
+                  "prompt": {
+                    "pt-BR": "Qual linha declara corretamente uma propriedade personalizada?",
+                    "en": "Which line correctly declares a custom property?"
+                  },
+                  "explanation": {
+                    "pt-BR": "Propriedades personalizadas começam com dois hífens: `--cor-fundo`. Elas podem ser declaradas em qualquer regra, normalmente em `:root`.",
+                    "en": "Custom properties start with two hyphens: `--cor-fundo`. They can be declared in any rule, usually in `:root`."
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "--cor-fundo: #f5f5f5;"
+                    },
+                    {
+                      "id": "b",
+                      "text": "$cor-fundo: #f5f5f5;",
+                      "feedback": {
+                        "pt-BR": "`$` é sintaxe do Sass, um pré-processador. O navegador não entende essa linha.",
+                        "en": "`$` is Sass syntax, a preprocessor. The browser does not understand this line."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "-cor-fundo: #f5f5f5;",
+                      "feedback": {
+                        "pt-BR": "Com um hífen só, o navegador não reconhece uma propriedade personalizada e descarta a declaração.",
+                        "en": "With a single hyphen, the browser does not recognize a custom property and drops the declaration."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "var(--cor-fundo): #f5f5f5;",
+                      "feedback": {
+                        "pt-BR": "`var()` serve para **ler** o valor, não para declarar.",
+                        "en": "`var()` is for **reading** the value, not for declaring it."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "css-variaveis-ex1-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 1,
+                      "competency": "css-comp-variaveis",
+                      "prompt": {
+                        "pt-BR": "A variável `--cor-texto` já existe em `:root`. Qual linha usa o valor dela?",
+                        "en": "The `--cor-texto` variable already exists in `:root`. Which line uses its value?"
+                      },
+                      "explanation": {
+                        "pt-BR": "Para ler uma propriedade personalizada, use `var()` com o nome completo, incluindo os dois hífens.",
+                        "en": "To read a custom property, use `var()` with the full name, including the two hyphens."
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "color: var(--cor-texto);"
+                        },
+                        {
+                          "id": "b",
+                          "text": "color: --cor-texto;",
+                          "feedback": {
+                            "pt-BR": "Sem `var()`, o navegador lê `--cor-texto` como uma palavra qualquer, e a declaração é inválida.",
+                            "en": "Without `var()`, the browser reads `--cor-texto` as an arbitrary word, and the declaration is invalid."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "color: var(cor-texto);",
+                          "feedback": {
+                            "pt-BR": "Faltam os dois hífens: `var()` só aceita nomes de propriedades personalizadas.",
+                            "en": "The two hyphens are missing: `var()` only accepts custom property names."
+                          }
+                        },
+                        {
+                          "id": "d",
+                          "text": "color: $cor-texto;",
+                          "feedback": {
+                            "pt-BR": "`$` é sintaxe do Sass, não de CSS puro.",
+                            "en": "`$` is Sass syntax, not plain CSS."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ]
+                },
+                {
+                  "id": "css-variaveis-ex2",
+                  "type": "true_false",
+                  "difficulty": 1,
+                  "competency": "css-comp-variaveis",
+                  "prompt": {
+                    "pt-BR": "`--cor` e `--Cor` são a mesma variável, porque o CSS não diferencia maiúsculas de minúsculas.",
+                    "en": "`--cor` and `--Cor` are the same variable, because CSS is not case sensitive."
+                  },
+                  "explanation": {
+                    "pt-BR": "Falso. Propriedades comuns como `color` não diferenciam maiúsculas, mas nomes de propriedades personalizadas diferenciam. `var(--cor)` não encontra um valor declarado como `--Cor`.",
+                    "en": "False. Regular properties like `color` are not case sensitive, but custom property names are. `var(--cor)` does not find a value declared as `--Cor`."
+                  },
+                  "answer": false,
+                  "variants": [
+                    {
+                      "id": "css-variaveis-ex2-v1",
+                      "type": "true_false",
+                      "difficulty": 1,
+                      "competency": "css-comp-variaveis",
+                      "prompt": {
+                        "pt-BR": "Propriedades personalizadas são herdadas: um parágrafo enxerga o valor declarado em uma `<section>` que o contém.",
+                        "en": "Custom properties are inherited: a paragraph sees the value declared on a `<section>` that contains it."
+                      },
+                      "explanation": {
+                        "pt-BR": "Verdadeiro. Variáveis descem pela árvore de elementos. É por isso que declarar em `:root` faz a variável valer para a página toda.",
+                        "en": "True. Variables flow down the element tree. That is why declaring them in `:root` makes the variable apply to the whole page."
+                      },
+                      "answer": true
+                    }
+                  ]
+                },
+                {
+                  "id": "css-variaveis-ex3",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "css-comp-variaveis",
+                  "prompt": {
+                    "pt-BR": "Nenhuma regra da página define `--cor-alerta`. Qual cor o texto do parágrafo recebe? Digite o nome da cor.",
+                    "en": "No rule on the page defines `--cor-alerta`. Which color does the paragraph text get? Type the color name."
+                  },
+                  "hint": {
+                    "pt-BR": "O que vem depois da vírgula em var()?",
+                    "en": "What comes after the comma in var()?"
+                  },
+                  "explanation": {
+                    "pt-BR": "Como `--cor-alerta` não existe, `var()` usa o valor reserva, `crimson`.",
+                    "en": "Since `--cor-alerta` does not exist, `var()` uses the fallback value, `crimson`."
+                  },
+                  "code": "/* HTML: <p class=\"alerta\">Estoque baixo</p> */\n.alerta {\n  color: var(--cor-alerta, crimson);\n}",
+                  "language": "css",
+                  "accept": [
+                    "crimson"
+                  ],
+                  "variants": [
+                    {
+                      "id": "css-variaveis-ex3-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "css-comp-variaveis",
+                      "prompt": {
+                        "pt-BR": "Qual cor o texto do parágrafo recebe? Digite o nome da cor.",
+                        "en": "Which color does the paragraph text get? Type the color name."
+                      },
+                      "explanation": {
+                        "pt-BR": "A reserva só entra quando a variável não existe. Aqui `--cor-alerta` vale `darkorange` no `:root`, então `crimson` é ignorado.",
+                        "en": "The fallback only applies when the variable does not exist. Here `--cor-alerta` is `darkorange` in `:root`, so `crimson` is ignored."
+                      },
+                      "code": "/* HTML: <p class=\"alerta\">Estoque baixo</p> */\n:root {\n  --cor-alerta: darkorange;\n}\n.alerta {\n  color: var(--cor-alerta, crimson);\n}",
+                      "language": "css",
+                      "accept": [
+                        "darkorange"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "css-variaveis-ex4",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "css-comp-variaveis",
+                  "prompt": {
+                    "pt-BR": "Qual cor o título \"Black Friday\" recebe? Digite o nome da cor.",
+                    "en": "Which color does the \"Black Friday\" heading get? Type the color name."
+                  },
+                  "hint": {
+                    "pt-BR": "Veja onde o segundo título está no HTML.",
+                    "en": "Check where the second heading is in the HTML."
+                  },
+                  "explanation": {
+                    "pt-BR": "O `<h2>` \"Black Friday\" está dentro de `.promo`, que redefine `--destaque` como `crimson`. O valor mais próximo na árvore vence; fora de `.promo`, os títulos continuam `navy`.",
+                    "en": "The \"Black Friday\" `<h2>` is inside `.promo`, which redefines `--destaque` as `crimson`. The closest value in the tree wins; outside `.promo`, headings stay `navy`."
+                  },
+                  "code": "<style>\n  :root { --destaque: navy; }\n  .promo { --destaque: crimson; }\n  h2 { color: var(--destaque); }\n</style>\n\n<h2>Ofertas</h2>\n<section class=\"promo\">\n  <h2>Black Friday</h2>\n</section>",
+                  "language": "html",
+                  "accept": [
+                    "crimson"
+                  ],
+                  "variants": [
+                    {
+                      "id": "css-variaveis-ex4-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "css-comp-variaveis",
+                      "prompt": {
+                        "pt-BR": "Mesmo código. Qual cor o título \"Ofertas\" recebe? Digite o nome da cor.",
+                        "en": "Same code. Which color does the \"Ofertas\" heading get? Type the color name."
+                      },
+                      "explanation": {
+                        "pt-BR": "\"Ofertas\" não está dentro de `.promo`, então enxerga o valor do `:root`: `navy`. A redefinição só vale para os descendentes de `.promo`.",
+                        "en": "\"Ofertas\" is not inside `.promo`, so it sees the `:root` value: `navy`. The redefinition only applies to descendants of `.promo`."
+                      },
+                      "code": "<style>\n  :root { --destaque: navy; }\n  .promo { --destaque: crimson; }\n  h2 { color: var(--destaque); }\n</style>\n\n<h2>Ofertas</h2>\n<section class=\"promo\">\n  <h2>Black Friday</h2>\n</section>",
+                      "language": "html",
+                      "accept": [
+                        "navy"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "css-variaveis-ex5",
+                  "type": "fill_blank",
+                  "difficulty": 2,
+                  "competency": "css-comp-variaveis",
+                  "prompt": {
+                    "pt-BR": "Complete para declarar a variável no `:root` e usá-la na cor dos parágrafos.",
+                    "en": "Fill in to declare the variable in `:root` and use it for the paragraph color."
+                  },
+                  "explanation": {
+                    "pt-BR": "A declaração usa o nome com dois hífens, `--cor-texto`, e a leitura usa `var(--cor-texto)`. O nome precisa ser idêntico nos dois lugares, inclusive nas minúsculas.",
+                    "en": "The declaration uses the name with two hyphens, `--cor-texto`, and reading uses `var(--cor-texto)`. The name must be identical in both places, including lowercase letters."
+                  },
+                  "code": ":root {\n  ___: #1f2937;\n}\np {\n  color: ___(--cor-texto);\n}",
+                  "language": "css",
+                  "blanks": [
+                    {
+                      "accept": [
+                        "--cor-texto"
+                      ],
+                      "caseSensitive": true
+                    },
+                    {
+                      "accept": [
+                        "var"
+                      ]
+                    }
+                  ],
+                  "variants": [
+                    {
+                      "id": "css-variaveis-ex5-v1",
+                      "type": "fill_blank",
+                      "difficulty": 2,
+                      "competency": "css-comp-variaveis",
+                      "prompt": {
+                        "pt-BR": "Complete com o valor reserva pedido no comentário.",
+                        "en": "Fill in the fallback value requested in the comment."
+                      },
+                      "explanation": {
+                        "pt-BR": "O valor reserva é o segundo argumento de `var()`: `var(--card-raio, 12px)` usa 12px enquanto `--card-raio` não existir.",
+                        "en": "The fallback value is the second argument of `var()`: `var(--card-raio, 12px)` uses 12px while `--card-raio` does not exist."
+                      },
+                      "code": ".card {\n  /* se --card-raio não existir, use 12px */\n  border-radius: var(--card-raio, ___);\n}",
+                      "language": "css",
+                      "blanks": [
+                        {
+                          "accept": [
+                            "12px"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "css-variaveis-ex6",
+                  "type": "debug",
+                  "difficulty": 3,
+                  "competency": "css-comp-variaveis",
+                  "prompt": {
+                    "pt-BR": "O botão aparece sem a cor de fundo esperada. Qual linha tem o erro e qual é a correção?",
+                    "en": "The button shows up without the expected background color. Which line has the error and what is the fix?"
+                  },
+                  "hint": {
+                    "pt-BR": "Compare letra por letra o nome declarado e o nome usado.",
+                    "en": "Compare the declared name and the used name letter by letter."
+                  },
+                  "explanation": {
+                    "pt-BR": "A variável foi declarada como `--cor-marca`, mas a linha 5 lê `--cor-Marca`. Como nomes de variáveis diferenciam maiúsculas, `var()` não encontra nada e o fundo fica no valor inicial, transparente.",
+                    "en": "The variable was declared as `--cor-marca`, but line 5 reads `--cor-Marca`. Since variable names are case sensitive, `var()` finds nothing and the background stays at its initial value, transparent."
+                  },
+                  "code": ":root {\n  --cor-marca: #2563eb;\n}\n.botao {\n  background-color: var(--cor-Marca);\n  color: white;\n}",
+                  "language": "css",
+                  "bugLine": 5,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "background-color: var(--cor-marca);"
+                    },
+                    {
+                      "id": "b",
+                      "text": "background-color: --cor-marca;",
+                      "feedback": {
+                        "pt-BR": "Sem `var()` o valor é inválido e a declaração é descartada.",
+                        "en": "Without `var()` the value is invalid and the declaration is dropped."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "background-color: var(cor-marca);",
+                      "feedback": {
+                        "pt-BR": "`var()` precisa do nome completo, com os dois hífens.",
+                        "en": "`var()` needs the full name, with the two hyphens."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "background-color: var(--COR-MARCA);",
+                      "feedback": {
+                        "pt-BR": "Maiúsculas continuam formando outro nome. O nome precisa ser idêntico ao declarado.",
+                        "en": "Uppercase still forms a different name. It must be identical to the declared one."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "css-variaveis-ex6-v1",
+                      "type": "debug",
+                      "difficulty": 3,
+                      "competency": "css-comp-variaveis",
+                      "prompt": {
+                        "pt-BR": "A borda do rodapé não aparece. No HTML, o rodapé fica fora do cabeçalho. Qual linha corrigir?",
+                        "en": "The footer border does not show. In the HTML, the footer is outside the header. Which line should be fixed?"
+                      },
+                      "explanation": {
+                        "pt-BR": "`--cor-marca` só existe dentro de `.cabecalho` e dos seus descendentes. O rodapé não herda esse valor, o atalho `border-top` fica inválido e a borda some. Declarando em `:root`, a variável vale para a página toda.",
+                        "en": "`--cor-marca` only exists inside `.cabecalho` and its descendants. The footer does not inherit that value, the `border-top` shorthand becomes invalid and the border disappears. Declaring it in `:root` makes the variable apply to the whole page."
+                      },
+                      "code": ".cabecalho {\n  --cor-marca: #2563eb;\n}\n.rodape {\n  border-top: 4px solid var(--cor-marca);\n}",
+                      "language": "css",
+                      "bugLine": 1,
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": ":root {"
+                        },
+                        {
+                          "id": "b",
+                          "text": ".cabecalho:hover {",
+                          "feedback": {
+                            "pt-BR": "Com `:hover` a variável existiria só no cabeçalho e só durante o hover; o rodapé continuaria sem ela.",
+                            "en": "With `:hover` the variable would exist only on the header and only during hover; the footer would still lack it."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "#cabecalho {",
+                          "feedback": {
+                            "pt-BR": "Trocar classe por id não muda o escopo: a variável continua presa ao cabeçalho.",
+                            "en": "Swapping a class for an id does not change the scope: the variable stays tied to the header."
+                          }
+                        },
+                        {
+                          "id": "d",
+                          "text": ".cabecalho .rodape {",
+                          "feedback": {
+                            "pt-BR": "Esse seletor só pegaria um rodapé **dentro** do cabeçalho, que não existe neste HTML.",
+                            "en": "That selector would only match a footer **inside** the header, which does not exist in this HTML."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "css-variaveis-calc",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Variáveis com calc() e componentes",
+                "en": "Variables with calc() and components"
+              },
+              "objective": {
+                "pt-BR": "Combinar variáveis com calc(), criar variações de componentes trocando só variáveis e reconhecer valores que ficam inválidos no momento do uso.",
+                "en": "Combine variables with calc(), create component variations by changing only variables and recognize values that become invalid at the moment of use."
+              },
+              "minutes": 10,
+              "competencies": [
+                "css-comp-calc",
+                "css-comp-variaveis"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "`calc()` faz contas com valores CSS e pode misturar unidades: `calc(100% - 2rem)`. Os operadores `+` e `-` precisam de espaço dos dois lados; `calc(50px+10px)` é inválido. Em `*` e `/`, um dos lados deve ser um número sem unidade.\n\nCom variáveis, `calc()` vira uma escala: defina `--espaco: 8px` e use `calc(var(--espaco) * 2)` para 16px. Se a variável for um número sem unidade, multiplique pela unidade: `calc(var(--n) * 1rem)`. Escrever `var(--n)px` **não** junta o número com a unidade, e a declaração fica inválida.",
+                    "en": "`calc()` does math with CSS values and can mix units: `calc(100% - 2rem)`. The `+` and `-` operators need a space on both sides; `calc(50px+10px)` is invalid. With `*` and `/`, one side must be a unitless number.\n\nWith variables, `calc()` becomes a scale: define `--espaco: 8px` and use `calc(var(--espaco) * 2)` for 16px. If the variable is a unitless number, multiply by the unit: `calc(var(--n) * 1rem)`. Writing `var(--n)px` does **not** join the number with the unit, and the declaration becomes invalid."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "css",
+                  "code": ":root {\n  --espaco: 8px;          /* unidade base da escala */\n  --tamanho-icone: 1.5;   /* número sem unidade */\n}\n\n.card {\n  padding: calc(var(--espaco) * 2);          /* 16px */\n  margin-bottom: calc(var(--espaco) * 3);    /* 24px */\n}\n\n.icone {\n  width: calc(var(--tamanho-icone) * 1rem);  /* 1.5rem */\n}\n\n/* Componente com \"botões de ajuste\" */\n.botao {\n  background-color: var(--botao-fundo, steelblue);\n}\n.botao--perigo {\n  --botao-fundo: crimson;  /* a variação só troca a variável */\n}",
+                  "caption": {
+                    "pt-BR": "Uma escala de espaçamento e um componente com variação.",
+                    "en": "A spacing scale and a component with a variation."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Variáveis funcionam como **botões de ajuste** de um componente: a regra base lê `var(--botao-fundo, steelblue)` e cada variação só redefine `--botao-fundo`. Um cuidado: se a regra base declarar `--botao-fundo` no próprio botão, esse valor vence o que vier herdado de um ancestral. Prefira a reserva de `var()` para o valor padrão.\n\nAtenção a um detalhe da cascata: o navegador só confere o valor da variável **na hora de usar**. Se `--tamanho: 20px` for usada em `color`, a declaração não volta para a declaração anterior nem para a reserva: a propriedade se comporta como se não tivesse sido definida, herdando do pai (como `color`) ou voltando ao valor inicial (como `padding`).",
+                    "en": "Variables work as a component's **adjustment knobs**: the base rule reads `var(--botao-fundo, steelblue)` and each variation only redefines `--botao-fundo`. One caveat: if the base rule declares `--botao-fundo` on the button itself, that value beats anything inherited from an ancestor. Prefer the `var()` fallback for the default value.\n\nMind a cascade detail: the browser only checks the variable value **at the moment of use**. If `--tamanho: 20px` is used in `color`, the declaration does not go back to the previous declaration or to the fallback: the property behaves as if it had not been set, inheriting from the parent (like `color`) or going back to its initial value (like `padding`)."
+                  }
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "`var()` funciona como recortar e colar texto: o navegador cola o conteúdo da variável exatamente como foi escrito, sem calcular antes. Com `--folga: 2px + 1px`, a expressão `calc(var(--folga) * 2)` vira `calc(2px + 1px * 2)`, que dá 4px, não 6px. Escreva `--folga: calc(2px + 1px)` para a conta acontecer em bloco.",
+                    "en": "`var()` works like cut and paste: the browser pastes the variable content exactly as written, without computing it first. With `--folga: 2px + 1px`, the expression `calc(var(--folga) * 2)` becomes `calc(2px + 1px * 2)`, which gives 4px, not 6px. Write `--folga: calc(2px + 1px)` so the math happens as a block."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Guarde a unidade no próprio token sempre que puder (`--espaco: 8px`). Reserve números sem unidade para multiplicadores e contagens, como `--colunas: 3` em `repeat(var(--colunas), 1fr)`.",
+                    "en": "Keep the unit in the token itself whenever you can (`--espaco: 8px`). Save unitless numbers for multipliers and counts, like `--colunas: 3` in `repeat(var(--colunas), 1fr)`."
+                  }
+                },
+                {
+                  "type": "alternative",
+                  "body": {
+                    "pt-BR": "Três regras para lembrar: espaço em volta de `+` e `-` no `calc()`; número sem unidade vira medida multiplicando (`* 1px`); e uma variável com valor que não serve para a propriedade não \"cai\" na linha anterior, ela deixa a propriedade como se não tivesse sido definida.",
+                    "en": "Three rules to remember: spaces around `+` and `-` in `calc()`; a unitless number becomes a length by multiplying (`* 1px`); and a variable whose value does not fit the property does not \"fall back\" to the previous line, it leaves the property as if it had not been set."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "css-variaveis-calc-ex1",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "css-comp-calc",
+                  "prompt": {
+                    "pt-BR": "Qual expressão é válida para uma largura de 100% menos 2rem?",
+                    "en": "Which expression is valid for a width of 100% minus 2rem?"
+                  },
+                  "explanation": {
+                    "pt-BR": "`calc()` aceita misturar unidades, mas `+` e `-` precisam de espaço dos dois lados. Sem `calc()`, o navegador não faz a conta.",
+                    "en": "`calc()` accepts mixed units, but `+` and `-` need a space on both sides. Without `calc()`, the browser does no math."
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "width: calc(100% - 2rem);"
+                    },
+                    {
+                      "id": "b",
+                      "text": "width: calc(100%-2rem);",
+                      "feedback": {
+                        "pt-BR": "Sem espaços, `-2rem` é lido como um número negativo colado, e a expressão fica inválida.",
+                        "en": "Without spaces, `-2rem` is read as an attached negative number, and the expression is invalid."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "width: 100% - 2rem;",
+                      "feedback": {
+                        "pt-BR": "Fora de `calc()`, o CSS não faz contas; a declaração é descartada.",
+                        "en": "Outside `calc()`, CSS does no math; the declaration is dropped."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "width: calc(100% * 2rem);",
+                      "feedback": {
+                        "pt-BR": "Em `*`, um dos lados precisa ser número sem unidade. Porcentagem vezes rem não forma uma largura.",
+                        "en": "With `*`, one side must be a unitless number. A percentage times rem does not form a width."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "css-variaveis-calc-ex1-v1",
+                      "type": "true_false",
+                      "difficulty": 1,
+                      "competency": "css-comp-calc",
+                      "prompt": {
+                        "pt-BR": "`calc(50px+10px)` é uma expressão válida e vale 60px.",
+                        "en": "`calc(50px+10px)` is a valid expression and equals 60px."
+                      },
+                      "explanation": {
+                        "pt-BR": "Falso. O operador `+` precisa de espaço dos dois lados. Sem espaço, o navegador lê `+10px` como um número positivo colado ao anterior, e a declaração é descartada. O correto é `calc(50px + 10px)`.",
+                        "en": "False. The `+` operator needs a space on both sides. Without the space, the browser reads `+10px` as a positive number attached to the previous one, and the declaration is dropped. The correct form is `calc(50px + 10px)`."
+                      },
+                      "answer": false
+                    }
+                  ]
+                },
+                {
+                  "id": "css-variaveis-calc-ex2",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "css-comp-calc",
+                  "prompt": {
+                    "pt-BR": "Qual é o `padding` do cartão? Responda com a unidade.",
+                    "en": "What is the card `padding`? Answer with the unit."
+                  },
+                  "explanation": {
+                    "pt-BR": "`var(--espaco)` vale 8px, e 8px vezes 3 dá 24px.",
+                    "en": "`var(--espaco)` is 8px, and 8px times 3 is 24px."
+                  },
+                  "code": ":root { --espaco: 8px; }\n.cartao { padding: calc(var(--espaco) * 3); }",
+                  "language": "css",
+                  "accept": [
+                    "24px"
+                  ],
+                  "variants": [
+                    {
+                      "id": "css-variaveis-calc-ex2-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "css-comp-calc",
+                      "prompt": {
+                        "pt-BR": "A fonte da raiz é a padrão, 16px. Qual é a `margin-left` do cartão em pixels? Responda com a unidade.",
+                        "en": "The root font is the default, 16px. What is the card `margin-left` in pixels? Answer with the unit."
+                      },
+                      "explanation": {
+                        "pt-BR": "`1rem` equivale à fonte da raiz, 16px. Somando 4px, o resultado é 20px: `calc()` converte as unidades antes de somar.",
+                        "en": "`1rem` equals the root font, 16px. Adding 4px, the result is 20px: `calc()` converts the units before adding."
+                      },
+                      "code": ":root { --espaco: 1rem; }\n.cartao { margin-left: calc(var(--espaco) + 4px); }",
+                      "language": "css",
+                      "accept": [
+                        "20px"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "css-variaveis-calc-ex3",
+                  "type": "match",
+                  "difficulty": 2,
+                  "competency": "css-comp-calc",
+                  "prompt": {
+                    "pt-BR": "Associe cada trecho ao que ele faz.",
+                    "en": "Match each snippet to what it does."
+                  },
+                  "explanation": {
+                    "pt-BR": "A reserva cobre variáveis ausentes, multiplicar por `1px` dá unidade a um número, redefinir a variável cria variações de componente e `calc()` mistura unidades diferentes.",
+                    "en": "The fallback covers missing variables, multiplying by `1px` gives a number a unit, redefining the variable creates component variations and `calc()` mixes different units."
+                  },
+                  "left": [
+                    {
+                      "id": "l1",
+                      "text": "var(--borda, gray)"
+                    },
+                    {
+                      "id": "l2",
+                      "text": "calc(var(--n) * 1px)"
+                    },
+                    {
+                      "id": "l3",
+                      "text": ".botao--perigo { --botao-fundo: crimson; }"
+                    },
+                    {
+                      "id": "l4",
+                      "text": "calc(100% - 2rem)"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "r4",
+                      "text": {
+                        "pt-BR": "Mistura porcentagem e rem em uma medida",
+                        "en": "Mixes percentage and rem into one length"
+                      }
+                    },
+                    {
+                      "id": "r1",
+                      "text": {
+                        "pt-BR": "Usa gray se --borda não existir",
+                        "en": "Uses gray if --borda does not exist"
+                      }
+                    },
+                    {
+                      "id": "r3",
+                      "text": {
+                        "pt-BR": "Cria uma variação do componente trocando só a variável",
+                        "en": "Creates a component variation by changing only the variable"
+                      }
+                    },
+                    {
+                      "id": "r2",
+                      "text": {
+                        "pt-BR": "Transforma um número sem unidade em pixels",
+                        "en": "Turns a unitless number into pixels"
+                      }
+                    }
+                  ],
+                  "answer": {
+                    "l1": "r1",
+                    "l2": "r2",
+                    "l3": "r3",
+                    "l4": "r4"
+                  }
+                },
+                {
+                  "id": "css-variaveis-calc-ex4",
+                  "type": "output",
+                  "difficulty": 3,
+                  "competency": "css-comp-variaveis",
+                  "prompt": {
+                    "pt-BR": "Qual cor o texto do parágrafo recebe? Digite o nome da cor.",
+                    "en": "Which color does the paragraph text get? Type the color name."
+                  },
+                  "hint": {
+                    "pt-BR": "A declaração com var() só é conferida depois que a cascata escolheu a vencedora.",
+                    "en": "The declaration with var() is only checked after the cascade has picked the winner."
+                  },
+                  "explanation": {
+                    "pt-BR": "A segunda declaração vence a primeira na cascata. Na hora de usar, `20px` não é uma cor, então `color` fica como se não tivesse sido definida. Como `color` é herdada, o parágrafo recebe `green` do `body`. O `red` da linha anterior já perdeu e não volta.",
+                    "en": "The second declaration beats the first in the cascade. At the moment of use, `20px` is not a color, so `color` behaves as if it had not been set. Since `color` is inherited, the paragraph gets `green` from `body`. The `red` on the previous line has already lost and does not come back."
+                  },
+                  "code": "body { color: green; }\n:root { --tamanho: 20px; }\np {\n  color: red;\n  color: var(--tamanho);\n}",
+                  "language": "css",
+                  "accept": [
+                    "green"
+                  ],
+                  "variants": [
+                    {
+                      "id": "css-variaveis-calc-ex4-v1",
+                      "type": "output",
+                      "difficulty": 3,
+                      "competency": "css-comp-variaveis",
+                      "prompt": {
+                        "pt-BR": "Agora o `var()` tem um valor reserva. Qual cor o texto do parágrafo recebe? Digite o nome da cor.",
+                        "en": "Now `var()` has a fallback value. Which color does the paragraph text get? Type the color name."
+                      },
+                      "explanation": {
+                        "pt-BR": "A reserva só é usada quando a variável **não existe**. `--cor` existe, mas vale `20px`, que não é cor. A propriedade fica como se não tivesse sido definida e herda `green` do `body`; `red` nunca entra.",
+                        "en": "The fallback is only used when the variable **does not exist**. `--cor` exists, but its value is `20px`, which is not a color. The property behaves as if it had not been set and inherits `green` from `body`; `red` never applies."
+                      },
+                      "code": "body { color: green; }\n:root { --cor: 20px; }\np {\n  color: var(--cor, red);\n}",
+                      "language": "css",
+                      "accept": [
+                        "green"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "css-variaveis-calc-ex5",
+                  "type": "debug",
+                  "difficulty": 3,
+                  "competency": "css-comp-calc",
+                  "prompt": {
+                    "pt-BR": "As colunas aparecem, mas o espaço entre elas não. Qual linha tem o erro e qual é a correção?",
+                    "en": "The columns show up, but the space between them does not. Which line has the error and what is the fix?"
+                  },
+                  "hint": {
+                    "pt-BR": "A linha 7 usa `--colunas`, que também não tem unidade, e funciona. Por quê?",
+                    "en": "Line 7 uses `--colunas`, which also has no unit, and it works. Why?"
+                  },
+                  "explanation": {
+                    "pt-BR": "`var(--gap)px` não cola o número na unidade: o resultado é o número 12 seguido da palavra `px`, que não é uma medida. Multiplicar por `1px` dentro de `calc()` transforma o número em 12px.",
+                    "en": "`var(--gap)px` does not glue the number to the unit: the result is the number 12 followed by the word `px`, which is not a length. Multiplying by `1px` inside `calc()` turns the number into 12px."
+                  },
+                  "code": ":root {\n  --colunas: 3;\n  --gap: 12;\n}\n.galeria {\n  display: grid;\n  grid-template-columns: repeat(var(--colunas), 1fr);\n  gap: var(--gap)px;\n}",
+                  "language": "css",
+                  "bugLine": 8,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "gap: calc(var(--gap) * 1px);"
+                    },
+                    {
+                      "id": "b",
+                      "text": "gap: var(--gap) px;",
+                      "feedback": {
+                        "pt-BR": "Com espaço, continua sendo um número seguido de uma palavra solta: inválido do mesmo jeito.",
+                        "en": "With a space, it is still a number followed by a loose word: invalid just the same."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "gap: calc(var(--gap)px);",
+                      "feedback": {
+                        "pt-BR": "Dentro do `calc()` o problema se repete: `var(--gap)px` não forma uma medida.",
+                        "en": "Inside `calc()` the problem repeats: `var(--gap)px` does not form a length."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "gap: var(--gap + px);",
+                      "feedback": {
+                        "pt-BR": "`var()` só aceita o nome da variável e uma reserva; contas não entram aí.",
+                        "en": "`var()` only accepts the variable name and a fallback; math does not go there."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "css-variaveis-calc-ex5-v1",
+                      "type": "debug",
+                      "difficulty": 3,
+                      "competency": "css-comp-variaveis",
+                      "prompt": {
+                        "pt-BR": "No HTML, `<div class=\"alerta\"><button class=\"botao\">Excluir</button></div>`. O botão deveria ficar `crimson` dentro de `.alerta`, mas continua `steelblue`. Qual linha causa o problema?",
+                        "en": "In the HTML, `<div class=\"alerta\"><button class=\"botao\">Excluir</button></div>`. The button should be `crimson` inside `.alerta`, but it stays `steelblue`. Which line causes the problem?"
+                      },
+                      "explanation": {
+                        "pt-BR": "A linha 2 declara `--botao-fundo` no próprio botão. Um valor declarado no elemento vence o herdado do ancestral, então o `crimson` de `.alerta` nunca chega. Com o padrão na reserva de `var()`, o botão usa `steelblue` só quando nenhum ancestral define a variável.",
+                        "en": "Line 2 declares `--botao-fundo` on the button itself. A value declared on the element beats the one inherited from the ancestor, so the `crimson` from `.alerta` never arrives. With the default in the `var()` fallback, the button uses `steelblue` only when no ancestor defines the variable."
+                      },
+                      "code": ".botao {\n  --botao-fundo: steelblue;\n  background-color: var(--botao-fundo);\n}\n.alerta {\n  --botao-fundo: crimson;\n}",
+                      "language": "css",
+                      "bugLine": 2,
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": {
+                            "pt-BR": "Apagar a linha 2 e escrever `background-color: var(--botao-fundo, steelblue);` na linha 3",
+                            "en": "Delete line 2 and write `background-color: var(--botao-fundo, steelblue);` on line 3"
+                          }
+                        },
+                        {
+                          "id": "b",
+                          "text": {
+                            "pt-BR": "Trocar a linha 2 por `--botao-fundo: crimson;`",
+                            "en": "Change line 2 to `--botao-fundo: crimson;`"
+                          },
+                          "feedback": {
+                            "pt-BR": "Assim todos os botões ficariam `crimson`, até os que estão fora de `.alerta`.",
+                            "en": "Then every button would be `crimson`, even those outside `.alerta`."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": {
+                            "pt-BR": "Acrescentar `!important` ao `crimson` da linha 6",
+                            "en": "Add `!important` to the `crimson` on line 6"
+                          },
+                          "feedback": {
+                            "pt-BR": "`!important` só disputa declarações do mesmo elemento. O botão continua declarando o próprio valor, que vence o herdado.",
+                            "en": "`!important` only competes among declarations on the same element. The button still declares its own value, which beats the inherited one."
+                          }
+                        },
+                        {
+                          "id": "d",
+                          "text": {
+                            "pt-BR": "Mover a regra `.alerta` para antes de `.botao`",
+                            "en": "Move the `.alerta` rule before `.botao`"
+                          },
+                          "feedback": {
+                            "pt-BR": "A ordem não importa aqui: as regras atingem elementos diferentes, e o valor declarado no botão sempre vence o herdado.",
+                            "en": "Order does not matter here: the rules target different elements, and the value declared on the button always beats the inherited one."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ]
+                },
+                {
+                  "id": "css-variaveis-calc-ex6",
+                  "type": "output",
+                  "difficulty": 3,
+                  "competency": "css-comp-calc",
+                  "prompt": {
+                    "pt-BR": "Qual é o `padding` da caixa? Responda com a unidade.",
+                    "en": "What is the box `padding`? Answer with the unit."
+                  },
+                  "hint": {
+                    "pt-BR": "Substitua var(--folga) pelo texto exato da variável e só depois faça a conta.",
+                    "en": "Replace var(--folga) with the exact text of the variable and only then do the math."
+                  },
+                  "explanation": {
+                    "pt-BR": "`var()` cola o texto da variável sem calcular antes. A expressão vira `calc(2px + 1px * 2)`. A multiplicação vem primeiro: 1px vezes 2 dá 2px, mais 2px dá 4px.",
+                    "en": "`var()` pastes the variable text without computing it first. The expression becomes `calc(2px + 1px * 2)`. Multiplication comes first: 1px times 2 is 2px, plus 2px is 4px."
+                  },
+                  "code": ":root {\n  --folga: 2px + 1px;\n}\n.caixa {\n  padding: calc(var(--folga) * 2);\n}",
+                  "language": "css",
+                  "accept": [
+                    "4px"
+                  ],
+                  "variants": [
+                    {
+                      "id": "css-variaveis-calc-ex6-v1",
+                      "type": "output",
+                      "difficulty": 3,
+                      "competency": "css-comp-calc",
+                      "prompt": {
+                        "pt-BR": "Agora a variável usa `calc()`. Qual é o `padding` da caixa? Responda com a unidade.",
+                        "en": "Now the variable uses `calc()`. What is the box `padding`? Answer with the unit."
+                      },
+                      "explanation": {
+                        "pt-BR": "Com `calc()` na variável, a substituição produz `calc(calc(2px + 1px) * 2)`. A soma interna vira 3px e, vezes 2, dá 6px.",
+                        "en": "With `calc()` in the variable, substitution produces `calc(calc(2px + 1px) * 2)`. The inner sum becomes 3px and, times 2, gives 6px."
+                      },
+                      "code": ":root {\n  --folga: calc(2px + 1px);\n}\n.caixa {\n  padding: calc(var(--folga) * 2);\n}",
+                      "language": "css",
+                      "accept": [
+                        "6px"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "css-temas",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Temas claro e escuro, com desafio",
+                "en": "Light and dark themes, with a challenge"
+              },
+              "objective": {
+                "pt-BR": "Montar um tema com tokens que segue a preferência do sistema, aceita escolha manual e ajusta os controles nativos, e corrigir o tema de um painel real.",
+                "en": "Build a token based theme that follows the system preference, accepts a manual choice and adjusts native controls, and fix the theme of a real dashboard."
+              },
+              "minutes": 12,
+              "competencies": [
+                "css-comp-temas",
+                "css-comp-variaveis"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Um **tema** é só um conjunto de valores para os mesmos tokens. Os componentes usam variáveis com nomes de papel, como `--cor-fundo`, `--cor-texto` e `--cor-borda`, e nunca cores fixas. Para trocar de tema, basta trocar os valores.\n\n- **Automático**: `@media (prefers-color-scheme: dark)` redefine os tokens quando o sistema da pessoa está no modo escuro.\n- **Manual**: um atributo no `<html>`, como `data-theme=\"dark\"`, que um script define quando a pessoa escolhe o tema. Os seletores `:root` e `[data-theme=\"dark\"]` têm a mesma especificidade, então a regra que vem **depois** vence: coloque a escolha manual depois da media query.",
+                    "en": "A **theme** is just a set of values for the same tokens. Components use variables named by role, like `--cor-fundo`, `--cor-texto` and `--cor-borda`, and never fixed colors. To switch themes, you just switch the values.\n\n- **Automatic**: `@media (prefers-color-scheme: dark)` redefines the tokens when the person's system is in dark mode.\n- **Manual**: an attribute on `<html>`, such as `data-theme=\"dark\"`, which a script sets when the person picks a theme. The `:root` and `[data-theme=\"dark\"]` selectors have the same specificity, so the rule that comes **later** wins: put the manual choice after the media query."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "css",
+                  "code": ":root {\n  color-scheme: light dark;  /* controles nativos acompanham o tema */\n  --cor-fundo: #ffffff;\n  --cor-texto: #1f2937;\n  --cor-borda: #d1d5db;\n}\n\n@media (prefers-color-scheme: dark) {\n  :root {\n    --cor-fundo: #111827;\n    --cor-texto: #f3f4f6;\n    --cor-borda: #374151;\n  }\n}\n\n/* Escolha manual: vem depois para vencer a preferência do sistema */\n[data-theme=\"light\"] {\n  color-scheme: light;\n  --cor-fundo: #ffffff;\n  --cor-texto: #1f2937;\n  --cor-borda: #d1d5db;\n}\n[data-theme=\"dark\"] {\n  color-scheme: dark;\n  --cor-fundo: #111827;\n  --cor-texto: #f3f4f6;\n  --cor-borda: #374151;\n}\n\nbody {\n  background-color: var(--cor-fundo);\n  color: var(--cor-texto);\n}",
+                  "caption": {
+                    "pt-BR": "Tema automático com escolha manual. Os componentes só leem os tokens.",
+                    "en": "Automatic theme with a manual choice. Components only read the tokens."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "A propriedade `color-scheme: light dark` avisa ao navegador que a página funciona nos dois esquemas. Sem ela, campos de formulário, barras de rolagem e cores padrão continuam claros mesmo com o sistema no modo escuro.\n\nA função `light-dark(valor-claro, valor-escuro)` escolhe uma cor conforme o esquema em uso. Ela depende de `color-scheme`: se a página não declarar suporte ao escuro, `light-dark()` sempre usa o primeiro valor.",
+                    "en": "The `color-scheme: light dark` property tells the browser that the page works in both schemes. Without it, form fields, scrollbars and default colors stay light even when the system is in dark mode.\n\nThe `light-dark(light-value, dark-value)` function picks a color based on the scheme in use. It depends on `color-scheme`: if the page does not declare dark support, `light-dark()` always uses the first value."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "Qual conjunto de tokens vale na página.",
+                    "en": "Which set of tokens applies to the page."
+                  },
+                  "nodes": [
+                    {
+                      "id": "t1",
+                      "kind": "start",
+                      "label": {
+                        "pt-BR": "Página carrega",
+                        "en": "Page loads"
+                      }
+                    },
+                    {
+                      "id": "t2",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "O <html> tem data-theme?",
+                        "en": "Does <html> have data-theme?"
+                      }
+                    },
+                    {
+                      "id": "t3",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Usa o tema escolhido pela pessoa",
+                        "en": "Uses the theme the person picked"
+                      }
+                    },
+                    {
+                      "id": "t4",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "O sistema prefere o modo escuro?",
+                        "en": "Does the system prefer dark mode?"
+                      }
+                    },
+                    {
+                      "id": "t5",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Usa os tokens escuros da media query",
+                        "en": "Uses the dark tokens from the media query"
+                      }
+                    },
+                    {
+                      "id": "t6",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Usa os tokens claros do :root",
+                        "en": "Uses the light tokens from :root"
+                      }
+                    },
+                    {
+                      "id": "t7",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Fim",
+                        "en": "End"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "t1",
+                      "to": "t2"
+                    },
+                    {
+                      "from": "t2",
+                      "to": "t3",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "t2",
+                      "to": "t4",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "t4",
+                      "to": "t5",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "t4",
+                      "to": "t6",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "t3",
+                      "to": "t7"
+                    },
+                    {
+                      "from": "t5",
+                      "to": "t7"
+                    },
+                    {
+                      "from": "t6",
+                      "to": "t7"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Pense em um teatro: o cenário (os componentes) é o mesmo em todas as sessões, e só a iluminação (os tokens) muda entre o espetáculo de dia e o de noite. Ninguém reconstrói o palco para mudar a luz.",
+                    "en": "Think of a theater: the set (the components) is the same in every show, and only the lighting (the tokens) changes between the day and the night performance. Nobody rebuilds the stage to change the light."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Confira o contraste nos **dois** temas. Texto comum precisa de pelo menos 4.5:1 de contraste com o fundo (WCAG). Uma cinza que funciona no fundo branco pode sumir no fundo escuro.",
+                    "en": "Check contrast in **both** themes. Regular text needs at least a 4.5:1 contrast ratio with the background (WCAG). A gray that works on a white background may vanish on a dark one."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "**Desafio prático:** você recebeu o CSS do painel de uma loja. As pessoas reclamam que a escolha manual de tema não funciona para quem usa o sistema no modo escuro e que alguns controles continuam claros. Nos três últimos exercícios você diagnostica os problemas, corrige o CSS e completa o componente de cartão do painel.",
+                    "en": "**Hands-on challenge:** you received the CSS of a store dashboard. People complain that the manual theme choice does not work for those who use dark mode on their system and that some controls stay light. In the last three exercises you diagnose the problems, fix the CSS and complete the dashboard card component."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "css-temas-ex1",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "css-comp-temas",
+                  "prompt": {
+                    "pt-BR": "Qual media query detecta que a pessoa prefere o modo escuro no sistema?",
+                    "en": "Which media query detects that the person prefers dark mode on their system?"
+                  },
+                  "explanation": {
+                    "pt-BR": "`prefers-color-scheme` é a característica de mídia que informa a preferência de tema do sistema: `light` ou `dark`.",
+                    "en": "`prefers-color-scheme` is the media feature that reports the system theme preference: `light` or `dark`."
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "@media (prefers-color-scheme: dark)"
+                    },
+                    {
+                      "id": "b",
+                      "text": "@media (color-scheme: dark)",
+                      "feedback": {
+                        "pt-BR": "`color-scheme` é uma propriedade CSS, não uma característica de media query.",
+                        "en": "`color-scheme` is a CSS property, not a media query feature."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "@media (theme: dark)",
+                      "feedback": {
+                        "pt-BR": "Não existe a característica `theme` em media queries.",
+                        "en": "There is no `theme` feature in media queries."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "@media (prefers-reduced-motion: dark)",
+                      "feedback": {
+                        "pt-BR": "`prefers-reduced-motion` trata de animações e aceita `reduce` ou `no-preference`.",
+                        "en": "`prefers-reduced-motion` is about animations and accepts `reduce` or `no-preference`."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "css-temas-ex1-v1",
+                      "type": "true_false",
+                      "difficulty": 1,
+                      "competency": "css-comp-temas",
+                      "prompt": {
+                        "pt-BR": "Para criar o tema escuro, cada componente precisa ganhar regras próprias dentro da media query, com suas cores escuras.",
+                        "en": "To create the dark theme, each component needs its own rules inside the media query, with its dark colors."
+                      },
+                      "explanation": {
+                        "pt-BR": "Falso. Com tokens, os componentes só leem variáveis como `var(--cor-fundo)`. A media query redefine os tokens em um único lugar, e todos os componentes acompanham.",
+                        "en": "False. With tokens, components only read variables like `var(--cor-fundo)`. The media query redefines the tokens in a single place, and every component follows."
+                      },
+                      "answer": false
+                    }
+                  ]
+                },
+                {
+                  "id": "css-temas-ex2",
+                  "type": "true_false",
+                  "difficulty": 2,
+                  "competency": "css-comp-temas",
+                  "prompt": {
+                    "pt-BR": "`light-dark(white, black)` escolhe `black` no modo escuro mesmo que a página não declare `color-scheme`.",
+                    "en": "`light-dark(white, black)` picks `black` in dark mode even if the page does not declare `color-scheme`."
+                  },
+                  "explanation": {
+                    "pt-BR": "Falso. `light-dark()` segue o esquema de cores em uso no elemento. Sem `color-scheme: light dark` (ou `dark`), o esquema continua claro e a função sempre devolve o primeiro valor.",
+                    "en": "False. `light-dark()` follows the color scheme in use on the element. Without `color-scheme: light dark` (or `dark`), the scheme stays light and the function always returns the first value."
+                  },
+                  "answer": false,
+                  "variants": [
+                    {
+                      "id": "css-temas-ex2-v1",
+                      "type": "true_false",
+                      "difficulty": 2,
+                      "competency": "css-comp-temas",
+                      "prompt": {
+                        "pt-BR": "Com `color-scheme: light dark` no `:root` e o sistema no modo escuro, campos de formulário nativos também ficam escuros.",
+                        "en": "With `color-scheme: light dark` on `:root` and the system in dark mode, native form fields also turn dark."
+                      },
+                      "explanation": {
+                        "pt-BR": "Verdadeiro. `color-scheme` autoriza o navegador a usar o esquema escuro nos controles nativos, nas barras de rolagem e nas cores padrão do texto e do fundo.",
+                        "en": "True. `color-scheme` allows the browser to use the dark scheme for native controls, scrollbars and the default text and background colors."
+                      },
+                      "answer": true
+                    }
+                  ]
+                },
+                {
+                  "id": "css-temas-ex3",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "css-comp-temas",
+                  "prompt": {
+                    "pt-BR": "O sistema da pessoa está no modo escuro e o `<html>` não tem `data-theme`. Qual é a cor de fundo do `body`? Digite o nome da cor.",
+                    "en": "The person's system is in dark mode and `<html>` has no `data-theme`. What is the `body` background color? Type the color name."
+                  },
+                  "explanation": {
+                    "pt-BR": "Sem `data-theme`, só a media query muda os tokens. Com o sistema no modo escuro, `--fundo` passa a valer `black`.",
+                    "en": "Without `data-theme`, only the media query changes the tokens. With the system in dark mode, `--fundo` becomes `black`."
+                  },
+                  "code": ":root { --fundo: white; }\n@media (prefers-color-scheme: dark) {\n  :root { --fundo: black; }\n}\n[data-theme=\"light\"] { --fundo: white; }\nbody { background-color: var(--fundo); }",
+                  "language": "css",
+                  "accept": [
+                    "black"
+                  ],
+                  "variants": [
+                    {
+                      "id": "css-temas-ex3-v1",
+                      "type": "output",
+                      "difficulty": 3,
+                      "competency": "css-comp-temas",
+                      "prompt": {
+                        "pt-BR": "O sistema da pessoa está no modo escuro, mas ela escolheu o tema claro e o script colocou `data-theme=\"light\"` no `<html>`. Qual é a cor de fundo do `body`? Digite o nome da cor.",
+                        "en": "The person's system is in dark mode, but they picked the light theme and the script put `data-theme=\"light\"` on `<html>`. What is the `body` background color? Type the color name."
+                      },
+                      "explanation": {
+                        "pt-BR": "`:root` e `[data-theme=\"light\"]` têm a mesma especificidade e atingem o mesmo elemento. Como a regra do atributo vem depois da media query, ela vence e `--fundo` vale `white`.",
+                        "en": "`:root` and `[data-theme=\"light\"]` have the same specificity and target the same element. Since the attribute rule comes after the media query, it wins and `--fundo` is `white`."
+                      },
+                      "code": ":root { --fundo: white; }\n@media (prefers-color-scheme: dark) {\n  :root { --fundo: black; }\n}\n[data-theme=\"light\"] { --fundo: white; }\nbody { background-color: var(--fundo); }",
+                      "language": "css",
+                      "accept": [
+                        "white"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "css-temas-ex4",
+                  "type": "match",
+                  "difficulty": 2,
+                  "competency": "css-comp-temas",
+                  "prompt": {
+                    "pt-BR": "Desafio, parte 1: associe cada reclamação sobre o painel à correção certa.",
+                    "en": "Challenge, part 1: match each complaint about the dashboard to the right fix."
+                  },
+                  "hint": {
+                    "pt-BR": "Para cada reclamação, pergunte: é o navegador, a cascata, a organização do código ou a legibilidade?",
+                    "en": "For each complaint, ask: is it the browser, the cascade, code organization or legibility?"
+                  },
+                  "explanation": {
+                    "pt-BR": "Controles claros no modo escuro pedem `color-scheme`. Escolha manual ignorada é questão de ordem na cascata. Cores repetidas pedem tokens. Texto apagado é problema de contraste, que precisa ser conferido nos dois temas.",
+                    "en": "Light controls in dark mode call for `color-scheme`. An ignored manual choice is a matter of cascade order. Repeated colors call for tokens. Faded text is a contrast problem, which must be checked in both themes."
+                  },
+                  "left": [
+                    {
+                      "id": "l1",
+                      "text": {
+                        "pt-BR": "Campos de busca e barras de rolagem ficam claros no modo escuro",
+                        "en": "Search fields and scrollbars stay light in dark mode"
+                      }
+                    },
+                    {
+                      "id": "l2",
+                      "text": {
+                        "pt-BR": "A escolha \"Tema claro\" não vence o modo escuro do sistema",
+                        "en": "The \"Light theme\" choice does not beat the system dark mode"
+                      }
+                    },
+                    {
+                      "id": "l3",
+                      "text": {
+                        "pt-BR": "Cada componente repete as mesmas cores nos dois temas",
+                        "en": "Each component repeats the same colors in both themes"
+                      }
+                    },
+                    {
+                      "id": "l4",
+                      "text": {
+                        "pt-BR": "O texto cinza quase some no fundo escuro",
+                        "en": "The gray text almost vanishes on the dark background"
+                      }
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "r3",
+                      "text": {
+                        "pt-BR": "Trocar cores fixas por var(--cor-...) definidas no :root",
+                        "en": "Replace fixed colors with var(--cor-...) defined in :root"
+                      }
+                    },
+                    {
+                      "id": "r1",
+                      "text": {
+                        "pt-BR": "Declarar `color-scheme: light dark` no :root",
+                        "en": "Declare `color-scheme: light dark` on :root"
+                      }
+                    },
+                    {
+                      "id": "r4",
+                      "text": {
+                        "pt-BR": "Ajustar o token e conferir contraste de 4.5:1 nos dois temas",
+                        "en": "Adjust the token and check a 4.5:1 contrast in both themes"
+                      }
+                    },
+                    {
+                      "id": "r2",
+                      "text": {
+                        "pt-BR": "Colocar as regras [data-theme] depois da media query",
+                        "en": "Put the [data-theme] rules after the media query"
+                      }
+                    }
+                  ],
+                  "answer": {
+                    "l1": "r1",
+                    "l2": "r2",
+                    "l3": "r3",
+                    "l4": "r4"
+                  }
+                },
+                {
+                  "id": "css-temas-ex5",
+                  "type": "debug",
+                  "difficulty": 3,
+                  "competency": "css-comp-temas",
+                  "prompt": {
+                    "pt-BR": "Desafio, parte 2: uma pessoa com o sistema no modo escuro escolhe \"Tema claro\" e o script coloca `data-theme=\"light\"` no `<html>`, mas o painel continua escuro. Qual linha está no lugar errado?",
+                    "en": "Challenge, part 2: a person with the system in dark mode picks \"Light theme\" and the script puts `data-theme=\"light\"` on `<html>`, but the dashboard stays dark. Which line is in the wrong place?"
+                  },
+                  "hint": {
+                    "pt-BR": "Quando a especificidade empata, quem decide é a ordem no arquivo.",
+                    "en": "When specificity ties, order in the file decides."
+                  },
+                  "explanation": {
+                    "pt-BR": "As regras das linhas 2 e 4 têm a mesma especificidade e atingem o `<html>`. No modo escuro, a media query vem depois e vence. Movendo a regra `[data-theme=\"light\"]` para depois da media query, a escolha manual passa a ter a palavra final.",
+                    "en": "The rules on lines 2 and 4 have the same specificity and target `<html>`. In dark mode, the media query comes later and wins. Moving the `[data-theme=\"light\"]` rule after the media query gives the manual choice the final word."
+                  },
+                  "code": ":root { --fundo: white; --texto: #222; }\n[data-theme=\"light\"] { --fundo: white; --texto: #222; }\n@media (prefers-color-scheme: dark) {\n  :root { --fundo: #111; --texto: #eee; }\n}\nbody { background-color: var(--fundo); color: var(--texto); }",
+                  "language": "css",
+                  "bugLine": 2,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": {
+                        "pt-BR": "Mover a regra da linha 2 para depois da media query (depois da linha 5)",
+                        "en": "Move the line 2 rule after the media query (after line 5)"
+                      }
+                    },
+                    {
+                      "id": "b",
+                      "text": {
+                        "pt-BR": "Trocar `[data-theme=\"light\"]` por `.light` na linha 2",
+                        "en": "Change `[data-theme=\"light\"]` to `.light` on line 2"
+                      },
+                      "feedback": {
+                        "pt-BR": "Uma classe tem a mesma especificidade de um atributo e continuaria antes da media query, perdendo do mesmo jeito. Além disso, o script define um atributo, não uma classe.",
+                        "en": "A class has the same specificity as an attribute and would still come before the media query, losing just the same. Besides, the script sets an attribute, not a class."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "Acrescentar `!important` ao `--fundo: #111` da linha 4",
+                        "en": "Add `!important` to `--fundo: #111` on line 4"
+                      },
+                      "feedback": {
+                        "pt-BR": "Isso piora: o tema escuro do sistema venceria sempre, inclusive a escolha manual.",
+                        "en": "That makes it worse: the system dark theme would always win, including over the manual choice."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": {
+                        "pt-BR": "Trocar `var(--fundo)` por `white` na linha 6",
+                        "en": "Change `var(--fundo)` to `white` on line 6"
+                      },
+                      "feedback": {
+                        "pt-BR": "O fundo ficaria sempre branco e o tema escuro deixaria de existir, enquanto o texto continuaria trocando de cor.",
+                        "en": "The background would always be white and the dark theme would stop existing, while the text would keep changing color."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "css-temas-ex5-v1",
+                      "type": "debug",
+                      "difficulty": 3,
+                      "competency": "css-comp-temas",
+                      "prompt": {
+                        "pt-BR": "Desafio, parte 2: no modo escuro do sistema, o fundo do painel escurece, mas os campos de busca e as barras de rolagem continuam claros. Qual linha corrigir?",
+                        "en": "Challenge, part 2: in system dark mode, the dashboard background darkens, but the search fields and scrollbars stay light. Which line should be fixed?"
+                      },
+                      "explanation": {
+                        "pt-BR": "`color-scheme: light` diz ao navegador que a página só tem esquema claro, então os controles nativos nunca escurecem. `light dark` declara suporte aos dois e deixa o sistema escolher.",
+                        "en": "`color-scheme: light` tells the browser that the page only has a light scheme, so native controls never darken. `light dark` declares support for both and lets the system choose."
+                      },
+                      "code": ":root {\n  color-scheme: light;\n  --fundo: white;\n  --texto: #222;\n}\n@media (prefers-color-scheme: dark) {\n  :root { --fundo: #111; --texto: #eee; }\n}",
+                      "language": "css",
+                      "bugLine": 2,
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "color-scheme: light dark;"
+                        },
+                        {
+                          "id": "b",
+                          "text": "color-scheme: dark;",
+                          "feedback": {
+                            "pt-BR": "`dark` força o esquema escuro nos controles até para quem prefere o modo claro.",
+                            "en": "`dark` forces the dark scheme on controls even for people who prefer light mode."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "prefers-color-scheme: light dark;",
+                          "feedback": {
+                            "pt-BR": "`prefers-color-scheme` só existe dentro de media queries; como propriedade, é descartada.",
+                            "en": "`prefers-color-scheme` only exists inside media queries; as a property, it is dropped."
+                          }
+                        },
+                        {
+                          "id": "d",
+                          "text": "background-color: light dark;",
+                          "feedback": {
+                            "pt-BR": "`light dark` não é uma cor; a declaração seria descartada e os controles continuariam claros.",
+                            "en": "`light dark` is not a color; the declaration would be dropped and the controls would stay light."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ]
+                },
+                {
+                  "id": "css-temas-ex6",
+                  "type": "fill_blank",
+                  "difficulty": 3,
+                  "competency": "css-comp-temas",
+                  "prompt": {
+                    "pt-BR": "Desafio, parte 3: complete o cartão do painel para que ele siga o tema do sistema, inclusive nos controles nativos.",
+                    "en": "Challenge, part 3: complete the dashboard card so it follows the system theme, including native controls."
+                  },
+                  "hint": {
+                    "pt-BR": "Uma propriedade para os controles, uma função para ler o token e uma característica de media query.",
+                    "en": "One property for the controls, one function to read the token and one media query feature."
+                  },
+                  "explanation": {
+                    "pt-BR": "`color-scheme: light dark` libera o esquema escuro nos controles nativos; `var()` lê o token da superfície; e `prefers-color-scheme` é a característica de mídia que detecta o modo escuro e redefine o token.",
+                    "en": "`color-scheme: light dark` enables the dark scheme for native controls; `var()` reads the surface token; and `prefers-color-scheme` is the media feature that detects dark mode and redefines the token."
+                  },
+                  "code": ":root {\n  color-scheme: ___;\n  --cor-superficie: #ffffff;\n}\n.cartao {\n  background-color: ___(--cor-superficie);\n}\n@media (___: dark) {\n  :root { --cor-superficie: #1f2937; }\n}",
+                  "language": "css",
+                  "blanks": [
+                    {
+                      "accept": [
+                        "light dark",
+                        "dark light"
+                      ]
+                    },
+                    {
+                      "accept": [
+                        "var"
+                      ]
+                    },
+                    {
+                      "accept": [
+                        "prefers-color-scheme"
+                      ]
+                    }
+                  ],
+                  "variants": [
+                    {
+                      "id": "css-temas-ex6-v1",
+                      "type": "fill_blank",
+                      "difficulty": 3,
+                      "competency": "css-comp-temas",
+                      "prompt": {
+                        "pt-BR": "Desafio, parte 3: complete com a função que escolhe a cor do selo conforme o esquema em uso, sem media query.",
+                        "en": "Challenge, part 3: fill in the function that picks the badge color based on the scheme in use, without a media query."
+                      },
+                      "explanation": {
+                        "pt-BR": "`light-dark(claro, escuro)` devolve o primeiro valor no esquema claro e o segundo no escuro. Ela funciona aqui porque o `:root` declara `color-scheme: light dark`.",
+                        "en": "`light-dark(light, dark)` returns the first value in the light scheme and the second in the dark one. It works here because `:root` declares `color-scheme: light dark`."
+                      },
+                      "code": ":root { color-scheme: light dark; }\n.selo {\n  /* claro: #1f2937, escuro: #f3f4f6 */\n  color: ___(#1f2937, #f3f4f6);\n}",
+                      "language": "css",
+                      "blanks": [
+                        {
+                          "accept": [
+                            "light-dark"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "finalAssessment": {

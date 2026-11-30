@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "cpp",
-  "version": 1,
+  "version": 2,
   "languages": [
     "pt-BR",
     "en"
@@ -59,8 +59,8 @@
     }
   ],
   "changelog": {
-    "pt-BR": "Versão inicial com 6 módulos, desafios por módulo e avaliação final.",
-    "en": "Initial version with 6 modules, module challenges and a final assessment."
+    "pt-BR": "Versão 2: novo módulo Tratamento de erros, com três aulas sobre throw, try e catch, hierarquia de exceções e exceções próprias, RAII, noexcept e std::optional, e um desafio prático de caixa eletrônico.",
+    "en": "Version 2: new Error handling module, with three lessons on throw, try and catch, the exception hierarchy and custom exceptions, RAII, noexcept and std::optional, and a hands-on ATM challenge."
   },
   "levels": [
     {
@@ -147,6 +147,13 @@
       "title": {
         "pt-BR": "Contêineres e algoritmos da STL",
         "en": "STL containers and algorithms"
+      }
+    },
+    {
+      "id": "cpp-comp-excecoes",
+      "title": {
+        "pt-BR": "Exceções e tratamento de erros",
+        "en": "Exceptions and error handling"
       }
     }
   ],
@@ -5943,6 +5950,1195 @@
         ],
         "passScore": 0.7
       }
+    },
+    {
+      "id": "cpp-m7",
+      "level": "avancado",
+      "title": {
+        "pt-BR": "Tratamento de erros",
+        "en": "Error handling"
+      },
+      "summary": {
+        "pt-BR": "throw, try e catch, hierarquia de exceções padrão, exceções próprias, desenrolar da pilha, noexcept e std::optional.",
+        "en": "throw, try and catch, the standard exception hierarchy, custom exceptions, stack unwinding, noexcept and std::optional."
+      },
+      "languages": [
+        "pt-BR",
+        "en"
+      ],
+      "status": "available",
+      "units": [
+        {
+          "id": "cpp-m7-u1",
+          "title": {
+            "pt-BR": "Exceções na prática",
+            "en": "Exceptions in practice"
+          },
+          "lessons": [
+            {
+              "id": "cpp-excecoes",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "throw, try e catch",
+                "en": "throw, try and catch"
+              },
+              "objective": {
+                "pt-BR": "Sinalizar falhas com throw, tratá-las com try e catch e acompanhar o caminho que o programa percorre quando uma exceção é lançada.",
+                "en": "Signal failures with throw, handle them with try and catch and follow the path the program takes when an exception is thrown."
+              },
+              "minutes": 8,
+              "competencies": [
+                "cpp-comp-excecoes"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Quando uma função não consegue cumprir sua tarefa (um divisor zero, um índice inválido, um arquivo que não abre), ela pode **lançar uma exceção** com `throw`, em vez de devolver um valor sem sentido.\n\n- `throw std::invalid_argument(\"mensagem\");` interrompe a função na hora;\n- o código que pode falhar fica dentro de `try { ... }`;\n- logo depois vêm um ou mais `catch (const Tipo& e) { ... }`, que tratam as exceções daquele tipo.\n\nAo lançar, o restante do bloco `try` é pulado e a execução salta para o primeiro `catch` compatível. Se a exceção atravessar várias funções, cada uma é encerrada pelo caminho (o **desenrolar da pilha**). Depois do `catch`, o programa segue normalmente após o bloco inteiro. Se nenhum `catch` tratar a exceção, o programa chama `std::terminate` e é encerrado.\n\nAs exceções padrão ficam em `<stdexcept>` e todas oferecem `e.what()`, que devolve a mensagem.",
+                    "en": "When a function cannot do its job (a zero divisor, an invalid index, a file that will not open), it can **throw an exception** with `throw`, instead of returning a meaningless value.\n\n- `throw std::invalid_argument(\"message\");` stops the function right there;\n- the code that might fail goes inside `try { ... }`;\n- right after it come one or more `catch (const Type& e) { ... }` blocks, which handle exceptions of that type.\n\nWhen something is thrown, the rest of the `try` block is skipped and execution jumps to the first matching `catch`. If the exception crosses several functions, each one is exited along the way (**stack unwinding**). After the `catch`, the program continues normally after the whole block. If no `catch` handles the exception, the program calls `std::terminate` and ends.\n\nThe standard exceptions live in `<stdexcept>` and all of them offer `e.what()`, which returns the message."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "cpp",
+                  "code": "#include <iostream>\n#include <stdexcept>\n\nint divide(int a, int b) {\n    if (b == 0) {\n        throw std::invalid_argument(\"division by zero\");  // leaves the function here\n    }\n    return a / b;\n}\n\nint main() {\n    try {\n        std::cout << divide(10, 2) << '\\n';\n        std::cout << divide(1, 0) << '\\n';   // throws: the rest of try is skipped\n        std::cout << \"never printed\\n\";\n    } catch (const std::invalid_argument& e) {\n        std::cout << \"error: \" << e.what() << '\\n';\n    }\n    std::cout << \"the program goes on\\n\";\n    return 0;\n}",
+                  "caption": {
+                    "pt-BR": "Saída: 5, depois error: division by zero e, por fim, the program goes on.",
+                    "en": "Output: 5, then error: division by zero and, finally, the program goes on."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "Com ou sem exceção, a execução continua depois do bloco try/catch.",
+                    "en": "With or without an exception, execution continues after the try/catch block."
+                  },
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "kind": "start",
+                      "label": {
+                        "pt-BR": "Início do try",
+                        "en": "Start of try"
+                      }
+                    },
+                    {
+                      "id": "n2",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Executa a próxima instrução",
+                        "en": "Run the next statement"
+                      }
+                    },
+                    {
+                      "id": "n3",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "Lançou exceção?",
+                        "en": "Was an exception thrown?"
+                      }
+                    },
+                    {
+                      "id": "n4",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "Fim do try?",
+                        "en": "End of try?"
+                      }
+                    },
+                    {
+                      "id": "n5",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Executa o catch compatível",
+                        "en": "Run the matching catch"
+                      }
+                    },
+                    {
+                      "id": "n6",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Continua após o try/catch",
+                        "en": "Continue after try/catch"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "n1",
+                      "to": "n2"
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n3"
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n5",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n4",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n2",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n6",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n5",
+                      "to": "n6"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Lançar uma exceção é como acionar o alarme de incêndio de um prédio. Ninguém termina o que estava fazendo: todos descem andar por andar (as funções são encerradas) até encontrar alguém treinado para lidar com a situação (o `catch`). Se ninguém estiver preparado, o prédio é evacuado de vez (`std::terminate`).",
+                    "en": "Throwing an exception is like pulling a building's fire alarm. Nobody finishes what they were doing: everyone goes down floor by floor (functions are exited) until they find someone trained to handle the situation (the `catch`). If nobody is prepared, the building is evacuated for good (`std::terminate`)."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Regra prática: **lance por valor e capture por referência const**, como em `catch (const std::exception& e)`. Assim não há cópias e o tipo real da exceção é preservado.",
+                    "en": "Rule of thumb: **throw by value and catch by const reference**, as in `catch (const std::exception& e)`. That avoids copies and keeps the real type of the exception."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "cpp-ex-throw-fluxo",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "cpp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "Dentro de um bloco `try`, uma instrução lança uma exceção. O que acontece com as instruções seguintes desse mesmo bloco?",
+                    "en": "Inside a `try` block, a statement throws an exception. What happens to the following statements in that same block?"
+                  },
+                  "explanation": {
+                    "pt-BR": "O `throw` interrompe o bloco na hora: as instruções seguintes são puladas e a execução vai para o primeiro `catch` compatível. Depois dele, o programa segue após o bloco try/catch.",
+                    "en": "`throw` stops the block immediately: the following statements are skipped and execution goes to the first matching `catch`. After it, the program continues after the try/catch block."
+                  },
+                  "variants": [
+                    {
+                      "id": "cpp-ex-throw-fluxo-v1",
+                      "type": "true_false",
+                      "difficulty": 1,
+                      "competency": "cpp-comp-excecoes",
+                      "prompt": {
+                        "pt-BR": "Se nenhum `catch` tratar uma exceção lançada, o programa chama `std::terminate` e é encerrado.",
+                        "en": "If no `catch` handles a thrown exception, the program calls `std::terminate` and ends."
+                      },
+                      "explanation": {
+                        "pt-BR": "Verdadeiro. Uma exceção que escapa de `main` sem tratamento encerra o programa via `std::terminate`, geralmente com uma mensagem de erro.",
+                        "en": "True. An exception that escapes `main` unhandled ends the program through `std::terminate`, usually with an error message."
+                      },
+                      "answer": true
+                    }
+                  ],
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": {
+                        "pt-BR": "São puladas; a execução vai para o catch compatível",
+                        "en": "They are skipped; execution goes to the matching catch"
+                      }
+                    },
+                    {
+                      "id": "b",
+                      "text": {
+                        "pt-BR": "São executadas e só depois o catch roda",
+                        "en": "They run, and only then does the catch run"
+                      },
+                      "feedback": {
+                        "pt-BR": "Nada do bloco `try` roda depois do `throw`.",
+                        "en": "Nothing in the `try` block runs after the `throw`."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "O programa sempre é encerrado",
+                        "en": "The program always ends"
+                      },
+                      "feedback": {
+                        "pt-BR": "Só se nenhum `catch` tratar a exceção. Com um `catch` compatível, o programa continua.",
+                        "en": "Only if no `catch` handles the exception. With a matching `catch`, the program goes on."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": {
+                        "pt-BR": "A exceção é ignorada e o bloco continua",
+                        "en": "The exception is ignored and the block continues"
+                      },
+                      "feedback": {
+                        "pt-BR": "Exceções não são ignoradas: ou um `catch` as trata, ou o programa termina.",
+                        "en": "Exceptions are not ignored: either a `catch` handles them or the program ends."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                },
+                {
+                  "id": "cpp-ex-catch-fill",
+                  "type": "fill_blank",
+                  "difficulty": 1,
+                  "competency": "cpp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "Complete para tratar qualquer exceção padrão e imprimir sua mensagem.",
+                    "en": "Complete it to handle any standard exception and print its message."
+                  },
+                  "code": "try {\n    process();\n} ___ (const std::exception& e) {\n    std::cout << e.___() << '\\n';\n}",
+                  "language": "cpp",
+                  "explanation": {
+                    "pt-BR": "O bloco de tratamento usa a palavra-chave `catch`, e `what()` devolve a mensagem guardada na exceção.",
+                    "en": "The handler block uses the `catch` keyword, and `what()` returns the message stored in the exception."
+                  },
+                  "variants": [
+                    {
+                      "id": "cpp-ex-catch-fill-v1",
+                      "type": "fill_blank",
+                      "difficulty": 1,
+                      "competency": "cpp-comp-excecoes",
+                      "prompt": {
+                        "pt-BR": "Complete para sinalizar que a lista está vazia.",
+                        "en": "Complete it to signal that the list is empty."
+                      },
+                      "code": "if (items.empty()) {\n    ___ std::runtime_error(\"empty list\");\n}",
+                      "language": "cpp",
+                      "explanation": {
+                        "pt-BR": "`throw` lança o objeto de exceção e interrompe a função imediatamente.",
+                        "en": "`throw` raises the exception object and stops the function immediately."
+                      },
+                      "blanks": [
+                        {
+                          "accept": [
+                            "throw"
+                          ],
+                          "caseSensitive": true
+                        }
+                      ]
+                    }
+                  ],
+                  "blanks": [
+                    {
+                      "accept": [
+                        "catch"
+                      ],
+                      "caseSensitive": true
+                    },
+                    {
+                      "accept": [
+                        "what"
+                      ],
+                      "caseSensitive": true
+                    }
+                  ]
+                },
+                {
+                  "id": "cpp-ex-excecao-output",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "cpp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "O que este programa imprime?",
+                    "en": "What does this program print?"
+                  },
+                  "code": "#include <iostream>\n#include <stdexcept>\n\nint twice(int x) {\n    if (x < 0) throw std::invalid_argument(\"negative\");\n    return x * 2;\n}\n\nint main() {\n    std::cout << \"A\\n\";\n    try {\n        std::cout << twice(3) << '\\n';\n        std::cout << twice(-1) << '\\n';\n        std::cout << \"B\\n\";\n    } catch (const std::invalid_argument& e) {\n        std::cout << \"C \" << e.what() << '\\n';\n    }\n    std::cout << \"D\\n\";\n    return 0;\n}",
+                  "language": "cpp",
+                  "explanation": {
+                    "pt-BR": "Imprime A, depois 6. `twice(-1)` lança antes de imprimir qualquer coisa, então \"B\" é pulado. O `catch` imprime \"C negative\" e o programa segue para \"D\".",
+                    "en": "It prints A, then 6. `twice(-1)` throws before anything is printed, so \"B\" is skipped. The `catch` prints \"C negative\" and the program moves on to \"D\"."
+                  },
+                  "variants": [
+                    {
+                      "id": "cpp-ex-excecao-output-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "cpp-comp-excecoes",
+                      "prompt": {
+                        "pt-BR": "O que este programa imprime?",
+                        "en": "What does this program print?"
+                      },
+                      "code": "#include <iostream>\n#include <stdexcept>\n\nint safe_div(int a, int b) {\n    if (b == 0) throw std::invalid_argument(\"zero\");\n    return a / b;\n}\n\nint main() {\n    int values[] = {4, 0, 2};\n    int total = 0;\n    for (int v : values) {\n        try {\n            total += safe_div(12, v);\n        } catch (const std::invalid_argument&) {\n            total += 100;\n        }\n    }\n    std::cout << total << '\\n';\n    return 0;\n}",
+                      "language": "cpp",
+                      "explanation": {
+                        "pt-BR": "O `try` está dentro do laço, então uma falha afeta só a volta atual: 12 / 4 = 3, depois o zero cai no `catch` (+100) e, por fim, 12 / 2 = 6. Total: 109.",
+                        "en": "The `try` is inside the loop, so a failure only affects the current pass: 12 / 4 = 3, then zero falls into the `catch` (+100) and, finally, 12 / 2 = 6. Total: 109."
+                      },
+                      "accept": [
+                        "109"
+                      ]
+                    }
+                  ],
+                  "accept": [
+                    "A\n6\nC negative\nD"
+                  ]
+                },
+                {
+                  "id": "cpp-ex-try-ordem",
+                  "type": "order",
+                  "difficulty": 2,
+                  "competency": "cpp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "Ordene as linhas para chamar `divide(a, b)` com segurança e mostrar a mensagem de erro se ela lançar `std::invalid_argument`.",
+                    "en": "Order the lines to call `divide(a, b)` safely and show the error message if it throws `std::invalid_argument`."
+                  },
+                  "explanation": {
+                    "pt-BR": "O código que pode falhar fica dentro do `try`; o `catch` vem logo depois do fechamento do `try` e fecha com a última chave.",
+                    "en": "The code that might fail goes inside `try`; the `catch` comes right after `try` closes and ends with the last brace."
+                  },
+                  "items": [
+                    {
+                      "id": "l1",
+                      "text": "try {"
+                    },
+                    {
+                      "id": "l2",
+                      "text": "    int r = divide(a, b);"
+                    },
+                    {
+                      "id": "l3",
+                      "text": "    std::cout << r << '\\n';"
+                    },
+                    {
+                      "id": "l4",
+                      "text": "} catch (const std::invalid_argument& e) {"
+                    },
+                    {
+                      "id": "l5",
+                      "text": "    std::cout << \"error: \" << e.what() << '\\n';"
+                    },
+                    {
+                      "id": "l6",
+                      "text": "}"
+                    }
+                  ],
+                  "answer": [
+                    "l1",
+                    "l2",
+                    "l3",
+                    "l4",
+                    "l5",
+                    "l6"
+                  ]
+                },
+                {
+                  "id": "cpp-ex-catch-valor",
+                  "type": "debug",
+                  "difficulty": 3,
+                  "competency": "cpp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "Este trecho imprime `std::exception` em vez de `disk full`. Encontre a linha com o erro.",
+                    "en": "This snippet prints `std::exception` instead of `disk full`. Find the line with the error."
+                  },
+                  "code": "try {\n    throw std::runtime_error(\"disk full\");\n} catch (std::exception e) {\n    std::cout << e.what() << '\\n';\n}",
+                  "language": "cpp",
+                  "hint": {
+                    "pt-BR": "O que acontece quando um objeto de uma classe derivada é copiado para uma variável da classe base?",
+                    "en": "What happens when an object of a derived class is copied into a variable of the base class?"
+                  },
+                  "explanation": {
+                    "pt-BR": "Capturar por valor copia só a parte `std::exception` do objeto (o chamado fatiamento, ou *slicing*), e a mensagem se perde. Com `const std::exception&`, `what()` chega ao objeto real e devolve \"disk full\".",
+                    "en": "Catching by value copies only the `std::exception` part of the object (so-called slicing), and the message is lost. With `const std::exception&`, `what()` reaches the real object and returns \"disk full\"."
+                  },
+                  "bugLine": 3,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "} catch (const std::exception& e) {"
+                    },
+                    {
+                      "id": "b",
+                      "text": "} catch (std::exception* e) {",
+                      "feedback": {
+                        "pt-BR": "Foi lançado um objeto, não um ponteiro; esse `catch` nem seria compatível e a exceção escaparia.",
+                        "en": "An object was thrown, not a pointer; this `catch` would not even match and the exception would escape."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "} catch (...) {",
+                      "feedback": {
+                        "pt-BR": "`catch (...)` captura tudo, mas não dá nome ao objeto: `e` deixaria de existir e o código não compilaria.",
+                        "en": "`catch (...)` catches everything, but gives the object no name: `e` would no longer exist and the code would not compile."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                }
+              ]
+            },
+            {
+              "id": "cpp-excecoes-hierarquia",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Hierarquia de exceções e exceções próprias",
+                "en": "Exception hierarchy and custom exceptions"
+              },
+              "objective": {
+                "pt-BR": "Reconhecer as exceções da biblioteca padrão, ordenar blocos catch do mais específico ao mais geral e criar exceções próprias derivadas de std::runtime_error.",
+                "en": "Recognize the standard library exceptions, order catch blocks from most specific to most general and create custom exceptions derived from std::runtime_error."
+              },
+              "minutes": 9,
+              "competencies": [
+                "cpp-comp-excecoes",
+                "cpp-comp-heranca"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "As exceções padrão formam uma hierarquia de classes com `std::exception` na raiz. Os ramos mais usados:\n\n- `std::logic_error`: erros que o programa poderia ter evitado, como `std::invalid_argument` e `std::out_of_range`;\n- `std::runtime_error`: falhas que só aparecem na execução, como um arquivo corrompido;\n- `std::bad_alloc`: lançada por `new` quando falta memória.\n\nA biblioteca também lança: `v.at(i)` lança `std::out_of_range`; `std::stoi(\"abc\")` lança `std::invalid_argument`, e um número grande demais para `int` gera `std::out_of_range`.\n\nComo um `catch` da classe base também captura as derivadas, a **ordem importa**: o primeiro `catch` compatível vence. Coloque os mais específicos primeiro e os gerais (`std::exception`, `...`) por último. `catch (...)` captura qualquer coisa, e `throw;` dentro de um `catch` relança a mesma exceção.\n\nPara erros do seu domínio, crie uma classe derivada de `std::runtime_error`: ela herda `what()` e ainda pode carregar dados extras.",
+                    "en": "The standard exceptions form a class hierarchy with `std::exception` at the root. The most used branches:\n\n- `std::logic_error`: errors the program could have avoided, such as `std::invalid_argument` and `std::out_of_range`;\n- `std::runtime_error`: failures that only show up at run time, such as a corrupted file;\n- `std::bad_alloc`: thrown by `new` when memory runs out.\n\nThe library throws them too: `v.at(i)` throws `std::out_of_range`; `std::stoi(\"abc\")` throws `std::invalid_argument`, and a number too large for `int` raises `std::out_of_range`.\n\nSince a `catch` for the base class also catches derived ones, **order matters**: the first matching `catch` wins. Put the most specific ones first and the general ones (`std::exception`, `...`) last. `catch (...)` catches anything, and `throw;` inside a `catch` rethrows the same exception.\n\nFor errors in your own domain, create a class derived from `std::runtime_error`: it inherits `what()` and can also carry extra data."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "code": "std::exception\n├── std::logic_error\n│   ├── std::invalid_argument\n│   └── std::out_of_range\n├── std::runtime_error\n│   └── InsufficientFunds   (your own class)\n└── std::bad_alloc",
+                  "caption": {
+                    "pt-BR": "Um catch de std::exception captura todas as classes abaixo dele.",
+                    "en": "A catch for std::exception catches every class below it."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "cpp",
+                  "code": "#include <iostream>\n#include <stdexcept>\n#include <string>\n#include <vector>\n\nclass InsufficientFunds : public std::runtime_error {\npublic:\n    InsufficientFunds(long balance, long amount)\n        : std::runtime_error(\"insufficient funds\"), missing_(amount - balance) {}\n    long missing() const { return missing_; }\nprivate:\n    long missing_;\n};\n\nvoid withdraw(long& balance, long amount) {\n    if (amount <= 0) throw std::invalid_argument(\"amount must be positive\");\n    if (amount > balance) throw InsufficientFunds(balance, amount);\n    balance -= amount;\n}\n\nint main() {\n    long balance = 100;\n    for (long amount : {30L, -5L, 500L}) {\n        try {\n            withdraw(balance, amount);\n            std::cout << \"ok, balance \" << balance << '\\n';\n        } catch (const InsufficientFunds& e) {      // most specific first\n            std::cout << e.what() << \", missing \" << e.missing() << '\\n';\n        } catch (const std::exception& e) {         // any other standard error\n            std::cout << \"error: \" << e.what() << '\\n';\n        }\n    }\n\n    std::vector<int> v{1, 2, 3};\n    try {\n        std::cout << v.at(10) << '\\n';               // at() checks the index\n    } catch (const std::out_of_range&) {\n        std::cout << \"invalid index\\n\";\n    }\n    return 0;\n}",
+                  "caption": {
+                    "pt-BR": "Saída: ok, balance 70; error: amount must be positive; insufficient funds, missing 430; invalid index.",
+                    "en": "Output: ok, balance 70; error: amount must be positive; insufficient funds, missing 430; invalid index."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Dê nomes que descrevam o problema (`InsufficientFunds`, `ParseError`) e derive de `std::runtime_error` ou `std::logic_error`, não direto de `std::exception`: assim você ganha o construtor com mensagem e `what()` prontos.",
+                    "en": "Use names that describe the problem (`InsufficientFunds`, `ParseError`) and derive from `std::runtime_error` or `std::logic_error`, not directly from `std::exception`: that way you get the message constructor and `what()` for free."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "cpp-ex-hierarquia-match",
+                  "type": "match",
+                  "difficulty": 1,
+                  "competency": "cpp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "Associe cada exceção à situação que a provoca.",
+                    "en": "Match each exception to the situation that causes it."
+                  },
+                  "explanation": {
+                    "pt-BR": "`at` com índice inválido gera `out_of_range`; `stoi` com texto que não começa com número gera `invalid_argument`; `new` sem memória gera `bad_alloc`; e `runtime_error` é a base indicada para falhas que só aparecem na execução.",
+                    "en": "`at` with an invalid index raises `out_of_range`; `stoi` with text that does not start with a number raises `invalid_argument`; `new` without memory raises `bad_alloc`; and `runtime_error` is the recommended base for failures that only show up at run time."
+                  },
+                  "left": [
+                    {
+                      "id": "a",
+                      "text": "std::out_of_range"
+                    },
+                    {
+                      "id": "b",
+                      "text": "std::invalid_argument"
+                    },
+                    {
+                      "id": "c",
+                      "text": "std::bad_alloc"
+                    },
+                    {
+                      "id": "d",
+                      "text": "std::runtime_error"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "x",
+                      "text": {
+                        "pt-BR": "v.at(10) em um vetor de 3 elementos",
+                        "en": "v.at(10) on a vector with 3 elements"
+                      }
+                    },
+                    {
+                      "id": "y",
+                      "text": {
+                        "pt-BR": "std::stoi(\"abc\")",
+                        "en": "std::stoi(\"abc\")"
+                      }
+                    },
+                    {
+                      "id": "z",
+                      "text": {
+                        "pt-BR": "new quando não há memória disponível",
+                        "en": "new when no memory is available"
+                      }
+                    },
+                    {
+                      "id": "w",
+                      "text": {
+                        "pt-BR": "Base para falhas que só aparecem durante a execução",
+                        "en": "Base for failures that only show up at run time"
+                      }
+                    }
+                  ],
+                  "answer": {
+                    "a": "x",
+                    "b": "y",
+                    "c": "z",
+                    "d": "w"
+                  }
+                },
+                {
+                  "id": "cpp-ex-catch-ordem",
+                  "type": "multiple_choice",
+                  "difficulty": 2,
+                  "competency": "cpp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "O que este trecho imprime?",
+                    "en": "What does this snippet print?"
+                  },
+                  "code": "std::vector<int> v{1, 2, 3};\ntry {\n    std::cout << v.at(10);\n} catch (const std::exception&) {\n    std::cout << \"A\\n\";\n} catch (const std::out_of_range&) {\n    std::cout << \"B\\n\";\n}",
+                  "language": "cpp",
+                  "explanation": {
+                    "pt-BR": "`std::out_of_range` deriva de `std::exception`, então o primeiro `catch` já é compatível e vence. O segundo nunca roda (o g++ até avisa). Coloque o mais específico primeiro.",
+                    "en": "`std::out_of_range` derives from `std::exception`, so the first `catch` already matches and wins. The second one never runs (g++ even warns about it). Put the most specific one first."
+                  },
+                  "variants": [
+                    {
+                      "id": "cpp-ex-catch-ordem-v1",
+                      "type": "true_false",
+                      "difficulty": 2,
+                      "competency": "cpp-comp-excecoes",
+                      "prompt": {
+                        "pt-BR": "Em uma sequência de blocos `catch`, o C++ escolhe o mais específico para o tipo lançado, mesmo que ele apareça depois de um mais geral.",
+                        "en": "In a sequence of `catch` blocks, C++ picks the most specific one for the thrown type, even if it appears after a more general one."
+                      },
+                      "explanation": {
+                        "pt-BR": "Falso. Os blocos são testados em ordem e o **primeiro** compatível vence. Por isso os específicos vêm antes dos gerais.",
+                        "en": "False. The blocks are tried in order and the **first** matching one wins. That is why specific ones come before general ones."
+                      },
+                      "answer": false
+                    }
+                  ],
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "A"
+                    },
+                    {
+                      "id": "b",
+                      "text": "B",
+                      "feedback": {
+                        "pt-BR": "O `catch` de `out_of_range` vem depois de um mais geral que já captura a exceção.",
+                        "en": "The `out_of_range` catch comes after a more general one that already catches the exception."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "A e depois B",
+                        "en": "A and then B"
+                      },
+                      "feedback": {
+                        "pt-BR": "Só um `catch` roda por exceção.",
+                        "en": "Only one `catch` runs per exception."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": {
+                        "pt-BR": "Nada: o código não compila",
+                        "en": "Nothing: the code does not compile"
+                      },
+                      "feedback": {
+                        "pt-BR": "Compila; o compilador apenas avisa que o segundo `catch` nunca será alcançado.",
+                        "en": "It compiles; the compiler only warns that the second `catch` will never be reached."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                },
+                {
+                  "id": "cpp-ex-propria-fill",
+                  "type": "fill_blank",
+                  "difficulty": 2,
+                  "competency": "cpp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "Complete a exceção própria e a função que a lança quando não há estoque.",
+                    "en": "Complete the custom exception and the function that throws it when there is no stock."
+                  },
+                  "code": "class OutOfStock : ___ std::runtime_error {\npublic:\n    explicit OutOfStock(const std::string& item)\n        : std::runtime_error(\"out of stock: \" + item) {}\n};\n\nvoid take(int stock, const std::string& item) {\n    if (stock == 0) ___ OutOfStock(item);\n}",
+                  "language": "cpp",
+                  "hint": {
+                    "pt-BR": "A herança precisa ser pública para que um `catch (const std::exception&)` capture a exceção.",
+                    "en": "The inheritance must be public so that a `catch (const std::exception&)` can catch the exception."
+                  },
+                  "explanation": {
+                    "pt-BR": "Com herança `public`, um `OutOfStock` é um `std::runtime_error` (e um `std::exception`) para quem captura. `throw OutOfStock(item)` cria e lança o objeto.",
+                    "en": "With `public` inheritance, an `OutOfStock` is a `std::runtime_error` (and a `std::exception`) for whoever catches it. `throw OutOfStock(item)` creates and throws the object."
+                  },
+                  "variants": [
+                    {
+                      "id": "cpp-ex-propria-fill-v1",
+                      "type": "fill_blank",
+                      "difficulty": 2,
+                      "competency": "cpp-comp-excecoes",
+                      "prompt": {
+                        "pt-BR": "Complete o último bloco para que ele capture qualquer exceção, de qualquer tipo.",
+                        "en": "Complete the last block so that it catches any exception of any type."
+                      },
+                      "code": "try {\n    run();\n} catch (const std::exception& e) {\n    std::cout << e.what() << '\\n';\n} catch (___) {\n    std::cout << \"unknown error\\n\";\n}",
+                      "language": "cpp",
+                      "explanation": {
+                        "pt-BR": "`catch (...)` captura qualquer exceção, inclusive as que não derivam de `std::exception`. Ele fica por último, depois dos blocos específicos.",
+                        "en": "`catch (...)` catches any exception, including ones that do not derive from `std::exception`. It goes last, after the specific blocks."
+                      },
+                      "blanks": [
+                        {
+                          "accept": [
+                            "..."
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "blanks": [
+                    {
+                      "accept": [
+                        "public"
+                      ],
+                      "caseSensitive": true
+                    },
+                    {
+                      "accept": [
+                        "throw"
+                      ],
+                      "caseSensitive": true
+                    }
+                  ]
+                },
+                {
+                  "id": "cpp-ex-stoi-output",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "cpp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "O que este programa imprime? Considere `int` de 32 bits.",
+                    "en": "What does this program print? Assume a 32-bit `int`."
+                  },
+                  "code": "#include <iostream>\n#include <stdexcept>\n#include <string>\n#include <vector>\n\nint main() {\n    std::vector<std::string> inputs{\"42\", \"x7\", \"99999999999\", \"7x\"};\n    for (const auto& s : inputs) {\n        try {\n            int n = std::stoi(s);\n            std::cout << n << '\\n';\n        } catch (const std::invalid_argument&) {\n            std::cout << \"invalid\\n\";\n        } catch (const std::out_of_range&) {\n            std::cout << \"too big\\n\";\n        }\n    }\n    return 0;\n}",
+                  "language": "cpp",
+                  "hint": {
+                    "pt-BR": "`std::stoi` converte o maior prefixo numérico possível e só reclama se não houver nenhum.",
+                    "en": "`std::stoi` converts the longest possible numeric prefix and only complains if there is none."
+                  },
+                  "explanation": {
+                    "pt-BR": "\"42\" converte normalmente. \"x7\" não começa com número: `invalid_argument`. \"99999999999\" não cabe em `int`: `out_of_range`. \"7x\" começa com 7, e `stoi` para no primeiro caractere inválido, devolvendo 7 sem exceção.",
+                    "en": "\"42\" converts normally. \"x7\" does not start with a number: `invalid_argument`. \"99999999999\" does not fit in an `int`: `out_of_range`. \"7x\" starts with 7, and `stoi` stops at the first invalid character, returning 7 with no exception."
+                  },
+                  "variants": [
+                    {
+                      "id": "cpp-ex-stoi-output-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "cpp-comp-excecoes",
+                      "prompt": {
+                        "pt-BR": "O que este programa imprime?",
+                        "en": "What does this program print?"
+                      },
+                      "code": "#include <iostream>\n#include <stdexcept>\n#include <vector>\n\nint main() {\n    std::vector<int> v{10, 20, 30};\n    int total = 0;\n    for (int i : {0, 2, 5, 1}) {\n        try {\n            total += v.at(i);\n        } catch (const std::out_of_range&) {\n            total -= 1;\n        }\n    }\n    std::cout << total << '\\n';\n    return 0;\n}",
+                      "language": "cpp",
+                      "explanation": {
+                        "pt-BR": "Os índices 0, 2 e 1 são válidos e somam 10 + 30 + 20 = 60. O índice 5 faz `at` lançar `out_of_range`, e o `catch` subtrai 1: 59.",
+                        "en": "Indices 0, 2 and 1 are valid and add up to 10 + 30 + 20 = 60. Index 5 makes `at` throw `out_of_range`, and the `catch` subtracts 1: 59."
+                      },
+                      "accept": [
+                        "59"
+                      ]
+                    }
+                  ],
+                  "accept": [
+                    "42\ninvalid\ntoo big\n7"
+                  ]
+                },
+                {
+                  "id": "cpp-ex-propria-debug",
+                  "type": "debug",
+                  "difficulty": 3,
+                  "competency": "cpp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "Esta exceção própria não compila. Encontre a linha com o erro.",
+                    "en": "This custom exception does not compile. Find the line with the error."
+                  },
+                  "code": "class ParseError : public std::runtime_error {\npublic:\n    explicit ParseError(const std::string& msg) {}\n};",
+                  "language": "cpp",
+                  "explanation": {
+                    "pt-BR": "`std::runtime_error` não tem construtor padrão: ele exige a mensagem. A classe derivada precisa repassá-la na lista de inicialização: `: std::runtime_error(msg)`.",
+                    "en": "`std::runtime_error` has no default constructor: it requires the message. The derived class must pass it along in the initializer list: `: std::runtime_error(msg)`."
+                  },
+                  "bugLine": 3,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "    explicit ParseError(const std::string& msg) : std::runtime_error(msg) {}"
+                    },
+                    {
+                      "id": "b",
+                      "text": "    explicit ParseError(const std::string& msg) { what() = msg; }",
+                      "feedback": {
+                        "pt-BR": "`what()` devolve um `const char*`; não dá para atribuir a ele. E a base continuaria sem ser construída.",
+                        "en": "`what()` returns a `const char*`; you cannot assign to it. And the base would still not be constructed."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "    explicit ParseError(const std::string& msg) : msg(msg) {}",
+                      "feedback": {
+                        "pt-BR": "A classe não tem um membro chamado `msg`, e a base continuaria sem a mensagem.",
+                        "en": "The class has no member called `msg`, and the base would still lack the message."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                }
+              ]
+            },
+            {
+              "id": "cpp-excecoes-garantias",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "RAII, noexcept e std::optional",
+                "en": "RAII, noexcept and std::optional"
+              },
+              "objective": {
+                "pt-BR": "Entender o que acontece com objetos locais quando uma exceção passa, usar noexcept com consciência e escolher entre exceção e std::optional.",
+                "en": "Understand what happens to local objects when an exception passes through, use noexcept deliberately and choose between an exception and std::optional."
+              },
+              "minutes": 10,
+              "competencies": [
+                "cpp-comp-excecoes",
+                "cpp-comp-raii"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Durante o desenrolar da pilha, os **destrutores dos objetos locais são executados**, na ordem inversa da criação. É por isso que RAII funciona: `std::vector`, `std::string`, `std::unique_ptr` e `std::ifstream` liberam seus recursos mesmo quando uma exceção passa por eles. Já um `new` sem `delete` correspondente vaza.\n\n`noexcept` marca uma função que promete não lançar. Isso permite otimizações (por exemplo, `std::vector` move elementos em vez de copiá-los quando o construtor de movimento é `noexcept`). Se uma exceção escapar de uma função `noexcept`, o programa chama `std::terminate`. Destrutores já são `noexcept` por padrão: nunca deixe uma exceção sair deles.\n\nNem toda ausência de resultado é um erro. Se \"não encontrar\" é algo esperado, devolva `std::optional<T>` (C++17): ele guarda um valor ou `std::nullopt`. Teste com `if (opt)`, leia com `*opt` e use `opt.value_or(padrao)` para ter um valor reserva. `opt.value()` lança `std::bad_optional_access` se estiver vazio.\n\nResumo: exceção para falhas excepcionais que quem chama não resolve na hora; `std::optional` para \"pode não haver resultado\".",
+                    "en": "During stack unwinding, **the destructors of local objects run**, in reverse order of creation. That is why RAII works: `std::vector`, `std::string`, `std::unique_ptr` and `std::ifstream` release their resources even when an exception passes through them. A `new` without a matching `delete`, on the other hand, leaks.\n\n`noexcept` marks a function that promises not to throw. This allows optimizations (for example, `std::vector` moves elements instead of copying them when the move constructor is `noexcept`). If an exception escapes a `noexcept` function, the program calls `std::terminate`. Destructors are already `noexcept` by default: never let an exception leave them.\n\nNot every missing result is an error. If \"not found\" is expected, return `std::optional<T>` (C++17): it holds a value or `std::nullopt`. Test it with `if (opt)`, read it with `*opt` and use `opt.value_or(fallback)` to get a fallback value. `opt.value()` throws `std::bad_optional_access` if it is empty.\n\nSummary: exceptions for exceptional failures the caller cannot fix on the spot; `std::optional` for \"there may be no result\"."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "cpp",
+                  "code": "#include <iostream>\n#include <optional>\n#include <stdexcept>\n#include <string>\n#include <utility>\n#include <vector>\n\nstruct Log {\n    std::string name;\n    explicit Log(std::string n) : name(std::move(n)) { std::cout << \"open \" << name << '\\n'; }\n    ~Log() { std::cout << \"close \" << name << '\\n'; }   // runs even during an exception\n};\n\nvoid save() {\n    Log file{\"orders.txt\"};\n    throw std::runtime_error(\"disk full\");\n}\n\nstd::optional<int> find_index(const std::vector<std::string>& names, const std::string& wanted) {\n    for (std::size_t i = 0; i < names.size(); ++i) {\n        if (names[i] == wanted) return static_cast<int>(i);\n    }\n    return std::nullopt;   // \"no result\" is not an error\n}\n\nint main() {\n    try {\n        save();\n    } catch (const std::exception& e) {\n        std::cout << \"error: \" << e.what() << '\\n';\n    }\n\n    std::vector<std::string> names{\"ana\", \"bia\", \"caio\"};\n    if (auto i = find_index(names, \"bia\")) {\n        std::cout << \"bia at \" << *i << '\\n';\n    }\n    std::cout << find_index(names, \"zoe\").value_or(-1) << '\\n';\n    return 0;\n}",
+                  "caption": {
+                    "pt-BR": "Saída: open orders.txt, close orders.txt, error: disk full, bia at 1 e -1. O destrutor roda antes do catch.",
+                    "en": "Output: open orders.txt, close orders.txt, error: disk full, bia at 1 and -1. The destructor runs before the catch."
+                  }
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Um `std::optional` é como a caixa de achados e perdidos: ao procurar seu guarda-chuva, ou ele está lá, ou a caixa está vazia, e as duas respostas são normais. Já uma exceção é o alarme do prédio: só deve tocar quando algo realmente fora do comum acontece.",
+                    "en": "A `std::optional` is like a lost and found box: when you look for your umbrella, either it is there or the box is empty, and both answers are normal. An exception, on the other hand, is the building alarm: it should only ring when something truly out of the ordinary happens."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Se você precisa liberar algo \"aconteça o que acontecer\", não espalhe `try/catch` pelo código: coloque o recurso em um objeto com destrutor (RAII). E use `noexcept` só quando tiver certeza de que nada lá dentro lança, como em construtores de movimento e funções simples.",
+                    "en": "If you need to release something \"no matter what\", do not scatter `try/catch` across the code: put the resource in an object with a destructor (RAII). And use `noexcept` only when you are sure nothing inside throws, as in move constructors and simple functions."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "cpp-ex-optional-escolha",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "cpp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "`find_user(id)` procura um cliente no cadastro, e não encontrar é comum. Qual é o melhor tipo de retorno?",
+                    "en": "`find_user(id)` looks up a customer in the registry, and not finding one is common. What is the best return type?"
+                  },
+                  "explanation": {
+                    "pt-BR": "Como \"não encontrado\" é um resultado esperado, `std::optional<User>` expressa isso no próprio tipo: quem chama é obrigado a pensar no caso vazio, sem custo de exceção nem valores mágicos.",
+                    "en": "Since \"not found\" is an expected result, `std::optional<User>` states it in the type itself: the caller has to think about the empty case, with no exception cost and no magic values."
+                  },
+                  "variants": [
+                    {
+                      "id": "cpp-ex-optional-escolha-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 1,
+                      "competency": "cpp-comp-excecoes",
+                      "prompt": {
+                        "pt-BR": "`opt` é um `std::optional<int>` que pode estar vazio. Qual expressão devolve o valor guardado ou 0, sem risco?",
+                        "en": "`opt` is a `std::optional<int>` that may be empty. Which expression returns the stored value or 0, safely?"
+                      },
+                      "explanation": {
+                        "pt-BR": "`value_or(0)` devolve o valor se existir e 0 caso contrário, sem lançar e sem comportamento indefinido.",
+                        "en": "`value_or(0)` returns the value if there is one and 0 otherwise, without throwing and without undefined behavior."
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "opt.value_or(0)"
+                        },
+                        {
+                          "id": "b",
+                          "text": "opt.value()",
+                          "feedback": {
+                            "pt-BR": "Com o optional vazio, `value()` lança `std::bad_optional_access`.",
+                            "en": "With an empty optional, `value()` throws `std::bad_optional_access`."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "*opt",
+                          "feedback": {
+                            "pt-BR": "Desreferenciar um optional vazio é comportamento indefinido.",
+                            "en": "Dereferencing an empty optional is undefined behavior."
+                          }
+                        },
+                        {
+                          "id": "d",
+                          "text": "opt.has_value()",
+                          "feedback": {
+                            "pt-BR": "Devolve um `bool` dizendo se há valor, não o valor em si.",
+                            "en": "It returns a `bool` saying whether there is a value, not the value itself."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ],
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "std::optional<User>"
+                    },
+                    {
+                      "id": "b",
+                      "text": {
+                        "pt-BR": "User, lançando exceção sempre que não encontrar",
+                        "en": "User, throwing an exception whenever it is not found"
+                      },
+                      "feedback": {
+                        "pt-BR": "Exceções são para situações excepcionais; usar uma para um caso comum deixa o código pesado e confuso.",
+                        "en": "Exceptions are for exceptional situations; using one for a common case makes the code heavy and confusing."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "User, devolvendo um User com nome vazio",
+                        "en": "User, returning a User with an empty name"
+                      },
+                      "feedback": {
+                        "pt-BR": "Um valor \"mágico\" é fácil de esquecer de testar e pode ser confundido com um cliente real.",
+                        "en": "A \"magic\" value is easy to forget to check and can be mistaken for a real customer."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": {
+                        "pt-BR": "User*, apontando para uma variável local da função",
+                        "en": "User*, pointing to a local variable of the function"
+                      },
+                      "feedback": {
+                        "pt-BR": "A variável local é destruída quando a função termina; o ponteiro ficaria pendente.",
+                        "en": "The local variable is destroyed when the function ends; the pointer would dangle."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                },
+                {
+                  "id": "cpp-ex-noexcept-tf",
+                  "type": "true_false",
+                  "difficulty": 1,
+                  "competency": "cpp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "Marcar uma função com `noexcept` faz o compilador recusar qualquer `throw` dentro dela.",
+                    "en": "Marking a function `noexcept` makes the compiler reject any `throw` inside it."
+                  },
+                  "explanation": {
+                    "pt-BR": "Falso. O código compila (no máximo com um aviso). `noexcept` é uma promessa verificada em tempo de execução: se uma exceção escapar, o programa chama `std::terminate`.",
+                    "en": "False. The code compiles (at most with a warning). `noexcept` is a promise checked at run time: if an exception escapes, the program calls `std::terminate`."
+                  },
+                  "variants": [
+                    {
+                      "id": "cpp-ex-noexcept-tf-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 1,
+                      "competency": "cpp-comp-excecoes",
+                      "prompt": {
+                        "pt-BR": "O que acontece se uma exceção escapar de uma função marcada com `noexcept`?",
+                        "en": "What happens if an exception escapes a function marked `noexcept`?"
+                      },
+                      "explanation": {
+                        "pt-BR": "A promessa foi quebrada, então o C++ chama `std::terminate` e o programa é encerrado, sem procurar um `catch` em quem chamou.",
+                        "en": "The promise was broken, so C++ calls `std::terminate` and the program ends, without looking for a `catch` in the caller."
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": {
+                            "pt-BR": "O programa chama std::terminate e é encerrado",
+                            "en": "The program calls std::terminate and ends"
+                          }
+                        },
+                        {
+                          "id": "b",
+                          "text": {
+                            "pt-BR": "A exceção segue normalmente até um catch de quem chamou",
+                            "en": "The exception travels normally to a catch in the caller"
+                          },
+                          "feedback": {
+                            "pt-BR": "Isso aconteceria sem `noexcept`. Com ele, a exceção não pode sair da função.",
+                            "en": "That would happen without `noexcept`. With it, the exception cannot leave the function."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": {
+                            "pt-BR": "A exceção é ignorada em silêncio",
+                            "en": "The exception is silently ignored"
+                          },
+                          "feedback": {
+                            "pt-BR": "O C++ não ignora exceções; ele encerra o programa.",
+                            "en": "C++ does not ignore exceptions; it ends the program."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ],
+                  "answer": false
+                },
+                {
+                  "id": "cpp-ex-desenrolar-output",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "cpp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "O que este programa imprime?",
+                    "en": "What does this program print?"
+                  },
+                  "code": "#include <iostream>\n#include <stdexcept>\n#include <string>\n\nstruct Guard {\n    std::string name;\n    explicit Guard(const std::string& n) : name(n) { std::cout << \"+\" << name << '\\n'; }\n    ~Guard() { std::cout << \"-\" << name << '\\n'; }\n};\n\nvoid work() {\n    Guard a{\"a\"};\n    Guard b{\"b\"};\n    throw std::runtime_error(\"fail\");\n}\n\nint main() {\n    try {\n        Guard m{\"m\"};\n        work();\n    } catch (const std::exception& e) {\n        std::cout << \"catch \" << e.what() << '\\n';\n    }\n    return 0;\n}",
+                  "language": "cpp",
+                  "hint": {
+                    "pt-BR": "Os destrutores rodam antes de o catch começar, na ordem inversa da criação.",
+                    "en": "The destructors run before the catch starts, in reverse order of creation."
+                  },
+                  "explanation": {
+                    "pt-BR": "Os objetos são criados na ordem m, a, b. Ao lançar, a pilha é desenrolada até o `catch`: primeiro saem b e a (fim de `work`) e depois m (fim do bloco `try`). Só então o `catch` imprime.",
+                    "en": "The objects are created in the order m, a, b. When the exception is thrown, the stack unwinds up to the `catch`: first b and a leave (end of `work`), then m (end of the `try` block). Only then does the `catch` print."
+                  },
+                  "variants": [
+                    {
+                      "id": "cpp-ex-desenrolar-output-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "cpp-comp-excecoes",
+                      "prompt": {
+                        "pt-BR": "O que este programa imprime?",
+                        "en": "What does this program print?"
+                      },
+                      "code": "#include <iostream>\n#include <optional>\n#include <string>\n\nstd::optional<int> digit(char c) {\n    if (c >= '0' && c <= '9') return c - '0';\n    return std::nullopt;\n}\n\nint main() {\n    int sum = 0, found = 0;\n    for (char c : std::string(\"4a7?2\")) {\n        auto d = digit(c);\n        if (d) found++;\n        sum += d.value_or(0);\n    }\n    std::cout << sum << ' ' << found << '\\n';\n    return 0;\n}",
+                      "language": "cpp",
+                      "explanation": {
+                        "pt-BR": "Só 4, 7 e 2 são dígitos: a soma é 13 e foram encontrados 3. Para \"a\" e \"?\", o optional fica vazio, `if (d)` é falso e `value_or(0)` soma zero.",
+                        "en": "Only 4, 7 and 2 are digits: the sum is 13 and 3 were found. For \"a\" and \"?\", the optional is empty, `if (d)` is false and `value_or(0)` adds zero."
+                      },
+                      "accept": [
+                        "13 3"
+                      ]
+                    }
+                  ],
+                  "accept": [
+                    "+m\n+a\n+b\n-b\n-a\n-m\ncatch fail"
+                  ]
+                },
+                {
+                  "id": "cpp-ex-optional-fill",
+                  "type": "fill_blank",
+                  "difficulty": 2,
+                  "competency": "cpp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "Complete a função que devolve a posição de `x` no vetor, ou nenhum valor se ele não estiver lá.",
+                    "en": "Complete the function that returns the position of `x` in the vector, or no value if it is not there."
+                  },
+                  "code": "std::___<int> index_of(const std::vector<int>& v, int x) {\n    for (std::size_t i = 0; i < v.size(); ++i) {\n        if (v[i] == x) return static_cast<int>(i);\n    }\n    return std::___;\n}",
+                  "language": "cpp",
+                  "explanation": {
+                    "pt-BR": "O tipo de retorno é `std::optional<int>`, e `std::nullopt` representa o optional vazio. Quem chama testa com `if (auto i = index_of(v, 5))`.",
+                    "en": "The return type is `std::optional<int>`, and `std::nullopt` represents the empty optional. The caller tests it with `if (auto i = index_of(v, 5))`."
+                  },
+                  "blanks": [
+                    {
+                      "accept": [
+                        "optional"
+                      ],
+                      "caseSensitive": true
+                    },
+                    {
+                      "accept": [
+                        "nullopt"
+                      ],
+                      "caseSensitive": true
+                    }
+                  ]
+                },
+                {
+                  "id": "cpp-ex-optional-debug",
+                  "type": "debug",
+                  "difficulty": 2,
+                  "competency": "cpp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "`find_age` devolve `std::nullopt` quando a pessoa não está cadastrada. Quando \"ana\" não existe, o programa termina com `std::bad_optional_access` não tratada. Encontre a linha com o erro.",
+                    "en": "`find_age` returns `std::nullopt` when the person is not registered. When \"ana\" does not exist, the program ends with an unhandled `std::bad_optional_access`. Find the line with the error."
+                  },
+                  "code": "std::optional<int> age = find_age(\"ana\");\nstd::cout << \"age: \" << age.value() << '\\n';",
+                  "language": "cpp",
+                  "explanation": {
+                    "pt-BR": "`value()` lança quando o optional está vazio. Como a ausência é um caso esperado, teste antes com `if (age)` e só então leia com `*age`.",
+                    "en": "`value()` throws when the optional is empty. Since absence is an expected case, test it first with `if (age)` and only then read it with `*age`."
+                  },
+                  "bugLine": 2,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "if (age) std::cout << \"age: \" << *age << '\\n';"
+                    },
+                    {
+                      "id": "b",
+                      "text": "std::cout << \"age: \" << *age << '\\n';",
+                      "feedback": {
+                        "pt-BR": "Sem testar, `*age` em um optional vazio é comportamento indefinido, o que é ainda pior que a exceção.",
+                        "en": "Without a check, `*age` on an empty optional is undefined behavior, which is even worse than the exception."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "std::cout << \"age: \" << age << '\\n';",
+                      "feedback": {
+                        "pt-BR": "`std::optional` não tem `operator<<`; isso não compila.",
+                        "en": "`std::optional` has no `operator<<`; this does not compile."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                },
+                {
+                  "id": "cpp-ex-caixa-eletronico",
+                  "type": "code",
+                  "difficulty": 3,
+                  "competency": "cpp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "**Desafio: caixa eletrônico.** Complete a classe `Account` e o laço principal de um terminal bancário.\n\nA primeira linha da entrada traz o saldo inicial. Cada linha seguinte tem um comando e um valor inteiro: `deposit X` ou `withdraw X`.\n\n- `deposit` e `withdraw` lançam `std::invalid_argument` se o valor for menor ou igual a zero;\n- `withdraw` lança `InsufficientFunds` se o valor for maior que o saldo (sacar o saldo inteiro é permitido);\n- a validação do valor vem antes da verificação de saldo.\n\nPara cada comando, imprima o novo saldo em caso de sucesso, `invalid amount` para valor inválido, `insufficient funds` para saldo insuficiente e `unknown command` para qualquer outro comando. No fim, imprima `balance: ` seguido do saldo.\n\nExemplo de entrada: `100`, `deposit 50`, `withdraw 30`, `withdraw 500`. Saída: `150`, `120`, `insufficient funds` e `balance: 120`.",
+                    "en": "**Challenge: ATM.** Complete the `Account` class and the main loop of a bank terminal.\n\nThe first input line has the initial balance. Each following line has a command and an integer amount: `deposit X` or `withdraw X`.\n\n- `deposit` and `withdraw` throw `std::invalid_argument` if the amount is less than or equal to zero;\n- `withdraw` throws `InsufficientFunds` if the amount is greater than the balance (withdrawing the whole balance is allowed);\n- the amount check comes before the balance check.\n\nFor each command, print the new balance on success, `invalid amount` for an invalid amount, `insufficient funds` for an insufficient balance and `unknown command` for any other command. At the end, print `balance: ` followed by the balance.\n\nSample input: `100`, `deposit 50`, `withdraw 30`, `withdraw 500`. Output: `150`, `120`, `insufficient funds` and `balance: 120`."
+                  },
+                  "hint": {
+                    "pt-BR": "Envolva a chamada a `deposit` ou `withdraw` e a impressão do saldo em um `try`, com um `catch` para cada tipo de exceção. Comando desconhecido não precisa de exceção.",
+                    "en": "Wrap the call to `deposit` or `withdraw` and the balance printout in a `try`, with one `catch` for each exception type. An unknown command does not need an exception."
+                  },
+                  "explanation": {
+                    "pt-BR": "As regras ficam dentro de `Account`, que lança exceções quando uma operação não pode ser feita; o laço só decide o que mostrar. Como o `try` está dentro do laço, uma operação recusada não interrompe as seguintes. A impressão do saldo vem depois da chamada no mesmo `try`, então só acontece quando a operação deu certo.",
+                    "en": "The rules live inside `Account`, which throws exceptions when an operation cannot be done; the loop only decides what to show. Since the `try` is inside the loop, a rejected operation does not stop the following ones. Printing the balance comes after the call in the same `try`, so it only happens when the operation succeeded."
+                  },
+                  "language": "cpp",
+                  "starter": "#include <iostream>\n#include <stdexcept>\n#include <string>\n\nclass InsufficientFunds : public std::runtime_error {\npublic:\n    InsufficientFunds() : std::runtime_error(\"insufficient funds\") {}\n};\n\nclass Account {\npublic:\n    explicit Account(long initial) : balance_(initial) {}\n    long balance() const { return balance_; }\n\n    void deposit(long amount) {\n        // lance std::invalid_argument se amount <= 0 (throw std::invalid_argument if amount <= 0)\n    }\n\n    void withdraw(long amount) {\n        // lance std::invalid_argument se amount <= 0 e InsufficientFunds se faltar saldo\n        // (throw std::invalid_argument if amount <= 0 and InsufficientFunds if the balance is too low)\n    }\n\nprivate:\n    long balance_;\n};\n\nint main() {\n    long initial;\n    std::cin >> initial;\n    Account acc(initial);\n    std::string cmd;\n    long amount;\n    while (std::cin >> cmd >> amount) {\n        // seu código aqui (your code here)\n    }\n    std::cout << \"balance: \" << acc.balance() << '\\n';\n    return 0;\n}",
+                  "tests": [
+                    {
+                      "stdin": "100\ndeposit 50\nwithdraw 30\nwithdraw 500\n",
+                      "expected": "150\n120\ninsufficient funds\nbalance: 120"
+                    },
+                    {
+                      "stdin": "0\nwithdraw 1\ndeposit -5\ndeposit 20\nwithdraw 20\n",
+                      "expected": "insufficient funds\ninvalid amount\n20\n0\nbalance: 0"
+                    },
+                    {
+                      "stdin": "500\ntransfer 10\nwithdraw 0\nwithdraw 499\n",
+                      "expected": "unknown command\ninvalid amount\n1\nbalance: 1"
+                    },
+                    {
+                      "stdin": "42\n",
+                      "expected": "balance: 42"
+                    }
+                  ],
+                  "alternative": {
+                    "id": "cpp-ex-caixa-eletronico-alt",
+                    "type": "multiple_choice",
+                    "difficulty": 3,
+                    "competency": "cpp-comp-excecoes",
+                    "prompt": {
+                      "pt-BR": "Qual corpo de `withdraw` segue as regras do caixa eletrônico (valor positivo verificado primeiro, saque do saldo inteiro permitido)?",
+                      "en": "Which body of `withdraw` follows the ATM rules (positive amount checked first, withdrawing the whole balance allowed)?"
+                    },
+                    "explanation": {
+                      "pt-BR": "Primeiro rejeita valores menores ou iguais a zero com `std::invalid_argument`; depois, só lança `InsufficientFunds` se o valor for estritamente maior que o saldo; por fim, desconta.",
+                      "en": "First it rejects amounts less than or equal to zero with `std::invalid_argument`; then it only throws `InsufficientFunds` if the amount is strictly greater than the balance; finally, it subtracts."
+                    },
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "if (amount <= 0) throw std::invalid_argument(\"invalid amount\"); if (amount > balance_) throw InsufficientFunds(); balance_ -= amount;"
+                      },
+                      {
+                        "id": "b",
+                        "text": "if (amount > balance_) throw InsufficientFunds(); if (amount <= 0) throw std::invalid_argument(\"invalid amount\"); balance_ -= amount;",
+                        "feedback": {
+                          "pt-BR": "A ordem está invertida: com saldo 0, `withdraw 0` diria \"insufficient funds\" em vez de \"invalid amount\".",
+                          "en": "The order is reversed: with a balance of 0, `withdraw 0` would say \"insufficient funds\" instead of \"invalid amount\"."
+                        }
+                      },
+                      {
+                        "id": "c",
+                        "text": "if (amount <= 0) throw std::invalid_argument(\"invalid amount\"); if (amount >= balance_) throw InsufficientFunds(); balance_ -= amount;",
+                        "feedback": {
+                          "pt-BR": "Com `>=`, sacar exatamente o saldo seria recusado, mas a regra permite.",
+                          "en": "With `>=`, withdrawing exactly the balance would be refused, but the rule allows it."
+                        }
+                      },
+                      {
+                        "id": "d",
+                        "text": "if (amount <= 0) return; if (amount > balance_) return; balance_ -= amount;",
+                        "feedback": {
+                          "pt-BR": "Retornar em silêncio esconde o problema: quem chama não tem como saber que o saque falhou nem por quê.",
+                          "en": "Returning silently hides the problem: the caller cannot know that the withdrawal failed or why."
+                        }
+                      }
+                    ],
+                    "answer": "a"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "finalAssessment": {

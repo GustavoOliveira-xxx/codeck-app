@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "java",
-  "version": 1,
+  "version": 2,
   "languages": [
     "pt-BR",
     "en"
@@ -67,8 +67,8 @@
     }
   ],
   "changelog": {
-    "pt-BR": "Versão 1: módulos de sintaxe e lógica, orientação a objetos, coleções e exceções, com as três missões do projeto Banco CK.",
-    "en": "Version 1: modules on syntax and logic, object-oriented programming, collections and exceptions, with the three Banco CK project missions."
+    "pt-BR": "Versão 2: novo módulo Java moderno: enums, sealed e pattern matching, com três aulas (enums com campos e métodos; hierarquias seladas com sealed e records; pattern matching com instanceof e switch) e um desafio prático de taxas do caixa de uma loja. Versão 1: módulos de sintaxe e lógica, orientação a objetos, coleções e exceções, com as três missões do projeto Banco CK.",
+    "en": "Version 2: new Modern Java: enums, sealed types and pattern matching module, with three lessons (enums with fields and methods; sealed hierarchies with sealed and records; pattern matching with instanceof and switch) and a hands-on store checkout fees challenge. Version 1: modules on syntax and logic, object-oriented programming, collections and exceptions, with the three Banco CK project missions."
   },
   "levels": [
     {
@@ -267,6 +267,20 @@
       "title": {
         "pt-BR": "Revisão geral de Java",
         "en": "General Java review"
+      }
+    },
+    {
+      "id": "java-enums",
+      "title": {
+        "pt-BR": "Enums",
+        "en": "Enums"
+      }
+    },
+    {
+      "id": "java-sealed-patterns",
+      "title": {
+        "pt-BR": "Tipos selados e pattern matching",
+        "en": "Sealed types and pattern matching"
       }
     }
   ],
@@ -15516,6 +15530,1526 @@
         ],
         "passScore": 0.7
       }
+    },
+    {
+      "id": "java-m10",
+      "level": "avancado",
+      "title": {
+        "pt-BR": "Java moderno: enums, sealed e pattern matching",
+        "en": "Modern Java: enums, sealed types and pattern matching"
+      },
+      "summary": {
+        "pt-BR": "Modelar conjuntos fixos de valores com enums, fechar hierarquias com `sealed` e records e tratar cada variante com pattern matching em `instanceof` e `switch`.",
+        "en": "Model fixed sets of values with enums, close hierarchies with `sealed` and records and handle each variant with pattern matching in `instanceof` and `switch`."
+      },
+      "languages": [
+        "pt-BR",
+        "en"
+      ],
+      "status": "available",
+      "units": [
+        {
+          "id": "java-m10-u1",
+          "title": {
+            "pt-BR": "Modelando com tipos fechados",
+            "en": "Modeling with closed types"
+          },
+          "lessons": [
+            {
+              "id": "java-m10-enums",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Enums: conjuntos fixos de valores",
+                "en": "Enums: fixed sets of values"
+              },
+              "objective": {
+                "pt-BR": "Declarar enums, convertê-los de e para texto, usá-los em `switch` e dar a cada constante campos e métodos.",
+                "en": "Declare enums, convert them to and from text, use them in `switch` and give each constant fields and methods."
+              },
+              "minutes": 9,
+              "competencies": [
+                "java-enums"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Um **enum** é um tipo com um conjunto fixo de valores, as **constantes**: dias da semana, status de pedido, níveis de prioridade. Em vez de espalhar `String` ou `int` mágicos pelo código, você declara `enum Status { NOVO, PAGO, ENVIADO }` e o compilador passa a recusar qualquer valor fora da lista.\n\nTodo enum ganha de graça:\n\n- `values()`: array com todas as constantes, na ordem da declaração;\n- `valueOf(\"PAGO\")`: converte um nome em constante (lança `IllegalArgumentException` se o nome não existir);\n- `name()` e `toString()`: o nome da constante; `ordinal()`: a posição, começando em 0.",
+                    "en": "An **enum** is a type with a fixed set of values, the **constants**: days of the week, order statuses, priority levels. Instead of scattering magic `String` or `int` values around the code, you declare `enum Status { NOVO, PAGO, ENVIADO }` and the compiler rejects any value outside the list.\n\nEvery enum gets for free:\n\n- `values()`: an array with all constants, in declaration order;\n- `valueOf(\"PAGO\")`: turns a name into a constant (throws `IllegalArgumentException` if the name does not exist);\n- `name()` and `toString()`: the constant name; `ordinal()`: its position, starting at 0."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Enums são classes especiais: podem ter **campos**, **construtor** e **métodos**. Cada constante chama o construtor com os argumentos entre parênteses, e o construtor é sempre privado, porque ninguém de fora pode criar constantes novas.\n\nEm um `switch` usado como expressão, se houver `case` para todas as constantes, o `default` é dispensado. É uma rede de segurança: ao acrescentar uma constante, cada `switch` incompleto deixa de compilar.",
+                    "en": "Enums are special classes: they can have **fields**, a **constructor** and **methods**. Each constant calls the constructor with the arguments in parentheses, and the constructor is always private, because nobody outside can create new constants.\n\nIn a `switch` used as an expression, if there is a `case` for every constant, no `default` is needed. It is a safety net: when you add a constant, every incomplete `switch` stops compiling."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "java",
+                  "code": "enum Prioridade {\n    BAIXA(1), MEDIA(3), ALTA(5);          // cada constante chama o construtor\n\n    private final int peso;               // campo de cada constante\n\n    Prioridade(int peso) {                // construtor de enum é sempre privado\n        this.peso = peso;\n    }\n\n    int peso() {\n        return peso;\n    }\n\n    Prioridade proxima() {                // regra de negócio dentro do enum\n        return this == ALTA ? ALTA : values()[ordinal() + 1];\n    }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Prioridade p = Prioridade.valueOf(\"MEDIA\");   // String -> constante\n        System.out.println(p + \" \" + p.peso());       // MEDIA 3\n        System.out.println(p.proxima());              // ALTA\n\n        String prazo = switch (p) {                   // cobre todas: sem default\n            case BAIXA -> \"1 semana\";\n            case MEDIA -> \"2 dias\";\n            case ALTA -> \"hoje\";\n        };\n        System.out.println(prazo);                    // 2 dias\n\n        for (Prioridade x : Prioridade.values()) {    // ordem da declaração\n            System.out.print(x.name().toLowerCase() + \" \");\n        }\n        System.out.println();                         // baixa media alta\n    }\n}",
+                  "caption": {
+                    "pt-BR": "Um enum com campo, construtor e método, convertido de texto e usado em um `switch` exaustivo.",
+                    "en": "An enum with a field, a constructor and a method, converted from text and used in an exhaustive `switch`."
+                  }
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Pense no cardápio de tamanhos de uma cafeteria: P, M e G. Você não pede um café \"tamanho enorme\", porque essa opção não existe no cardápio. Um enum é esse cardápio dentro do código, e cada tamanho pode trazer seus dados, como o preço.",
+                    "en": "Think of a coffee shop size menu: S, M and L. You do not order a \"huge size\" coffee, because that option is not on the menu. An enum is that menu inside the code, and each size can carry its own data, such as the price."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Compare enums com `==`: cada constante tem uma única instância, e `==` ainda funciona com `null`. Evite gravar `ordinal()` em banco de dados ou arquivos, porque reordenar as constantes muda os números; prefira `name()` ou um campo próprio, como um código.",
+                    "en": "Compare enums with `==`: each constant has a single instance, and `==` also works with `null`. Avoid storing `ordinal()` in databases or files, because reordering the constants changes the numbers; prefer `name()` or a field of your own, such as a code."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "java-m10-enums-ex1",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "java-enums",
+                  "prompt": {
+                    "pt-BR": "Um sistema guarda o status de um pedido como `String` (`\"PAGO\"`, `\"ENVIADO\"`...). Qual é a principal vantagem de trocar por `enum StatusPedido { PAGO, ENVIADO, ENTREGUE }`?",
+                    "en": "A system stores an order status as a `String` (`\"PAGO\"`, `\"ENVIADO\"`...). What is the main advantage of switching to `enum StatusPedido { PAGO, ENVIADO, ENTREGUE }`?"
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": {
+                        "pt-BR": "O compilador só aceita os valores declarados, então um erro de digitação como `\"ENVAIDO\"` deixa de compilar.",
+                        "en": "The compiler accepts only the declared values, so a typo like `\"ENVAIDO\"` no longer compiles."
+                      }
+                    },
+                    {
+                      "id": "b",
+                      "text": {
+                        "pt-BR": "O programa fica mais rápido porque enums não ocupam memória.",
+                        "en": "The program gets faster because enums use no memory."
+                      },
+                      "feedback": {
+                        "pt-BR": "Cada constante de enum é um objeto e ocupa memória. A vantagem é a segurança de tipos, não a economia de memória.",
+                        "en": "Each enum constant is an object and uses memory. The advantage is type safety, not memory savings."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "Enums permitem criar novos status em tempo de execução com `new`.",
+                        "en": "Enums let you create new statuses at runtime with `new`."
+                      },
+                      "feedback": {
+                        "pt-BR": "É o contrário: não é possível instanciar um enum com `new`. As constantes são fixas e definidas na declaração.",
+                        "en": "It is the opposite: you cannot instantiate an enum with `new`. The constants are fixed and defined in the declaration."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": {
+                        "pt-BR": "Com enum não é mais preciso comparar valores, pois o Java faz isso sozinho.",
+                        "en": "With an enum you no longer need to compare values, because Java does it for you."
+                      },
+                      "feedback": {
+                        "pt-BR": "Você continua comparando valores (com `==` ou `switch`). O enum só garante que os valores comparados são válidos.",
+                        "en": "You still compare values (with `==` or `switch`). The enum only guarantees that the values being compared are valid."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "java-m10-enums-ex1-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 1,
+                      "competency": "java-enums",
+                      "prompt": {
+                        "pt-BR": "Qual é a forma recomendada de comparar duas constantes de enum, `a` e `b`?",
+                        "en": "What is the recommended way to compare two enum constants, `a` and `b`?"
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "a == b"
+                        },
+                        {
+                          "id": "b",
+                          "text": "a.name().length() == b.name().length()",
+                          "feedback": {
+                            "pt-BR": "Nomes diferentes podem ter o mesmo tamanho, como `PAGO` e `NOVO`. Isso não compara as constantes.",
+                            "en": "Different names can have the same length, like `PAGO` and `NOVO`. This does not compare the constants."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "a.ordinal() > b.ordinal()",
+                          "feedback": {
+                            "pt-BR": "Isso verifica a ordem de declaração, não igualdade.",
+                            "en": "This checks declaration order, not equality."
+                          }
+                        }
+                      ],
+                      "answer": "a",
+                      "explanation": {
+                        "pt-BR": "Cada constante de enum existe em uma única instância, então `==` compara corretamente e ainda é seguro com `null`. `equals` também funciona, mas lança `NullPointerException` se `a` for `null`.",
+                        "en": "Each enum constant exists as a single instance, so `==` compares correctly and is also safe with `null`. `equals` works too, but throws `NullPointerException` if `a` is `null`."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "Com `enum`, o conjunto de valores válidos faz parte do tipo. O compilador recusa valores fora da lista, o editor sugere as opções e um `switch` pode ser verificado como completo.",
+                    "en": "With an `enum`, the set of valid values is part of the type. The compiler rejects values outside the list, the editor suggests the options and a `switch` can be checked for completeness."
+                  }
+                },
+                {
+                  "id": "java-m10-enums-ex2",
+                  "type": "true_false",
+                  "difficulty": 1,
+                  "competency": "java-enums",
+                  "prompt": {
+                    "pt-BR": "Em um `switch` usado como expressão sobre um enum, se todos os valores do enum tiverem um `case`, o `default` pode ser omitido.",
+                    "en": "In a `switch` used as an expression over an enum, if every enum value has a `case`, the `default` can be omitted."
+                  },
+                  "answer": true,
+                  "variants": [
+                    {
+                      "id": "java-m10-enums-ex2-v1",
+                      "type": "true_false",
+                      "difficulty": 1,
+                      "competency": "java-enums",
+                      "prompt": {
+                        "pt-BR": "`Prioridade.valueOf(\"URGENTE\")` devolve `null` quando não existe constante com esse nome.",
+                        "en": "`Prioridade.valueOf(\"URGENTE\")` returns `null` when there is no constant with that name."
+                      },
+                      "answer": false,
+                      "explanation": {
+                        "pt-BR": "Falso. `valueOf` lança `IllegalArgumentException` para nomes inexistentes. Ele também diferencia maiúsculas: `valueOf(\"media\")` falha se a constante for `MEDIA`.",
+                        "en": "False. `valueOf` throws `IllegalArgumentException` for unknown names. It is also case-sensitive: `valueOf(\"media\")` fails if the constant is `MEDIA`."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "Verdadeiro. O compilador conhece todas as constantes do enum e aceita o `switch` como exaustivo. Se alguém acrescentar uma constante nova, o `switch` deixa de compilar e aponta o caso esquecido.",
+                    "en": "True. The compiler knows every enum constant and accepts the `switch` as exhaustive. If someone adds a new constant, the `switch` stops compiling and points to the forgotten case."
+                  }
+                },
+                {
+                  "id": "java-m10-enums-ex3",
+                  "type": "fill_blank",
+                  "difficulty": 2,
+                  "competency": "java-enums",
+                  "prompt": {
+                    "pt-BR": "Complete o enum para que cada moeda guarde seu símbolo. A lacuna é o início do construtor.",
+                    "en": "Complete the enum so each currency stores its symbol. The blank is the start of the constructor."
+                  },
+                  "code": "enum Moeda {\n    REAL(\"R$\"), DOLAR(\"US$\");\n\n    private final String simbolo;\n\n    ___(String simbolo) {\n        this.simbolo = simbolo;\n    }\n}",
+                  "language": "java",
+                  "blanks": [
+                    {
+                      "accept": [
+                        "Moeda",
+                        "private Moeda"
+                      ],
+                      "caseSensitive": true
+                    }
+                  ],
+                  "hint": {
+                    "pt-BR": "Em uma classe, como se chama o construtor?",
+                    "en": "In a class, what is the constructor called?"
+                  },
+                  "variants": [
+                    {
+                      "id": "java-m10-enums-ex3-v1",
+                      "type": "fill_blank",
+                      "difficulty": 2,
+                      "competency": "java-enums",
+                      "prompt": {
+                        "pt-BR": "Complete o laço para percorrer todas as constantes do enum `Dia`, na ordem da declaração.",
+                        "en": "Complete the loop to go through every constant of the `Dia` enum, in declaration order."
+                      },
+                      "code": "for (Dia d : Dia.___) {\n    System.out.println(d);\n}",
+                      "language": "java",
+                      "blanks": [
+                        {
+                          "accept": [
+                            "values()"
+                          ],
+                          "caseSensitive": true
+                        }
+                      ],
+                      "explanation": {
+                        "pt-BR": "Todo enum ganha o método estático `values()`, que devolve um array com as constantes na ordem em que foram declaradas.",
+                        "en": "Every enum gets the static method `values()`, which returns an array with the constants in the order they were declared."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "O construtor de um enum tem o mesmo nome do enum, como em uma classe. Ele roda uma vez para cada constante, recebendo os argumentos entre parênteses (`\"R$\"`, `\"US$\"`). Ele é sempre privado, mesmo sem escrever `private`.",
+                    "en": "An enum constructor has the same name as the enum, just like in a class. It runs once for each constant, receiving the arguments in parentheses (`\"R$\"`, `\"US$\"`). It is always private, even without writing `private`."
+                  }
+                },
+                {
+                  "id": "java-m10-enums-ex4",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "java-enums",
+                  "prompt": {
+                    "pt-BR": "O que este código imprime?",
+                    "en": "What does this code print?"
+                  },
+                  "code": "enum Tamanho { P, M, G }\n\nTamanho t = Tamanho.M;\nSystem.out.println(t.ordinal());\nSystem.out.println(Tamanho.values().length);\nString preco = switch (t) {\n    case P -> \"R$ 8\";\n    case M -> \"R$ 10\";\n    case G -> \"R$ 12\";\n};\nSystem.out.println(t + \": \" + preco);",
+                  "language": "java",
+                  "accept": [
+                    "1\n3\nM: R$ 10"
+                  ],
+                  "hint": {
+                    "pt-BR": "Posições começam em zero.",
+                    "en": "Positions start at zero."
+                  },
+                  "explanation": {
+                    "pt-BR": "`ordinal()` é a posição da constante, começando em 0, então `M` é 1. `values()` tem 3 elementos. O `switch` escolhe o ramo de `M`, e imprimir um enum mostra o seu nome.",
+                    "en": "`ordinal()` is the constant position, starting at 0, so `M` is 1. `values()` has 3 elements. The `switch` picks the `M` branch, and printing an enum shows its name."
+                  },
+                  "variants": [
+                    {
+                      "id": "java-m10-enums-ex4-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "java-enums",
+                      "prompt": {
+                        "pt-BR": "O que este código imprime?",
+                        "en": "What does this code print?"
+                      },
+                      "code": "enum Plano {\n    BASICO(20), PRO(50);\n\n    private final int preco;\n\n    Plano(int preco) {\n        this.preco = preco;\n    }\n\n    int anual() {\n        return preco * 12;\n    }\n}\n\nPlano p = Plano.valueOf(\"PRO\");\nSystem.out.println(p.anual());\nSystem.out.println(Plano.BASICO.anual() + \" \" + p.name().toLowerCase());",
+                      "language": "java",
+                      "accept": [
+                        "600\n240 pro"
+                      ],
+                      "explanation": {
+                        "pt-BR": "`valueOf(\"PRO\")` devolve a constante `PRO`, criada com preço 50, então `anual()` dá 600. `BASICO` tem preço 20, que vezes 12 dá 240, e `name()` devolve `\"PRO\"`, convertido para minúsculas.",
+                        "en": "`valueOf(\"PRO\")` returns the `PRO` constant, created with price 50, so `anual()` gives 600. `BASICO` has price 20, which times 12 is 240, and `name()` returns `\"PRO\"`, converted to lower case."
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "java-m10-enums-ex5",
+                  "type": "debug",
+                  "difficulty": 3,
+                  "competency": "java-enums",
+                  "prompt": {
+                    "pt-BR": "O código não compila: `incompatible types: String cannot be converted to Cor`. Marque a linha com o erro e escolha a correção.",
+                    "en": "The code does not compile: `incompatible types: String cannot be converted to Cor`. Mark the line with the error and pick the fix."
+                  },
+                  "language": "java",
+                  "code": "enum Cor { VERMELHO, AMARELO, VERDE }\n\nString entrada = \"VERDE\";\nCor c = entrada;\nSystem.out.println(c.ordinal());",
+                  "bugLine": 4,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "Cor c = Cor.valueOf(entrada);"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Cor c = (Cor) entrada;",
+                      "feedback": {
+                        "pt-BR": "Não existe conversão entre `String` e `Cor`; o cast é recusado pelo compilador.",
+                        "en": "There is no conversion between `String` and `Cor`; the compiler rejects the cast."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "Cor c = new Cor(entrada);",
+                      "feedback": {
+                        "pt-BR": "Enums não podem ser instanciados com `new`: as únicas instâncias são as constantes declaradas.",
+                        "en": "Enums cannot be instantiated with `new`: the only instances are the declared constants."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "hint": {
+                    "pt-BR": "Todo enum tem um método estático que converte um nome em constante.",
+                    "en": "Every enum has a static method that turns a name into a constant."
+                  },
+                  "variants": [
+                    {
+                      "id": "java-m10-enums-ex5-v1",
+                      "type": "debug",
+                      "difficulty": 3,
+                      "competency": "java-enums",
+                      "prompt": {
+                        "pt-BR": "O compilador acusa `modifier public not allowed here`. Qual linha corrigir?",
+                        "en": "The compiler reports `modifier public not allowed here`. Which line should be fixed?"
+                      },
+                      "language": "java",
+                      "code": "enum Nivel {\n    BRONZE(100), PRATA(500), OURO(1000);\n\n    private final int pontos;\n\n    public Nivel(int pontos) {\n        this.pontos = pontos;\n    }\n}",
+                      "bugLine": 6,
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "    Nivel(int pontos) {"
+                        },
+                        {
+                          "id": "b",
+                          "text": "    static Nivel(int pontos) {",
+                          "feedback": {
+                            "pt-BR": "Construtores não podem ser `static`; isso também não compila.",
+                            "en": "Constructors cannot be `static`; this does not compile either."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "    public void Nivel(int pontos) {",
+                          "feedback": {
+                            "pt-BR": "Com `void`, vira um método comum chamado `Nivel`, e as constantes `BRONZE(100)` ficam sem construtor compatível.",
+                            "en": "With `void`, it becomes a regular method named `Nivel`, and the `BRONZE(100)` constants have no matching constructor."
+                          }
+                        }
+                      ],
+                      "answer": "a",
+                      "explanation": {
+                        "pt-BR": "Construtores de enum são sempre privados, porque ninguém de fora pode criar constantes novas. Basta remover `public` (ou escrever `private`). `static` e `void` não são permitidos em construtores.",
+                        "en": "Enum constructors are always private, because nobody outside can create new constants. Just remove `public` (or write `private`). `static` and `void` are not allowed on constructors."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "Uma `String` não é uma constante de enum. `Cor.valueOf(entrada)` procura a constante com aquele nome exato e devolve `VERDE`. Enums não podem ser instanciados com `new`, e um cast de `String` para `Cor` nem compila.",
+                    "en": "A `String` is not an enum constant. `Cor.valueOf(entrada)` looks up the constant with that exact name and returns `VERDE`. Enums cannot be instantiated with `new`, and a cast from `String` to `Cor` does not even compile."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "java-m10-sealed-records",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Hierarquias seladas com sealed e records",
+                "en": "Sealed hierarchies with sealed and records"
+              },
+              "objective": {
+                "pt-BR": "Restringir quem pode implementar uma interface com `sealed` e `permits`, aplicar as regras `final` e `non-sealed` e modelar variantes de dados com records.",
+                "en": "Restrict who can implement an interface with `sealed` and `permits`, apply the `final` and `non-sealed` rules and model data variants with records."
+              },
+              "minutes": 10,
+              "competencies": [
+                "java-sealed-patterns"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Uma interface comum aceita qualquer implementação, em qualquer lugar. Às vezes você quer o contrário: um conjunto **fechado** de variantes, como os meios de pagamento de uma loja. Desde o Java 17, `sealed` faz isso:\n\n`sealed interface Pagamento permits Pix, Cartao, Boleto {}`\n\nSó os tipos listados em `permits` podem implementar `Pagamento`. Qualquer outro gera erro de compilação. Se todos estiverem no mesmo arquivo, o `permits` pode ser omitido e o compilador deduz a lista.",
+                    "en": "A regular interface accepts any implementation, anywhere. Sometimes you want the opposite: a **closed** set of variants, such as a store's payment methods. Since Java 17, `sealed` does that:\n\n`sealed interface Pagamento permits Pix, Cartao, Boleto {}`\n\nOnly the types listed in `permits` may implement `Pagamento`. Any other one causes a compile error. If they are all in the same file, `permits` can be omitted and the compiler infers the list."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Cada subtipo permitido precisa dizer como a hierarquia continua:\n\n- `final`: não tem subclasses;\n- `sealed`: tem suas próprias subclasses permitidas;\n- `non-sealed`: volta a aceitar qualquer subclasse.\n\nRecords e enums já são finais, por isso combinam tão bem com `sealed`: cada variante vira um record com exatamente os dados de que precisa. O ganho maior aparece na próxima aula, quando o compilador usa essa lista fechada para verificar se um `switch` trata todos os casos.",
+                    "en": "Each permitted subtype must state how the hierarchy continues:\n\n- `final`: it has no subclasses;\n- `sealed`: it has its own permitted subclasses;\n- `non-sealed`: it accepts any subclass again.\n\nRecords and enums are already final, which is why they pair so well with `sealed`: each variant becomes a record with exactly the data it needs. The biggest payoff comes in the next lesson, when the compiler uses this closed list to check whether a `switch` handles every case."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "java",
+                  "code": "sealed interface Pagamento permits Pix, Cartao, Boleto {}\n\nrecord Pix(double valor, String chave) implements Pagamento {}        // records já são final\nrecord Cartao(double valor, int parcelas) implements Pagamento {}\nrecord Boleto(double valor, int diasAtraso) implements Pagamento {}\n\n// record Cheque(double valor) implements Pagamento {}\n// erro: Cheque não está na lista permits de Pagamento\n\nsealed class Veiculo permits Carro, Moto {}\nfinal class Carro extends Veiculo {}           // ninguém mais estende Carro\nnon-sealed class Moto extends Veiculo {}       // Moto volta a aceitar qualquer subclasse\nclass MotoEletrica extends Moto {}             // permitido, porque Moto é non-sealed",
+                  "caption": {
+                    "pt-BR": "Uma interface selada com records e uma classe selada cujos filhos escolhem `final` e `non-sealed`.",
+                    "en": "A sealed interface with records and a sealed class whose children choose `final` and `non-sealed`."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "Como escolher o modificador de um subtipo permitido",
+                    "en": "How to choose the modifier of a permitted subtype"
+                  },
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "kind": "start",
+                      "label": {
+                        "pt-BR": "Novo subtipo de um tipo selado",
+                        "en": "New subtype of a sealed type"
+                      }
+                    },
+                    {
+                      "id": "n2",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "Ele terá subclasses?",
+                        "en": "Will it have subclasses?"
+                      }
+                    },
+                    {
+                      "id": "n3",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "final (records já são)",
+                        "en": "final (records already are)"
+                      }
+                    },
+                    {
+                      "id": "n4",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "As subclasses são conhecidas e fixas?",
+                        "en": "Are the subclasses known and fixed?"
+                      }
+                    },
+                    {
+                      "id": "n5",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "sealed, com sua própria lista permits",
+                        "en": "sealed, with its own permits list"
+                      }
+                    },
+                    {
+                      "id": "n6",
+                      "kind": "process",
+                      "label": "non-sealed"
+                    },
+                    {
+                      "id": "n7",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Fim",
+                        "en": "End"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "n1",
+                      "to": "n2"
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n3",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n4",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n5",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n6",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n7"
+                    },
+                    {
+                      "from": "n5",
+                      "to": "n7"
+                    },
+                    {
+                      "from": "n6",
+                      "to": "n7"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Uma interface selada funciona como a lista de convidados de uma festa: só entra quem está na lista. Como o porteiro (o compilador) conhece todos os nomes, ele consegue dizer se você já cumprimentou cada convidado, algo impossível em uma festa de portas abertas.",
+                    "en": "A sealed interface works like a party guest list: only those on the list get in. Because the doorman (the compiler) knows every name, he can tell whether you have greeted each guest, something impossible at an open-door party."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Use `sealed` quando as variantes fazem parte do domínio e mudam raramente: meios de pagamento, formas geométricas, resultados de uma operação (sucesso ou falha). Para pontos de extensão que outras equipes ou bibliotecas vão implementar, mantenha a interface aberta.",
+                    "en": "Use `sealed` when the variants are part of the domain and rarely change: payment methods, geometric shapes, results of an operation (success or failure). For extension points that other teams or libraries will implement, keep the interface open."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "java-m10-sealed-ex1",
+                  "type": "match",
+                  "difficulty": 1,
+                  "competency": "java-sealed-patterns",
+                  "prompt": {
+                    "pt-BR": "Associe cada palavra-chave ao seu papel em uma hierarquia selada.",
+                    "en": "Match each keyword to its role in a sealed hierarchy."
+                  },
+                  "left": [
+                    {
+                      "id": "a",
+                      "text": "sealed"
+                    },
+                    {
+                      "id": "b",
+                      "text": "permits"
+                    },
+                    {
+                      "id": "c",
+                      "text": "final"
+                    },
+                    {
+                      "id": "d",
+                      "text": "non-sealed"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "w",
+                      "text": {
+                        "pt-BR": "Restringe quem pode estender ou implementar o tipo",
+                        "en": "Restricts who may extend or implement the type"
+                      }
+                    },
+                    {
+                      "id": "x",
+                      "text": {
+                        "pt-BR": "Lista os subtipos autorizados",
+                        "en": "Lists the authorized subtypes"
+                      }
+                    },
+                    {
+                      "id": "y",
+                      "text": {
+                        "pt-BR": "Impede que o subtipo tenha subclasses",
+                        "en": "Prevents the subtype from having subclasses"
+                      }
+                    },
+                    {
+                      "id": "z",
+                      "text": {
+                        "pt-BR": "Reabre o subtipo para qualquer subclasse",
+                        "en": "Reopens the subtype to any subclass"
+                      }
+                    }
+                  ],
+                  "answer": {
+                    "a": "w",
+                    "b": "x",
+                    "c": "y",
+                    "d": "z"
+                  },
+                  "explanation": {
+                    "pt-BR": "`sealed` fecha o tipo e `permits` lista quem pode estendê-lo. Cada subtipo permitido escolhe como continua: `final` encerra a hierarquia ali, e `non-sealed` a reabre para qualquer classe.",
+                    "en": "`sealed` closes the type and `permits` lists who may extend it. Each permitted subtype chooses how it continues: `final` ends the hierarchy there, and `non-sealed` reopens it to any class."
+                  }
+                },
+                {
+                  "id": "java-m10-sealed-ex2",
+                  "type": "true_false",
+                  "difficulty": 1,
+                  "competency": "java-sealed-patterns",
+                  "prompt": {
+                    "pt-BR": "Um `record` pode implementar uma interface selada sem escrever `final`, porque todo record já é implicitamente `final`.",
+                    "en": "A `record` can implement a sealed interface without writing `final`, because every record is already implicitly `final`."
+                  },
+                  "answer": true,
+                  "variants": [
+                    {
+                      "id": "java-m10-sealed-ex2-v1",
+                      "type": "true_false",
+                      "difficulty": 1,
+                      "competency": "java-sealed-patterns",
+                      "prompt": {
+                        "pt-BR": "Uma classe listada em `permits` pode ser declarada sem nenhum dos modificadores `final`, `sealed` ou `non-sealed`.",
+                        "en": "A class listed in `permits` can be declared without any of the `final`, `sealed` or `non-sealed` modifiers."
+                      },
+                      "answer": false,
+                      "explanation": {
+                        "pt-BR": "Falso. Toda subclasse direta de um tipo selado precisa dizer como a hierarquia continua: `final`, `sealed` ou `non-sealed`. A única exceção prática são os records e enums, que já são finais.",
+                        "en": "False. Every direct subclass of a sealed type must state how the hierarchy continues: `final`, `sealed` or `non-sealed`. The only practical exceptions are records and enums, which are already final."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "Verdadeiro. Records não podem ter subclasses, então já cumprem a exigência de ser `final`. Por isso a dupla `sealed interface` + `record` é tão comum para modelar variantes de dados.",
+                    "en": "True. Records cannot have subclasses, so they already meet the requirement of being `final`. That is why the `sealed interface` + `record` pair is so common for modeling data variants."
+                  }
+                },
+                {
+                  "id": "java-m10-sealed-ex3",
+                  "type": "multiple_choice",
+                  "difficulty": 2,
+                  "competency": "java-sealed-patterns",
+                  "prompt": {
+                    "pt-BR": "Em qual situação uma interface `sealed` é a escolha mais adequada?",
+                    "en": "In which situation is a `sealed` interface the most suitable choice?"
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": {
+                        "pt-BR": "Os meios de pagamento aceitos pela loja (Pix, cartão e boleto), que o sistema inteiro precisa tratar.",
+                        "en": "The payment methods the store accepts (Pix, card and bank slip), which the whole system must handle."
+                      }
+                    },
+                    {
+                      "id": "b",
+                      "text": {
+                        "pt-BR": "Uma interface de plugins que bibliotecas de terceiros vão implementar.",
+                        "en": "A plugin interface that third-party libraries will implement."
+                      },
+                      "feedback": {
+                        "pt-BR": "Terceiros não podem estar na lista `permits` do seu código. Pontos de extensão abertos pedem uma interface comum, não selada.",
+                        "en": "Third parties cannot be in your code's `permits` list. Open extension points call for a regular, non-sealed interface."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "Uma classe utilitária só com métodos estáticos.",
+                        "en": "A utility class with only static methods."
+                      },
+                      "feedback": {
+                        "pt-BR": "Classes utilitárias não têm subtipos para controlar. Basta um construtor privado.",
+                        "en": "Utility classes have no subtypes to control. A private constructor is enough."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": {
+                        "pt-BR": "Qualquer interface, porque `sealed` deixa o programa mais rápido.",
+                        "en": "Any interface, because `sealed` makes the program faster."
+                      },
+                      "feedback": {
+                        "pt-BR": "`sealed` é sobre modelagem e verificação em tempo de compilação, não sobre desempenho.",
+                        "en": "`sealed` is about modeling and compile-time checking, not performance."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "java-m10-sealed-ex3-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 2,
+                      "competency": "java-sealed-patterns",
+                      "prompt": {
+                        "pt-BR": "Com `sealed interface Forma permits Circulo, Quadrado {}`, o que acontece ao compilar `record Triangulo(double base, double altura) implements Forma {}`?",
+                        "en": "With `sealed interface Forma permits Circulo, Quadrado {}`, what happens when compiling `record Triangulo(double base, double altura) implements Forma {}`?"
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": {
+                            "pt-BR": "Erro de compilação: `Triangulo` não está autorizado a implementar `Forma`.",
+                            "en": "Compile error: `Triangulo` is not allowed to implement `Forma`."
+                          }
+                        },
+                        {
+                          "id": "b",
+                          "text": {
+                            "pt-BR": "Compila, porque records são finais.",
+                            "en": "It compiles, because records are final."
+                          },
+                          "feedback": {
+                            "pt-BR": "Ser final é necessário, mas não basta: o tipo também precisa estar em `permits`.",
+                            "en": "Being final is required, but not enough: the type also has to be in `permits`."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": {
+                            "pt-BR": "Compila, mas lança exceção quando um `Triangulo` é criado.",
+                            "en": "It compiles, but throws an exception when a `Triangulo` is created."
+                          },
+                          "feedback": {
+                            "pt-BR": "A verificação de `sealed` acontece na compilação, não em tempo de execução.",
+                            "en": "The `sealed` check happens at compile time, not at runtime."
+                          }
+                        }
+                      ],
+                      "answer": "a",
+                      "explanation": {
+                        "pt-BR": "A lista `permits` é fechada: só `Circulo` e `Quadrado` podem implementar `Forma`. Para aceitar `Triangulo`, é preciso incluí-lo na lista.",
+                        "en": "The `permits` list is closed: only `Circulo` and `Quadrado` may implement `Forma`. To accept `Triangulo`, you must add it to the list."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "`sealed` brilha quando o conjunto de variantes faz parte das regras do negócio e muda raramente. Assim o compilador conhece todos os casos e pode verificar se cada `switch` trata todos eles.",
+                    "en": "`sealed` shines when the set of variants is part of the business rules and rarely changes. The compiler then knows every case and can check whether each `switch` handles all of them."
+                  }
+                },
+                {
+                  "id": "java-m10-sealed-ex4",
+                  "type": "fill_blank",
+                  "difficulty": 2,
+                  "competency": "java-sealed-patterns",
+                  "prompt": {
+                    "pt-BR": "Complete a declaração para que apenas `Carro` e `Moto` possam implementar `Veiculo`.",
+                    "en": "Complete the declaration so that only `Carro` and `Moto` can implement `Veiculo`."
+                  },
+                  "code": "public ___ interface Veiculo ___ Carro, Moto {}",
+                  "language": "java",
+                  "blanks": [
+                    {
+                      "accept": [
+                        "sealed"
+                      ],
+                      "caseSensitive": true
+                    },
+                    {
+                      "accept": [
+                        "permits"
+                      ],
+                      "caseSensitive": true
+                    }
+                  ],
+                  "variants": [
+                    {
+                      "id": "java-m10-sealed-ex4-v1",
+                      "type": "fill_blank",
+                      "difficulty": 2,
+                      "competency": "java-sealed-patterns",
+                      "prompt": {
+                        "pt-BR": "`Moto` faz parte da hierarquia selada de `Veiculo`, mas deve aceitar qualquer subclasse, como `MotoEletrica`. Complete o modificador.",
+                        "en": "`Moto` is part of the sealed `Veiculo` hierarchy, but it must accept any subclass, such as `MotoEletrica`. Complete the modifier."
+                      },
+                      "code": "public ___ class Moto implements Veiculo {}",
+                      "language": "java",
+                      "blanks": [
+                        {
+                          "accept": [
+                            "non-sealed"
+                          ],
+                          "caseSensitive": true
+                        }
+                      ],
+                      "explanation": {
+                        "pt-BR": "`non-sealed` mantém `Moto` na lista autorizada de `Veiculo`, mas reabre a hierarquia a partir dela. `final` proibiria `MotoEletrica`.",
+                        "en": "`non-sealed` keeps `Moto` in the authorized list of `Veiculo`, but reopens the hierarchy from it. `final` would forbid `MotoEletrica`."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "`sealed` marca o tipo como fechado e `permits` traz a lista de quem pode implementá-lo. Sem `permits`, o compilador só aceitaria subtipos declarados no mesmo arquivo.",
+                    "en": "`sealed` marks the type as closed and `permits` gives the list of who may implement it. Without `permits`, the compiler would only accept subtypes declared in the same file."
+                  }
+                },
+                {
+                  "id": "java-m10-sealed-ex5",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "java-sealed-patterns",
+                  "prompt": {
+                    "pt-BR": "O que este código imprime?",
+                    "en": "What does this code print?"
+                  },
+                  "code": "import java.util.List;\n\nsealed interface Pagamento permits Pix, Cartao {}\nrecord Pix(double valor) implements Pagamento {}\nrecord Cartao(double valor, int parcelas) implements Pagamento {}\n\nList<Pagamento> lista = List.of(new Pix(50.0), new Cartao(120.0, 3));\nfor (Pagamento p : lista) {\n    System.out.println(p);\n}\nSystem.out.println(new Pix(50.0).equals(lista.get(0)));",
+                  "language": "java",
+                  "accept": [
+                    "Pix[valor=50.0]\nCartao[valor=120.0, parcelas=3]\ntrue"
+                  ],
+                  "explanation": {
+                    "pt-BR": "Records geram `toString` no formato `Nome[campo=valor, ...]` e `equals` que compara os campos. Por isso um novo `Pix(50.0)` é igual ao que está na lista, mesmo sendo outro objeto.",
+                    "en": "Records generate `toString` in the `Name[field=value, ...]` format and an `equals` that compares fields. That is why a new `Pix(50.0)` equals the one in the list, even though it is another object."
+                  },
+                  "variants": [
+                    {
+                      "id": "java-m10-sealed-ex5-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "java-sealed-patterns",
+                      "prompt": {
+                        "pt-BR": "O que este código imprime?",
+                        "en": "What does this code print?"
+                      },
+                      "code": "sealed interface Pagamento permits Pix, Cartao, Boleto {}\nrecord Pix(double valor) implements Pagamento {}\nrecord Cartao(double valor) implements Pagamento {}\nrecord Boleto(double valor) implements Pagamento {}\n\nSystem.out.println(Pagamento.class.isSealed());\nfor (Class<?> c : Pagamento.class.getPermittedSubclasses()) {\n    System.out.println(c.getSimpleName());\n}",
+                      "language": "java",
+                      "accept": [
+                        "true\nPix\nCartao\nBoleto"
+                      ],
+                      "explanation": {
+                        "pt-BR": "A hierarquia selada também é visível em tempo de execução: `isSealed()` confirma que o tipo é selado e `getPermittedSubclasses()` devolve os subtipos na ordem da lista `permits`.",
+                        "en": "The sealed hierarchy is also visible at runtime: `isSealed()` confirms the type is sealed and `getPermittedSubclasses()` returns the subtypes in the order of the `permits` list."
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "java-m10-sealed-ex6",
+                  "type": "debug",
+                  "difficulty": 3,
+                  "competency": "java-sealed-patterns",
+                  "prompt": {
+                    "pt-BR": "O compilador recusa `Push` com a mensagem `class is not allowed to extend sealed class: Notificacao`. Qual linha precisa mudar para que `Push` faça parte da hierarquia?",
+                    "en": "The compiler rejects `Push` with the message `class is not allowed to extend sealed class: Notificacao`. Which line must change so that `Push` becomes part of the hierarchy?"
+                  },
+                  "language": "java",
+                  "code": "sealed interface Notificacao permits Email, Sms {}\n\nrecord Email(String para) implements Notificacao {}\nrecord Sms(String numero) implements Notificacao {}\nrecord Push(String token) implements Notificacao {}",
+                  "bugLine": 1,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "sealed interface Notificacao permits Email, Sms, Push {}"
+                    },
+                    {
+                      "id": "b",
+                      "text": "non-sealed interface Notificacao permits Email, Sms {}",
+                      "feedback": {
+                        "pt-BR": "`non-sealed` só pode ser usado por um subtipo direto de um tipo selado, e `Notificacao` não estende nada.",
+                        "en": "`non-sealed` can only be used by a direct subtype of a sealed type, and `Notificacao` extends nothing."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "sealed interface Notificacao extends Email, Sms, Push {}",
+                      "feedback": {
+                        "pt-BR": "Interfaces só estendem outras interfaces; `Email`, `Sms` e `Push` são records.",
+                        "en": "Interfaces only extend other interfaces; `Email`, `Sms` and `Push` are records."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "hint": {
+                    "pt-BR": "Nem sempre a linha apontada pelo compilador é a que precisa mudar.",
+                    "en": "The line the compiler points to is not always the one that must change."
+                  },
+                  "variants": [
+                    {
+                      "id": "java-m10-sealed-ex6-v1",
+                      "type": "debug",
+                      "difficulty": 3,
+                      "competency": "java-sealed-patterns",
+                      "prompt": {
+                        "pt-BR": "O compilador acusa `sealed, non-sealed or final modifiers expected`. Qual linha corrigir?",
+                        "en": "The compiler reports `sealed, non-sealed or final modifiers expected`. Which line should be fixed?"
+                      },
+                      "language": "java",
+                      "code": "sealed interface Forma permits Circulo, Quadrado {}\nrecord Circulo(double raio) implements Forma {}\nclass Quadrado implements Forma {\n    double lado;\n}",
+                      "bugLine": 3,
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "final class Quadrado implements Forma {"
+                        },
+                        {
+                          "id": "b",
+                          "text": "sealed class Quadrado implements Forma {",
+                          "feedback": {
+                            "pt-BR": "Uma classe `sealed` precisa ter subclasses permitidas, e `Quadrado` não tem nenhuma.",
+                            "en": "A `sealed` class must have permitted subclasses, and `Quadrado` has none."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "abstract class Quadrado implements Forma {",
+                          "feedback": {
+                            "pt-BR": "`abstract` não diz como a hierarquia continua; o mesmo erro permanece.",
+                            "en": "`abstract` does not say how the hierarchy continues; the same error remains."
+                          }
+                        }
+                      ],
+                      "answer": "a",
+                      "explanation": {
+                        "pt-BR": "`Quadrado` é uma classe comum (não um record), então precisa declarar como a hierarquia continua. `final` resolve. `sealed` exigiria subclasses permitidas, e `abstract` sozinho não substitui os modificadores exigidos.",
+                        "en": "`Quadrado` is a regular class (not a record), so it must declare how the hierarchy continues. `final` solves it. `sealed` would require permitted subclasses, and `abstract` alone does not replace the required modifiers."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "O erro aparece na linha do `Push`, mas a causa está na linha 1: a lista `permits` não inclui `Push`. Acrescentá-lo é a correção. `non-sealed` só vale para subtipos de um tipo selado, e interfaces não podem estender records.",
+                    "en": "The error shows up on the `Push` line, but the cause is on line 1: the `permits` list does not include `Push`. Adding it is the fix. `non-sealed` only applies to subtypes of a sealed type, and interfaces cannot extend records."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "java-m10-pattern-matching",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Pattern matching com instanceof e switch",
+                "en": "Pattern matching with instanceof and switch"
+              },
+              "objective": {
+                "pt-BR": "Testar e desconstruir valores com padrões de tipo e de record, usar guardas `when` e aproveitar a verificação de exaustividade sobre tipos selados.",
+                "en": "Test and deconstruct values with type and record patterns, use `when` guards and take advantage of exhaustiveness checking over sealed types."
+              },
+              "minutes": 12,
+              "competencies": [
+                "java-sealed-patterns"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Antes do Java 16, testar um tipo exigia repetição: `if (o instanceof String) { String s = (String) o; ... }`. Com **padrões de tipo**, o teste e a declaração acontecem juntos: `if (o instanceof String s)`. A variável `s` só existe onde o compilador tem certeza de que o padrão combinou, por exemplo do lado direito de um `&&`.\n\nNo Java 21, o `switch` também aceita padrões:\n\n- `case Pix px ->`: padrão de tipo;\n- `case Cartao(double v, int n) ->`: **padrão de record**, que testa o tipo e já extrai os componentes (também vale `var v`);\n- `case Cartao(double v, int n) when n > 1 ->`: padrão com **guarda**, uma condição extra.",
+                    "en": "Before Java 16, testing a type required repetition: `if (o instanceof String) { String s = (String) o; ... }`. With **type patterns**, the test and the declaration happen together: `if (o instanceof String s)`. The variable `s` only exists where the compiler is sure the pattern matched, for example on the right side of `&&`.\n\nIn Java 21, `switch` also accepts patterns:\n\n- `case Pix px ->`: type pattern;\n- `case Cartao(double v, int n) ->`: **record pattern**, which tests the type and extracts the components right away (`var v` works too);\n- `case Cartao(double v, int n) when n > 1 ->`: pattern with a **guard**, an extra condition."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Os `case` são testados de cima para baixo, e vence o primeiro cujo padrão combina e cuja guarda é verdadeira. Por isso os casos mais específicos vêm antes dos gerais; o compilador recusa um `case` que nunca poderia ser alcançado, como `case String s` depois de `case CharSequence cs`.\n\nCom um tipo **selado**, o compilador conhece todas as variantes. Se o `switch` cobre todas, o `default` é dispensado, e acrescentar uma variante nova transforma cada `switch` incompleto em erro de compilação. Atenção: um `switch` com padrões lança `NullPointerException` para `null`, a menos que exista `case null`.",
+                    "en": "The `case` labels are tested from top to bottom, and the first one whose pattern matches and whose guard is true wins. That is why the more specific cases come before the general ones; the compiler rejects a `case` that could never be reached, such as `case String s` after `case CharSequence cs`.\n\nWith a **sealed** type, the compiler knows every variant. If the `switch` covers all of them, no `default` is needed, and adding a new variant turns each incomplete `switch` into a compile error. Watch out: a pattern `switch` throws `NullPointerException` for `null`, unless there is a `case null`."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "java",
+                  "code": "sealed interface Pagamento permits Pix, Cartao, Boleto {}\nrecord Pix(double valor) implements Pagamento {}\nrecord Cartao(double valor, int parcelas) implements Pagamento {}\nrecord Boleto(double valor, int diasAtraso) implements Pagamento {}\n\nstatic double taxa(Pagamento p) {\n    return switch (p) {\n        case Pix px -> 0.0;                                       // padrão de tipo\n        case Cartao(double v, int n) when n > 1 -> v * 0.05;      // padrão de record + guarda\n        case Cartao(double v, int n) -> v * 0.02;                 // cartão à vista\n        case Boleto(double v, int dias) -> 1.5 + 0.5 * dias;      // desconstrói os campos\n    };  // sem default: Pix, Cartao e Boleto cobrem todos os casos\n}\n\nstatic String resumo(Object o) {\n    if (o instanceof String s && !s.isBlank()) {                  // instanceof com padrão\n        return \"texto: \" + s.strip();\n    }\n    return \"outro\";\n}\n\nSystem.out.println(taxa(new Pix(100)));            // 0.0\nSystem.out.println(taxa(new Cartao(200, 3)));      // 10.0\nSystem.out.println(taxa(new Cartao(200, 1)));      // 4.0\nSystem.out.println(taxa(new Boleto(80, 2)));       // 2.5\nSystem.out.println(resumo(\"  olá \"));              // texto: olá",
+                  "caption": {
+                    "pt-BR": "Padrões de tipo, padrões de record com guarda e `instanceof` com padrão, sobre a hierarquia selada da aula anterior.",
+                    "en": "Type patterns, record patterns with a guard and `instanceof` with a pattern, over the sealed hierarchy from the previous lesson."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "Como um switch com padrões escolhe o ramo",
+                    "en": "How a pattern switch picks the branch"
+                  },
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "kind": "start",
+                      "label": "switch (p)"
+                    },
+                    {
+                      "id": "n2",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Pega o próximo case, de cima para baixo",
+                        "en": "Take the next case, from top to bottom"
+                      }
+                    },
+                    {
+                      "id": "n3",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "O tipo combina com o padrão?",
+                        "en": "Does the type match the pattern?"
+                      }
+                    },
+                    {
+                      "id": "n4",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "A guarda when é verdadeira (ou não existe)?",
+                        "en": "Is the when guard true (or absent)?"
+                      }
+                    },
+                    {
+                      "id": "n5",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Executa o ramo com as variáveis extraídas",
+                        "en": "Run the branch with the extracted variables"
+                      }
+                    },
+                    {
+                      "id": "n6",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Fim",
+                        "en": "End"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "n1",
+                      "to": "n2"
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n3"
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n4",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n2",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n5",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n2",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n5",
+                      "to": "n6"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Pense na triagem de encomendas de uma transportadora: cada pacote passa por estações em sequência. A primeira pergunta \"é envelope?\", a seguinte \"é caixa acima de 10 kg?\", e assim por diante. O pacote sai na primeira estação que o aceita, já aberto e com o conteúdo separado: é o padrão de record extraindo os campos.",
+                    "en": "Think of parcel sorting at a delivery company: each package goes through stations in sequence. The first asks \"is it an envelope?\", the next \"is it a box over 10 kg?\", and so on. The package leaves at the first station that accepts it, already opened with its contents separated: that is the record pattern extracting the fields."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Em `switch` sobre tipos selados, evite `default`: ele cala o compilador e esconde variantes novas que deveriam ganhar regra própria. Ordene os `case` do mais específico ao mais geral.",
+                    "en": "In a `switch` over sealed types, avoid `default`: it silences the compiler and hides new variants that should get their own rule. Order the `case` labels from most specific to most general."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "java-m10-patterns-ex1",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "java-sealed-patterns",
+                  "prompt": {
+                    "pt-BR": "Em `if (obj instanceof String s && s.length() > 3)`, o que é `s`?",
+                    "en": "In `if (obj instanceof String s && s.length() > 3)`, what is `s`?"
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": {
+                        "pt-BR": "Uma variável do tipo `String`, criada só quando `obj` é de fato uma `String`.",
+                        "en": "A variable of type `String`, created only when `obj` really is a `String`."
+                      }
+                    },
+                    {
+                      "id": "b",
+                      "text": {
+                        "pt-BR": "Uma cópia de `obj` com tipo `Object`, que ainda precisa de cast.",
+                        "en": "A copy of `obj` with type `Object`, which still needs a cast."
+                      },
+                      "feedback": {
+                        "pt-BR": "O padrão já faz o cast: `s` tem tipo `String`.",
+                        "en": "The pattern already does the cast: `s` has type `String`."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "Um erro de compilação, porque `s` não foi declarada antes.",
+                        "en": "A compile error, because `s` was not declared before."
+                      },
+                      "feedback": {
+                        "pt-BR": "Desde o Java 16, `instanceof` com padrão declara a variável na própria expressão.",
+                        "en": "Since Java 16, `instanceof` with a pattern declares the variable in the expression itself."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "java-m10-patterns-ex1-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 1,
+                      "competency": "java-sealed-patterns",
+                      "prompt": {
+                        "pt-BR": "Dado `record Ponto(int x, int y) {}`, o que faz `case Ponto(int x, int y) when x == y -> ...` em um `switch`?",
+                        "en": "Given `record Ponto(int x, int y) {}`, what does `case Ponto(int x, int y) when x == y -> ...` do in a `switch`?"
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": {
+                            "pt-BR": "Combina com pontos cujas coordenadas são iguais, já extraindo `x` e `y`.",
+                            "en": "Matches points whose coordinates are equal, already extracting `x` and `y`."
+                          }
+                        },
+                        {
+                          "id": "b",
+                          "text": {
+                            "pt-BR": "Cria um novo `Ponto` com `x` e `y` iguais.",
+                            "en": "Creates a new `Ponto` with equal `x` and `y`."
+                          },
+                          "feedback": {
+                            "pt-BR": "Padrões não criam objetos: eles testam e desconstroem um valor existente.",
+                            "en": "Patterns do not create objects: they test and deconstruct an existing value."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": {
+                            "pt-BR": "Atribui o valor de `y` a `x`.",
+                            "en": "Assigns the value of `y` to `x`."
+                          },
+                          "feedback": {
+                            "pt-BR": "`==` é comparação, não atribuição.",
+                            "en": "`==` is a comparison, not an assignment."
+                          }
+                        }
+                      ],
+                      "answer": "a",
+                      "explanation": {
+                        "pt-BR": "É um padrão de record: testa se o valor é um `Ponto` e extrai os componentes em `x` e `y`. A guarda `when` exige ainda que `x == y` para o ramo ser escolhido.",
+                        "en": "It is a record pattern: it tests whether the value is a `Ponto` and extracts the components into `x` and `y`. The `when` guard also requires `x == y` for the branch to be chosen."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "O padrão `String s` testa o tipo e, se combinar, já declara `s` com o tipo `String`. Por isso `s.length()` pode ser usado logo depois do `&&`, sem cast.",
+                    "en": "The `String s` pattern tests the type and, if it matches, declares `s` with type `String` right away. That is why `s.length()` can be used right after `&&`, with no cast."
+                  }
+                },
+                {
+                  "id": "java-m10-patterns-ex2",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "java-sealed-patterns",
+                  "prompt": {
+                    "pt-BR": "O que este código imprime?",
+                    "en": "What does this code print?"
+                  },
+                  "code": "Object[] itens = {42, \"java\", 3.5, 7};\nfor (Object o : itens) {\n    String d = switch (o) {\n        case Integer i when i > 10 -> \"inteiro grande \" + i;\n        case Integer i -> \"inteiro \" + i;\n        case String s -> \"texto de \" + s.length() + \" letras\";\n        default -> \"outro: \" + o.getClass().getSimpleName();\n    };\n    System.out.println(d);\n}",
+                  "language": "java",
+                  "accept": [
+                    "inteiro grande 42\ntexto de 4 letras\noutro: Double\ninteiro 7"
+                  ],
+                  "hint": {
+                    "pt-BR": "Uma guarda falsa não encerra o switch: o teste continua no próximo `case`.",
+                    "en": "A false guard does not end the switch: testing continues at the next `case`."
+                  },
+                  "explanation": {
+                    "pt-BR": "Os `case` são testados de cima para baixo. `42` é `Integer` e passa na guarda. `\"java\"` cai no padrão `String`. `3.5` é um `Double`, que nenhum padrão cobre, então vai para o `default`. `7` é `Integer`, mas falha na guarda e cai no `case Integer i` seguinte.",
+                    "en": "The `case` labels are tested from top to bottom. `42` is an `Integer` and passes the guard. `\"java\"` falls into the `String` pattern. `3.5` is a `Double`, which no pattern covers, so it goes to `default`. `7` is an `Integer`, but fails the guard and falls into the next `case Integer i`."
+                  },
+                  "variants": [
+                    {
+                      "id": "java-m10-patterns-ex2-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "java-sealed-patterns",
+                      "prompt": {
+                        "pt-BR": "O que este código imprime?",
+                        "en": "What does this code print?"
+                      },
+                      "code": "sealed interface Forma permits Circulo, Retangulo {}\nrecord Circulo(double raio) implements Forma {}\nrecord Retangulo(double largura, double altura) implements Forma {}\n\nstatic String nome(Forma f) {\n    return switch (f) {\n        case Circulo c -> \"círculo\";\n        case Retangulo(double l, double a) when l == a -> \"quadrado \" + l;\n        case Retangulo(double l, double a) -> \"retângulo \" + (l * a);\n    };\n}\n\nSystem.out.println(nome(new Retangulo(2, 2)));\nSystem.out.println(nome(new Retangulo(2, 3)));\nSystem.out.println(nome(new Circulo(1)));",
+                      "language": "java",
+                      "accept": [
+                        "quadrado 2.0\nretângulo 6.0\ncírculo"
+                      ],
+                      "explanation": {
+                        "pt-BR": "`Retangulo(2, 2)` passa na guarda `l == a`. `Retangulo(2, 3)` falha na guarda e cai no padrão seguinte, que calcula a área. Os componentes são `double`, por isso aparecem como `2.0` e `6.0`.",
+                        "en": "`Retangulo(2, 2)` passes the `l == a` guard. `Retangulo(2, 3)` fails the guard and falls into the next pattern, which computes the area. The components are `double`, so they show as `2.0` and `6.0`."
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "java-m10-patterns-ex3",
+                  "type": "fill_blank",
+                  "difficulty": 2,
+                  "competency": "java-sealed-patterns",
+                  "prompt": {
+                    "pt-BR": "Complete o código: a primeira lacuna testa o tipo com padrão e a segunda adiciona uma guarda ao `case`.",
+                    "en": "Complete the code: the first blank tests the type with a pattern and the second adds a guard to the `case`."
+                  },
+                  "code": "if (forma ___ Circulo c) {\n    System.out.println(c.raio());\n}\n\nString tipo = switch (forma) {\n    case Retangulo(double l, double a) ___ l == a -> \"quadrado\";\n    case Retangulo r -> \"retângulo\";\n    case Circulo c -> \"círculo\";\n};",
+                  "language": "java",
+                  "blanks": [
+                    {
+                      "accept": [
+                        "instanceof"
+                      ],
+                      "caseSensitive": true
+                    },
+                    {
+                      "accept": [
+                        "when"
+                      ],
+                      "caseSensitive": true
+                    }
+                  ],
+                  "variants": [
+                    {
+                      "id": "java-m10-patterns-ex3-v1",
+                      "type": "fill_blank",
+                      "difficulty": 2,
+                      "competency": "java-sealed-patterns",
+                      "prompt": {
+                        "pt-BR": "Complete o padrão de record para extrair o raio de `Circulo(double raio)` sem repetir o tipo do componente.",
+                        "en": "Complete the record pattern to extract the radius of `Circulo(double raio)` without repeating the component type."
+                      },
+                      "code": "case Circulo(___ r) -> Math.PI * r * r;",
+                      "language": "java",
+                      "blanks": [
+                        {
+                          "accept": [
+                            "var"
+                          ],
+                          "caseSensitive": true
+                        }
+                      ],
+                      "explanation": {
+                        "pt-BR": "Em padrões de record, `var` deixa o compilador inferir o tipo do componente (`double`). Escrever `double r` também funcionaria, mas o enunciado pede para não repetir o tipo.",
+                        "en": "In record patterns, `var` lets the compiler infer the component type (`double`). Writing `double r` would also work, but the task asks not to repeat the type."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "`instanceof Circulo c` testa e declara `c` de uma vez. Em um `switch`, a palavra `when` adiciona uma condição extra ao padrão: o ramo só é escolhido se o tipo combinar **e** a condição for verdadeira.",
+                    "en": "`instanceof Circulo c` tests and declares `c` at once. In a `switch`, the word `when` adds an extra condition to the pattern: the branch is chosen only if the type matches **and** the condition is true."
+                  }
+                },
+                {
+                  "id": "java-m10-patterns-ex4",
+                  "type": "order",
+                  "difficulty": 2,
+                  "competency": "java-sealed-patterns",
+                  "prompt": {
+                    "pt-BR": "A loja passou a aceitar criptomoedas. Ordene os passos para incluir `Cripto` na hierarquia selada `Pagamento` deixando o compilador apontar o que falta.",
+                    "en": "The store now accepts cryptocurrencies. Order the steps to add `Cripto` to the sealed `Pagamento` hierarchy while letting the compiler point out what is missing."
+                  },
+                  "items": [
+                    {
+                      "id": "s1",
+                      "text": {
+                        "pt-BR": "Declarar `record Cripto(double valor, String rede) implements Pagamento` e incluir `Cripto` em `permits`",
+                        "en": "Declare `record Cripto(double valor, String rede) implements Pagamento` and add `Cripto` to `permits`"
+                      }
+                    },
+                    {
+                      "id": "s2",
+                      "text": {
+                        "pt-BR": "Compilar o projeto",
+                        "en": "Compile the project"
+                      }
+                    },
+                    {
+                      "id": "s3",
+                      "text": {
+                        "pt-BR": "Ler os erros: cada `switch` sobre `Pagamento` deixou de cobrir todos os casos",
+                        "en": "Read the errors: every `switch` over `Pagamento` no longer covers all cases"
+                      }
+                    },
+                    {
+                      "id": "s4",
+                      "text": {
+                        "pt-BR": "Adicionar um `case Cripto` com a regra de taxa em cada `switch` apontado",
+                        "en": "Add a `case Cripto` with the fee rule to each `switch` that was flagged"
+                      }
+                    },
+                    {
+                      "id": "s5",
+                      "text": {
+                        "pt-BR": "Rodar os testes para confirmar as taxas",
+                        "en": "Run the tests to confirm the fees"
+                      }
+                    }
+                  ],
+                  "answer": [
+                    "s1",
+                    "s2",
+                    "s3",
+                    "s4",
+                    "s5"
+                  ],
+                  "explanation": {
+                    "pt-BR": "Primeiro o novo tipo entra na hierarquia. Ao compilar, cada `switch` sem `default` deixa de ser exaustivo e vira um erro apontando o local exato. Depois de tratar cada caso, os testes confirmam as regras. É por isso que vale evitar `default` em `switch` sobre tipos selados.",
+                    "en": "First the new type joins the hierarchy. When compiling, every `switch` without `default` is no longer exhaustive and becomes an error pointing to the exact spot. After handling each case, the tests confirm the rules. That is why it pays to avoid `default` in a `switch` over sealed types."
+                  }
+                },
+                {
+                  "id": "java-m10-patterns-ex5",
+                  "type": "debug",
+                  "difficulty": 3,
+                  "competency": "java-sealed-patterns",
+                  "prompt": {
+                    "pt-BR": "Compras em mais de 6 parcelas deveriam pagar 8% de taxa, mas estão pagando 5%. O código compila. Qual linha corrigir?",
+                    "en": "Purchases in more than 6 installments should pay an 8% fee, but they are paying 5%. The code compiles. Which line should be fixed?"
+                  },
+                  "language": "java",
+                  "code": "static double taxa(Cartao c) {\n    return switch (c) {\n        case Cartao(double v, int n) when n > 1 -> v * 0.05;\n        case Cartao(double v, int n) when n > 6 -> v * 0.08;\n        case Cartao(double v, int n) -> v * 0.02;\n    };\n}",
+                  "bugLine": 3,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "        case Cartao(double v, int n) when n > 1 && n <= 6 -> v * 0.05;"
+                    },
+                    {
+                      "id": "b",
+                      "text": "        case Cartao(double v, int n) when n >= 1 -> v * 0.05;",
+                      "feedback": {
+                        "pt-BR": "Agora o primeiro ramo captura todas as compras, inclusive as à vista, que deveriam pagar 2%.",
+                        "en": "Now the first branch captures every purchase, including single payments, which should pay 2%."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "        case Cartao(double v, int n) when n > 6 -> v * 0.05;",
+                      "feedback": {
+                        "pt-BR": "Compras de 2 a 6 parcelas passariam a pagar 2%, e as acima de 6 continuariam com 5%.",
+                        "en": "Purchases of 2 to 6 installments would pay 2%, and those above 6 would still pay 5%."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "hint": {
+                    "pt-BR": "Teste mentalmente uma compra em 10 parcelas: qual `case` combina primeiro?",
+                    "en": "Mentally test a 10-installment purchase: which `case` matches first?"
+                  },
+                  "variants": [
+                    {
+                      "id": "java-m10-patterns-ex5-v1",
+                      "type": "debug",
+                      "difficulty": 3,
+                      "competency": "java-sealed-patterns",
+                      "prompt": {
+                        "pt-BR": "O compilador acusa `cannot find symbol: variable s`. Qual linha corrigir?",
+                        "en": "The compiler reports `cannot find symbol: variable s`. Which line should be fixed?"
+                      },
+                      "language": "java",
+                      "code": "static boolean textoLongo(Object o) {\n    return o instanceof String s || s.length() > 10;\n}",
+                      "bugLine": 2,
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "    return o instanceof String s && s.length() > 10;"
+                        },
+                        {
+                          "id": "b",
+                          "text": "    return o instanceof String && o.length() > 10;",
+                          "feedback": {
+                            "pt-BR": "`o` continua sendo `Object`, que não tem `length()`.",
+                            "en": "`o` is still an `Object`, which has no `length()`."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "    return (String) o.length() > 10;",
+                          "feedback": {
+                            "pt-BR": "O cast se aplica ao resultado de `o.length()`, que nem existe em `Object`.",
+                            "en": "The cast applies to the result of `o.length()`, which does not even exist on `Object`."
+                          }
+                        }
+                      ],
+                      "answer": "a",
+                      "explanation": {
+                        "pt-BR": "Com `||`, o lado direito roda justamente quando o `instanceof` falhou, então `s` não existe ali. Com `&&`, o lado direito só roda se o padrão combinou, e `s` está garantida.",
+                        "en": "With `||`, the right side runs precisely when `instanceof` failed, so `s` does not exist there. With `&&`, the right side only runs if the pattern matched, and `s` is guaranteed."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "Os `case` são testados na ordem. Como `n > 6` implica `n > 1`, o primeiro ramo captura também as compras longas e o segundo nunca é alcançado. Limitar a primeira guarda a `n <= 6` (ou colocar o caso mais específico antes) resolve.",
+                    "en": "The `case` labels are tested in order. Because `n > 6` implies `n > 1`, the first branch also captures long purchases and the second one is never reached. Limiting the first guard to `n <= 6` (or putting the more specific case first) fixes it."
+                  }
+                },
+                {
+                  "id": "java-m10-patterns-ex6",
+                  "type": "code",
+                  "difficulty": 3,
+                  "competency": "java-sealed-patterns",
+                  "prompt": {
+                    "pt-BR": "**Desafio prático: taxas do caixa da loja.** Você mantém o caixa de uma loja virtual. Cada linha da entrada é um pagamento: `PIX <valor>`, `CARTAO <valor> <parcelas>` ou `BOLETO <valor> <diasDeAtraso>`. O código já lê a entrada, cria os records e imprime o relatório. Implemente `taxa` com um `switch` de padrões, sem `default`, seguindo as regras:\n\n- Pix: sem taxa;\n- Cartão: 2% à vista (1 parcela), 5% de 2 a 6 parcelas e 8% acima de 6 parcelas;\n- Boleto: R$ 1,50 fixo mais R$ 0,50 por dia de atraso.\n\nExemplo: a entrada `CARTAO 250.00 3` e `BOLETO 300.00 0` gera `CARTAO taxa=12.50`, `BOLETO taxa=1.50` e `total=14.00`.",
+                    "en": "**Hands-on challenge: store checkout fees.** You maintain the checkout of an online store. Each input line is a payment: `PIX <amount>`, `CARTAO <amount> <installments>` or `BOLETO <amount> <daysLate>`. The code already reads the input, creates the records and prints the report. Implement `taxa` with a pattern `switch`, with no `default`, following the rules:\n\n- Pix: no fee;\n- Card: 2% for a single payment (1 installment), 5% for 2 to 6 installments and 8% above 6 installments;\n- Bank slip (boleto): a fixed R$ 1.50 plus R$ 0.50 per day late.\n\nExample: the input `CARTAO 250.00 3` and `BOLETO 300.00 0` produces `CARTAO taxa=12.50`, `BOLETO taxa=1.50` and `total=14.00`."
+                  },
+                  "language": "java",
+                  "starter": "import java.util.*;\n\npublic class Main {\n    sealed interface Pagamento permits Pix, Cartao, Boleto {}\n    record Pix(double valor) implements Pagamento {}\n    record Cartao(double valor, int parcelas) implements Pagamento {}\n    record Boleto(double valor, int diasAtraso) implements Pagamento {}\n\n    static Pagamento criar(String linha) {\n        String[] p = linha.trim().split(\"\\\\s+\");\n        double valor = Double.parseDouble(p[1]);\n        return switch (p[0]) {\n            case \"PIX\" -> new Pix(valor);\n            case \"CARTAO\" -> new Cartao(valor, Integer.parseInt(p[2]));\n            default -> new Boleto(valor, Integer.parseInt(p[2]));\n        };\n    }\n\n    static double taxa(Pagamento p) {\n        // use switch com padrões: Pix, Cartao (com guardas) e Boleto\n        return 0;\n    }\n\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        double total = 0;\n        while (sc.hasNextLine()) {\n            String linha = sc.nextLine();\n            if (linha.isBlank()) continue;\n            Pagamento p = criar(linha);\n            double t = taxa(p);\n            total += t;\n            String tipo = p.getClass().getSimpleName().toUpperCase();\n            System.out.println(String.format(Locale.ROOT, \"%s taxa=%.2f\", tipo, t));\n        }\n        System.out.println(String.format(Locale.ROOT, \"total=%.2f\", total));\n    }\n}",
+                  "tests": [
+                    {
+                      "stdin": "PIX 59.90\nCARTAO 100.00 1\nCARTAO 250.00 3\nBOLETO 300.00 0\n",
+                      "expected": "PIX taxa=0.00\nCARTAO taxa=2.00\nCARTAO taxa=12.50\nBOLETO taxa=1.50\ntotal=16.00"
+                    },
+                    {
+                      "stdin": "CARTAO 1000.00 10\nCARTAO 199.80 6\nCARTAO 50.00 7\nBOLETO 80.00 3\n",
+                      "expected": "CARTAO taxa=80.00\nCARTAO taxa=9.99\nCARTAO taxa=4.00\nBOLETO taxa=3.00\ntotal=96.99"
+                    },
+                    {
+                      "stdin": "BOLETO 120.00 10\nPIX 10.00\n",
+                      "expected": "BOLETO taxa=6.50\nPIX taxa=0.00\ntotal=6.50"
+                    }
+                  ],
+                  "hint": {
+                    "pt-BR": "Coloque `case Cartao(double v, int n) when n > 6` antes de `when n > 1`.",
+                    "en": "Put `case Cartao(double v, int n) when n > 6` before `when n > 1`."
+                  },
+                  "alternative": {
+                    "id": "java-m10-patterns-ex6-alt",
+                    "type": "multiple_choice",
+                    "difficulty": 3,
+                    "competency": "java-sealed-patterns",
+                    "prompt": {
+                      "pt-BR": "Qual implementação de `taxa` segue as regras (Pix 0; cartão 2% à vista, 5% de 2 a 6 parcelas, 8% acima de 6; boleto R$ 1,50 mais R$ 0,50 por dia de atraso) e compila sem `default`?",
+                      "en": "Which `taxa` implementation follows the rules (Pix 0; card 2% single payment, 5% for 2 to 6 installments, 8% above 6; bank slip R$ 1.50 plus R$ 0.50 per day late) and compiles without `default`?"
+                    },
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "return switch (p) { case Pix px -> 0.0; case Cartao(double v, int n) when n > 6 -> v * 0.08; case Cartao(double v, int n) when n > 1 -> v * 0.05; case Cartao(double v, int n) -> v * 0.02; case Boleto(double v, int d) -> 1.5 + 0.5 * d; };"
+                      },
+                      {
+                        "id": "b",
+                        "text": "return switch (p) { case Pix px -> 0.0; case Cartao(double v, int n) when n > 1 -> v * 0.05; case Cartao(double v, int n) when n > 6 -> v * 0.08; case Cartao(double v, int n) -> v * 0.02; case Boleto(double v, int d) -> 1.5 + 0.5 * d; };",
+                        "feedback": {
+                          "pt-BR": "A guarda `n > 1` vem primeiro e captura também as compras acima de 6 parcelas, que pagariam 5% em vez de 8%.",
+                          "en": "The `n > 1` guard comes first and also captures purchases above 6 installments, which would pay 5% instead of 8%."
+                        }
+                      },
+                      {
+                        "id": "c",
+                        "text": "return switch (p) { case Pix px -> 0.0; case Cartao(double v, int n) when n > 6 -> v * 0.08; case Cartao(double v, int n) when n > 1 -> v * 0.05; case Boleto(double v, int d) -> 1.5 + 0.5 * d; };",
+                        "feedback": {
+                          "pt-BR": "Falta o cartão à vista: sem um padrão de `Cartao` sem guarda, o `switch` não é exaustivo e não compila.",
+                          "en": "The single-payment card is missing: without an unguarded `Cartao` pattern, the `switch` is not exhaustive and does not compile."
+                        }
+                      }
+                    ],
+                    "answer": "a",
+                    "explanation": {
+                      "pt-BR": "Os casos de cartão precisam ir do mais específico (`n > 6`) ao mais geral (sem guarda), e cada variante selada precisa de um `case`. Só assim o `switch` é exaustivo e cada compra cai na faixa certa.",
+                      "en": "The card cases must go from most specific (`n > 6`) to most general (no guard), and every sealed variant needs a `case`. Only then is the `switch` exhaustive and each purchase falls into the right range."
+                    }
+                  },
+                  "explanation": {
+                    "pt-BR": "Um `case` por variante da hierarquia selada, e os casos de cartão do mais específico para o mais geral: `n > 6`, depois `n > 1`, depois o padrão sem guarda. Sem `default`, o compilador garante que todos os meios de pagamento foram tratados; se um dia surgir `Cripto`, este método deixa de compilar até ganhar a regra nova.",
+                    "en": "One `case` per variant of the sealed hierarchy, and the card cases from most specific to most general: `n > 6`, then `n > 1`, then the unguarded pattern. Without `default`, the compiler guarantees every payment method was handled; if `Cripto` ever appears, this method stops compiling until it gets the new rule."
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "projects": [

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "git",
-  "version": 1,
+  "version": 2,
   "languages": [
     "pt-BR",
     "en"
@@ -11,8 +11,8 @@
     "en": "Git"
   },
   "description": {
-    "pt-BR": "Aprenda a versionar seus projetos com Git: registrar mudanças com commits claros, trabalhar em branches, sincronizar com repositórios remotos, integrar trabalho com merge, rebase e pull requests e resolver conflitos com calma.",
-    "en": "Learn to version your projects with Git: record changes with clear commits, work on branches, sync with remote repositories, integrate work with merge, rebase and pull requests, and resolve conflicts calmly."
+    "pt-BR": "Aprenda a versionar seus projetos com Git: registrar mudanças com commits claros, trabalhar em branches, sincronizar com repositórios remotos, integrar trabalho com merge, rebase e pull requests resolver conflitos com calma e desfazer mudanças com segurança.",
+    "en": "Learn to version your projects with Git: record changes with clear commits, work on branches, sync with remote repositories, integrate work with merge, rebase and pull requests, resolve conflicts calmly and safely undo changes."
   },
   "completeness": "complete",
   "standard": {
@@ -46,6 +46,10 @@
     {
       "pt-BR": "Ler e resolver conflitos de merge com segurança",
       "en": "Read and resolve merge conflicts safely"
+    },
+    {
+      "pt-BR": "Desfazer mudanças com segurança usando restore, revert, reset e stash",
+      "en": "Safely undo changes using restore, revert, reset and stash"
     }
   ],
   "prerequisites": [
@@ -55,8 +59,8 @@
     }
   ],
   "changelog": {
-    "pt-BR": "Primeira versão do curso, com cinco módulos, desafios e avaliação final.",
-    "en": "First version of the course, with five modules, challenges and a final assessment."
+    "pt-BR": "Versão 2: novo módulo Desfazendo mudanças, com três aulas (git restore; --amend e git revert; git reset e git stash) e um desafio prático encadeado de resgate na branch main. Versão 1: primeira versão do curso, com cinco módulos, desafios e avaliação final.",
+    "en": "Version 2: new Undoing changes module, with three lessons (git restore; --amend and git revert; git reset and git stash) and a chained hands-on challenge rescuing the main branch. Version 1: first version of the course, with five modules, challenges and a final assessment."
   },
   "levels": [
     {
@@ -108,6 +112,13 @@
       "title": {
         "pt-BR": "Resolução de conflitos",
         "en": "Conflict resolution"
+      }
+    },
+    {
+      "id": "git-desfazer",
+      "title": {
+        "pt-BR": "Desfazer e recuperar mudanças",
+        "en": "Undoing and recovering changes"
       }
     }
   ],
@@ -6219,6 +6230,1642 @@
         ],
         "passScore": 0.7
       }
+    },
+    {
+      "id": "git-m6",
+      "level": "intermediario",
+      "title": {
+        "pt-BR": "Desfazendo mudanças",
+        "en": "Undoing changes"
+      },
+      "summary": {
+        "pt-BR": "Descarte edições com git restore, corrija commits com --amend e git revert, volte no tempo com git reset e guarde trabalho com git stash, escolhendo a ferramenta segura para cada situação.",
+        "en": "Discard edits with git restore, fix commits with --amend and git revert, go back in time with git reset and set work aside with git stash, picking the safe tool for each situation."
+      },
+      "languages": [
+        "pt-BR",
+        "en"
+      ],
+      "status": "available",
+      "units": [
+        {
+          "id": "git-m6-u1",
+          "title": {
+            "pt-BR": "Voltando atrás com segurança",
+            "en": "Going back safely"
+          },
+          "lessons": [
+            {
+              "id": "git-restore",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Descartando alterações com git restore",
+                "en": "Discarding changes with git restore"
+              },
+              "objective": {
+                "pt-BR": "Desfazer mudanças que ainda não viraram commit, na working tree e no staging, com git restore.",
+                "en": "Undo changes that haven't been committed yet, in the working tree and in staging, with git restore."
+              },
+              "minutes": 7,
+              "competencies": [
+                "git-desfazer"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Antes de virar commit, uma mudança pode estar em dois lugares: só na **working tree** (você editou o arquivo) ou também no **staging** (você rodou `git add`). O comando `git restore` copia uma versão confiável por cima da versão que você quer desfazer:\n\n- `git restore arquivo`: descarta as edições da working tree e volta à versão do staging (que, sem nada adicionado, é a do último commit).\n- `git restore --staged arquivo`: tira o arquivo do staging; a edição continua no arquivo.\n- `git restore --source=HEAD~1 arquivo`: traz para a working tree a versão do arquivo em outro commit, aqui o anterior ao atual.",
+                    "en": "Before becoming a commit, a change can live in two places: only in the **working tree** (you edited the file) or also in the **staging area** (you ran `git add`). The `git restore` command copies a trusted version over the one you want to undo:\n\n- `git restore file`: discards the working tree edits and goes back to the staged version (which, if nothing was added, is the last commit's).\n- `git restore --staged file`: takes the file out of staging; the edit stays in the file.\n- `git restore --source=HEAD~1 file`: brings into the working tree the file's version from another commit, here the one before the current commit."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "bash",
+                  "code": "git status\ngit restore index.html\ngit restore --staged notas.txt\ngit restore --source=HEAD~1 config.json",
+                  "caption": {
+                    "pt-BR": "Descarta a edição de `index.html`, tira `notas.txt` do staging e recupera a versão anterior de `config.json`.",
+                    "en": "Discards the edit to `index.html`, takes `notas.txt` out of staging and recovers the previous version of `config.json`."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Você não precisa decorar: o próprio `git status` sugere o comando certo para cada situação.",
+                    "en": "You don't need to memorize this: `git status` itself suggests the right command for each situation."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "bash",
+                  "code": "$ git status\nOn branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\tmodified:   a.txt",
+                  "caption": {
+                    "pt-BR": "Saída real do Git 2.4x para um arquivo editado e ainda não adicionado.",
+                    "en": "Real Git 2.4x output for a file that was edited but not added yet."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "Qual restore usar?",
+                    "en": "Which restore should you use?"
+                  },
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "kind": "start",
+                      "label": {
+                        "pt-BR": "Quero desfazer uma mudança ainda sem commit",
+                        "en": "I want to undo a change that isn't committed yet"
+                      }
+                    },
+                    {
+                      "id": "n2",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "O arquivo já passou por git add?",
+                        "en": "Has the file gone through git add?"
+                      }
+                    },
+                    {
+                      "id": "n3",
+                      "kind": "process",
+                      "label": "git restore --staged <arquivo>"
+                    },
+                    {
+                      "id": "n4",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "Quero também apagar a edição?",
+                        "en": "Do I also want to erase the edit?"
+                      }
+                    },
+                    {
+                      "id": "n5",
+                      "kind": "process",
+                      "label": "git restore <arquivo>"
+                    },
+                    {
+                      "id": "n6",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Fim",
+                        "en": "End"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "n1",
+                      "to": "n2"
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n3",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n5",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n4"
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n5",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n6",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n5",
+                      "to": "n6"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Pense no último commit como a versão oficial guardada no arquivo da empresa e na working tree como o rascunho na sua mesa. `git restore` busca uma cópia da versão oficial e coloca por cima do rascunho; `--staged` só tira o papel da pilha \"pronto para enviar\".",
+                    "en": "Think of the last commit as the official version kept in the company archive and of the working tree as the draft on your desk. `git restore` fetches a copy of the official version and lays it over the draft; `--staged` just takes the paper off the \"ready to send\" pile."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Cuidado: uma edição que nunca passou por `git add` nem por commit some de vez com `git restore arquivo`, porque o Git nunca guardou cópia dela. Na dúvida, confira antes com `git diff`. Em versões do Git anteriores à 2.23, os equivalentes são `git checkout -- arquivo` e `git reset HEAD arquivo`.",
+                    "en": "Careful: an edit that never went through `git add` or a commit is gone for good after `git restore file`, because Git never stored a copy of it. When in doubt, check with `git diff` first. On Git versions before 2.23, the equivalents are `git checkout -- file` and `git reset HEAD file`."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "git-restore-ex1",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "git-desfazer",
+                  "prompt": {
+                    "pt-BR": "Você editou `index.html`, não rodou `git add` e quer jogar a edição fora. Qual comando usar?",
+                    "en": "You edited `index.html`, didn't run `git add` and want to throw the edit away. Which command do you use?"
+                  },
+                  "explanation": {
+                    "pt-BR": "`git restore arquivo` copia a versão do staging (aqui igual à do último commit) por cima da working tree, descartando a edição.",
+                    "en": "`git restore file` copies the staged version (here the same as the last commit's) over the working tree, discarding the edit."
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "git restore index.html"
+                    },
+                    {
+                      "id": "b",
+                      "text": "git restore --staged index.html",
+                      "feedback": {
+                        "pt-BR": "`--staged` só tira o arquivo do staging, e ele nem estava lá. A edição continuaria no arquivo.",
+                        "en": "`--staged` only takes the file out of staging, and it wasn't even there. The edit would stay in the file."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "git rm index.html",
+                      "feedback": {
+                        "pt-BR": "`git rm` remove o arquivo do projeto e o apaga do disco. Você queria só descartar a edição.",
+                        "en": "`git rm` removes the file from the project and deletes it from disk. You only wanted to discard the edit."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "git commit --undo",
+                      "feedback": {
+                        "pt-BR": "Essa opção não existe. Além disso, nada foi commitado ainda.",
+                        "en": "That option doesn't exist. Besides, nothing has been committed yet."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "git-restore-ex1-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 1,
+                      "competency": "git-desfazer",
+                      "prompt": {
+                        "pt-BR": "Você rodou `git add notas.txt` por engano. Quer tirar o arquivo do staging, mas **manter** a edição. Qual comando usar?",
+                        "en": "You ran `git add notas.txt` by mistake. You want to take the file out of staging but **keep** the edit. Which command do you use?"
+                      },
+                      "explanation": {
+                        "pt-BR": "`git restore --staged` desfaz o `git add`: o arquivo volta a aparecer como modificado, mas fora do staging, com a edição intacta.",
+                        "en": "`git restore --staged` undoes the `git add`: the file shows up as modified again, but outside staging, with the edit intact."
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "git restore --staged notas.txt"
+                        },
+                        {
+                          "id": "b",
+                          "text": "git restore notas.txt",
+                          "feedback": {
+                            "pt-BR": "Sem `--staged`, o comando mexe na working tree: com o arquivo no staging, ele não desfaz o `git add`, e em outros casos apagaria a edição.",
+                            "en": "Without `--staged`, the command touches the working tree: with the file staged, it doesn't undo the `git add`, and in other cases it would erase the edit."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "git reset --hard",
+                          "feedback": {
+                            "pt-BR": "`--hard` descarta todas as mudanças pendentes do projeto, inclusive a edição que você queria manter.",
+                            "en": "`--hard` discards every pending change in the project, including the edit you wanted to keep."
+                          }
+                        },
+                        {
+                          "id": "d",
+                          "text": "git rm notas.txt",
+                          "feedback": {
+                            "pt-BR": "`git rm` remove o arquivo do projeto, e o Git até recusa quando há mudanças no staging.",
+                            "en": "`git rm` removes the file from the project, and Git even refuses when there are staged changes."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ]
+                },
+                {
+                  "id": "git-restore-ex2",
+                  "type": "fill_blank",
+                  "difficulty": 1,
+                  "competency": "git-desfazer",
+                  "prompt": {
+                    "pt-BR": "Complete o comando que traz para a working tree a versão de `config.json` de dois commits atrás.",
+                    "en": "Complete the command that brings into the working tree the version of `config.json` from two commits ago."
+                  },
+                  "code": "git restore --___=HEAD~2 config.json",
+                  "language": "bash",
+                  "explanation": {
+                    "pt-BR": "`--source` indica de qual commit vem a versão do arquivo. `HEAD~2` é o avô do commit atual. O arquivo aparece como modificado e você decide se faz commit dele.",
+                    "en": "`--source` says which commit the file's version comes from. `HEAD~2` is the current commit's grandparent. The file shows up as modified and you decide whether to commit it."
+                  },
+                  "blanks": [
+                    {
+                      "accept": [
+                        "source"
+                      ],
+                      "caseSensitive": true
+                    }
+                  ],
+                  "variants": [
+                    {
+                      "id": "git-restore-ex2-v1",
+                      "type": "fill_blank",
+                      "difficulty": 1,
+                      "competency": "git-desfazer",
+                      "prompt": {
+                        "pt-BR": "Complete o comando que tira `notas.txt` do staging sem perder a edição.",
+                        "en": "Complete the command that takes `notas.txt` out of staging without losing the edit."
+                      },
+                      "code": "git restore ___ notas.txt",
+                      "language": "bash",
+                      "explanation": {
+                        "pt-BR": "`git restore --staged` desfaz o `git add`; o conteúdo editado continua no arquivo.",
+                        "en": "`git restore --staged` undoes the `git add`; the edited content stays in the file."
+                      },
+                      "blanks": [
+                        {
+                          "accept": [
+                            "--staged"
+                          ],
+                          "caseSensitive": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "git-restore-ex3",
+                  "type": "true_false",
+                  "difficulty": 2,
+                  "competency": "git-desfazer",
+                  "prompt": {
+                    "pt-BR": "Se você editou um arquivo e nunca rodou `git add` nem `git commit` com essa edição, `git restore arquivo` a apaga de vez: o Git não tem cópia dela para recuperar.",
+                    "en": "If you edited a file and never ran `git add` or `git commit` with that edit, `git restore file` erases it for good: Git has no copy of it to recover."
+                  },
+                  "explanation": {
+                    "pt-BR": "Verdadeiro. O Git só guarda o que passou pelo staging ou virou commit. Por isso vale conferir com `git diff` antes de descartar.",
+                    "en": "True. Git only keeps what went through staging or became a commit. That's why it's worth checking with `git diff` before discarding."
+                  },
+                  "answer": true,
+                  "variants": [
+                    {
+                      "id": "git-restore-ex3-v1",
+                      "type": "true_false",
+                      "difficulty": 2,
+                      "competency": "git-desfazer",
+                      "prompt": {
+                        "pt-BR": "`git restore --staged arquivo` apaga as alterações que você fez no arquivo.",
+                        "en": "`git restore --staged file` erases the changes you made to the file."
+                      },
+                      "explanation": {
+                        "pt-BR": "Falso. Ele só tira o arquivo do staging. A edição continua na working tree, e `git status` passa a mostrá-la como não adicionada.",
+                        "en": "False. It only takes the file out of staging. The edit stays in the working tree, and `git status` now shows it as not added."
+                      },
+                      "answer": false
+                    }
+                  ]
+                },
+                {
+                  "id": "git-restore-ex4",
+                  "type": "match",
+                  "difficulty": 2,
+                  "competency": "git-desfazer",
+                  "prompt": {
+                    "pt-BR": "Ligue cada comando ao seu efeito.",
+                    "en": "Match each command to its effect."
+                  },
+                  "explanation": {
+                    "pt-BR": "Sem opções, `restore` mexe na working tree; com `--staged`, mexe no staging; com `--source`, escolhe de qual commit vem a versão. `git status` não altera nada, só informa.",
+                    "en": "With no options, `restore` touches the working tree; with `--staged`, it touches staging; with `--source`, it picks which commit the version comes from. `git status` changes nothing, it only reports."
+                  },
+                  "left": [
+                    {
+                      "id": "a",
+                      "text": "git restore app.js"
+                    },
+                    {
+                      "id": "b",
+                      "text": "git restore --staged app.js"
+                    },
+                    {
+                      "id": "c",
+                      "text": "git restore --source=HEAD~1 app.js"
+                    },
+                    {
+                      "id": "d",
+                      "text": "git status"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "v",
+                      "text": {
+                        "pt-BR": "Tira `app.js` do staging e mantém a edição",
+                        "en": "Takes `app.js` out of staging and keeps the edit"
+                      }
+                    },
+                    {
+                      "id": "w",
+                      "text": {
+                        "pt-BR": "Mostra o estado dos arquivos e sugere comandos",
+                        "en": "Shows the state of the files and suggests commands"
+                      }
+                    },
+                    {
+                      "id": "x",
+                      "text": {
+                        "pt-BR": "Descarta as edições de `app.js` na working tree",
+                        "en": "Discards the edits to `app.js` in the working tree"
+                      }
+                    },
+                    {
+                      "id": "y",
+                      "text": {
+                        "pt-BR": "Traz a versão de `app.js` do commit anterior",
+                        "en": "Brings the version of `app.js` from the previous commit"
+                      }
+                    }
+                  ],
+                  "answer": {
+                    "a": "x",
+                    "b": "v",
+                    "c": "y",
+                    "d": "w"
+                  }
+                },
+                {
+                  "id": "git-restore-ex5",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "git-desfazer",
+                  "prompt": {
+                    "pt-BR": "Em um repositório recém-criado, o que o último comando exibe?",
+                    "en": "In a freshly created repository, what does the last command print?"
+                  },
+                  "code": "echo \"v1\" > notas.txt\ngit add notas.txt\ngit commit -m \"Notas\"\necho \"v2\" > notas.txt\ngit restore notas.txt\ncat notas.txt",
+                  "language": "bash",
+                  "explanation": {
+                    "pt-BR": "A edição para `v2` nunca foi adicionada, então `git restore` copia a versão do staging, igual à do commit (`v1`), por cima dela.",
+                    "en": "The edit to `v2` was never added, so `git restore` copies the staged version, the same as the commit's (`v1`), over it."
+                  },
+                  "accept": [
+                    "v1"
+                  ],
+                  "variants": [
+                    {
+                      "id": "git-restore-ex5-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "git-desfazer",
+                      "prompt": {
+                        "pt-BR": "Em um repositório recém-criado, o que o último comando exibe? (Em `git status -s`, a 1ª coluna é o staging e a 2ª é a working tree.)",
+                        "en": "In a freshly created repository, what does the last command print? (In `git status -s`, the 1st column is staging and the 2nd is the working tree.)"
+                      },
+                      "code": "echo \"a\" > a.txt\ngit add a.txt\ngit commit -m \"Base\"\necho \"b\" >> a.txt\ngit add a.txt\ngit restore --staged a.txt\ngit status -s",
+                      "language": "bash",
+                      "explanation": {
+                        "pt-BR": "Depois do `git add`, o status seria `M  a.txt` (M na 1ª coluna, staging). O `restore --staged` tira a mudança do staging, e ela fica só na working tree: ` M a.txt`, com o M na 2ª coluna.",
+                        "en": "After `git add`, the status would be `M  a.txt` (M in the 1st column, staging). `restore --staged` takes the change out of staging, and it stays only in the working tree: ` M a.txt`, with the M in the 2nd column."
+                      },
+                      "accept": [
+                        " M a.txt",
+                        "M a.txt"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "git-restore-ex6",
+                  "type": "debug",
+                  "difficulty": 2,
+                  "competency": "git-desfazer",
+                  "prompt": {
+                    "pt-BR": "`relatorio.md` já estava versionado. A pessoa queria tirar o arquivo do staging sem perder a edição, mas o último comando ainda mostra `M  relatorio.md` (mudança no staging). Qual linha está errada?",
+                    "en": "`relatorio.md` was already tracked. The person wanted to take the file out of staging without losing the edit, but the last command still shows `M  relatorio.md` (staged change). Which line is wrong?"
+                  },
+                  "code": "echo \"rascunho\" >> relatorio.md\ngit add relatorio.md\ngit restore relatorio.md\ngit status -s",
+                  "language": "bash",
+                  "hint": {
+                    "pt-BR": "Qual opção do `git restore` mexe no staging?",
+                    "en": "Which `git restore` option touches staging?"
+                  },
+                  "explanation": {
+                    "pt-BR": "Sem `--staged`, `git restore` copia o staging para a working tree. Como o staging já tinha a edição, nada muda e o arquivo continua adicionado. Com `--staged`, o status vira ` M relatorio.md` e a edição fica no arquivo.",
+                    "en": "Without `--staged`, `git restore` copies staging into the working tree. Since staging already had the edit, nothing changes and the file stays added. With `--staged`, the status becomes ` M relatorio.md` and the edit stays in the file."
+                  },
+                  "bugLine": 3,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "git restore --staged relatorio.md"
+                    },
+                    {
+                      "id": "b",
+                      "text": "git rm relatorio.md",
+                      "feedback": {
+                        "pt-BR": "`git rm` serve para remover o arquivo do projeto. Aqui o Git até recusa, avisando que o arquivo tem mudanças no staging.",
+                        "en": "`git rm` is for removing the file from the project. Here Git even refuses, warning that the file has staged changes."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "git reset --hard",
+                      "feedback": {
+                        "pt-BR": "Descartaria a edição e todas as outras mudanças pendentes: o contrário do que a pessoa queria.",
+                        "en": "It would discard the edit and every other pending change: the opposite of what the person wanted."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "git restore --source=HEAD relatorio.md",
+                      "feedback": {
+                        "pt-BR": "Sem `--staged`, a opção `--source` altera a working tree: a edição sumiria do arquivo e continuaria no staging (status `MM`).",
+                        "en": "Without `--staged`, the `--source` option changes the working tree: the edit would vanish from the file and stay in staging (status `MM`)."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                }
+              ]
+            },
+            {
+              "id": "git-amend-revert",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Corrigindo commits: --amend e git revert",
+                "en": "Fixing commits: --amend and git revert"
+              },
+              "objective": {
+                "pt-BR": "Corrigir o último commit local com --amend e desfazer commits já enviados com git revert, sem reescrever o histórico da equipe.",
+                "en": "Fix the last local commit with --amend and undo pushed commits with git revert, without rewriting the team's history."
+              },
+              "minutes": 8,
+              "competencies": [
+                "git-desfazer"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Errou no **último** commit e ainda não fez `git push`? Use `git commit --amend`. Ele substitui o último commit por um novo, com a correção:\n\n- Mensagem errada: `git commit --amend -m \"Mensagem certa\"`.\n- Esqueceu um arquivo: `git add arquivo` e depois `git commit --amend --no-edit` (mantém a mensagem).\n\nO commit corrigido ganha um **hash novo**. Por isso, só use `--amend` em commits que ninguém mais tem.",
+                    "en": "Made a mistake in the **last** commit and haven't run `git push` yet? Use `git commit --amend`. It replaces the last commit with a new, corrected one:\n\n- Wrong message: `git commit --amend -m \"Right message\"`.\n- Forgot a file: `git add file` and then `git commit --amend --no-edit` (keeps the message).\n\nThe corrected commit gets a **new hash**. That's why you should only use `--amend` on commits nobody else has."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "bash",
+                  "code": "git commit -m \"Cria página\"\ngit add estilo.css\ngit commit --amend --no-edit\ngit log --stat -1",
+                  "caption": {
+                    "pt-BR": "O commit `Cria página` passa a incluir `estilo.css`, que tinha ficado de fora.",
+                    "en": "The `Cria página` commit now includes `estilo.css`, which had been left out."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Se o commit com problema **já foi enviado** e outras pessoas podem tê-lo, não reescreva o histórico. Use `git revert <hash>`: ele cria um **novo commit** que faz o caminho inverso, desfazendo as mudanças daquele commit. O original continua no histórico, e todo mundo recebe a correção com um `git pull` comum.",
+                    "en": "If the faulty commit **has already been pushed** and other people may have it, don't rewrite history. Use `git revert <hash>`: it creates a **new commit** that does the reverse, undoing that commit's changes. The original stays in history, and everyone gets the fix with a regular `git pull`."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "bash",
+                  "code": "git log --oneline\ngit revert --no-edit 3f2a1c9\ngit push",
+                  "caption": {
+                    "pt-BR": "`--no-edit` aceita a mensagem padrão, no formato `Revert \"mensagem original\"`.",
+                    "en": "`--no-edit` accepts the default message, in the format `Revert \"original message\"`."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "Corrigir ou reverter?",
+                    "en": "Amend or revert?"
+                  },
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "kind": "start",
+                      "label": {
+                        "pt-BR": "Encontrei um erro em um commit",
+                        "en": "I found a mistake in a commit"
+                      }
+                    },
+                    {
+                      "id": "n2",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "O commit já foi enviado com push?",
+                        "en": "Has the commit already been pushed?"
+                      }
+                    },
+                    {
+                      "id": "n3",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "git commit --amend (se for o último)",
+                        "en": "git commit --amend (if it's the last one)"
+                      }
+                    },
+                    {
+                      "id": "n4",
+                      "kind": "process",
+                      "label": "git revert <hash>"
+                    },
+                    {
+                      "id": "n5",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Fim",
+                        "en": "End"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "n1",
+                      "to": "n2"
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n3",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n4",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n5"
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n5"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "`--amend` é corrigir a última página do relatório antes de entregá-lo: ninguém viu a versão errada. `git revert` é publicar uma errata depois que o jornal já circulou: a edição original continua existindo, e a errata corrige o que estava errado.",
+                    "en": "`--amend` is fixing the last page of a report before handing it in: nobody saw the wrong version. `git revert` is publishing a correction after the newspaper is already out: the original edition still exists, and the correction fixes what was wrong."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Para reverter, descubra o hash certo com `git log --oneline` e confira o conteúdo com `git show <hash>`. Reverter o commit errado cria um segundo problema.",
+                    "en": "To revert, find the right hash with `git log --oneline` and check its contents with `git show <hash>`. Reverting the wrong commit creates a second problem."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "git-corrigir-ex1",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "git-desfazer",
+                  "prompt": {
+                    "pt-BR": "Você acabou de fazer um commit com erro de digitação na mensagem e ainda não fez push. Qual é a melhor correção?",
+                    "en": "You just made a commit with a typo in its message and haven't pushed yet. What's the best fix?"
+                  },
+                  "explanation": {
+                    "pt-BR": "Como o commit ainda é só local, `--amend` o substitui por um com a mensagem certa, sem deixar rastro do erro.",
+                    "en": "Since the commit is still only local, `--amend` replaces it with one that has the right message, leaving no trace of the mistake."
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "git commit --amend -m \"Corrige rodapé\""
+                    },
+                    {
+                      "id": "b",
+                      "text": "git revert HEAD",
+                      "feedback": {
+                        "pt-BR": "`revert` cria outro commit desfazendo as mudanças; a mensagem errada continuaria no histórico, e o trabalho seria desfeito.",
+                        "en": "`revert` creates another commit undoing the changes; the wrong message would stay in history, and the work would be undone."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "git commit -m \"Corrige rodapé\"",
+                      "feedback": {
+                        "pt-BR": "Isso tenta criar um segundo commit (e sem mudanças novas o Git nem cria); a mensagem errada continua lá.",
+                        "en": "This tries to create a second commit (and with no new changes Git won't even create it); the wrong message stays there."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "git restore --staged .",
+                      "feedback": {
+                        "pt-BR": "`restore --staged` mexe no staging, não em commits já feitos.",
+                        "en": "`restore --staged` touches staging, not commits you've already made."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "git-corrigir-ex1-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 1,
+                      "competency": "git-desfazer",
+                      "prompt": {
+                        "pt-BR": "Um commit com defeito já está na `main` do remoto, e a equipe já baixou essa versão. Como desfazê-lo?",
+                        "en": "A faulty commit is already on the remote `main`, and the team has already pulled it. How do you undo it?"
+                      },
+                      "explanation": {
+                        "pt-BR": "`git revert` cria um commit novo com o inverso das mudanças. O histórico só cresce, então todos recebem a correção com `git pull`.",
+                        "en": "`git revert` creates a new commit with the inverse of the changes. History only grows, so everyone gets the fix with `git pull`."
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "git revert <hash>"
+                        },
+                        {
+                          "id": "b",
+                          "text": "git commit --amend",
+                          "feedback": {
+                            "pt-BR": "`--amend` reescreve o último commit, que outras pessoas já têm. O push seria recusado e o histórico da equipe ficaria divergente.",
+                            "en": "`--amend` rewrites the last commit, which other people already have. The push would be rejected and the team's history would diverge."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "git restore .",
+                          "feedback": {
+                            "pt-BR": "`restore` só mexe em mudanças que ainda não viraram commit.",
+                            "en": "`restore` only touches changes that haven't become a commit yet."
+                          }
+                        },
+                        {
+                          "id": "d",
+                          "text": "git commit -m \"Desfaz\"",
+                          "feedback": {
+                            "pt-BR": "Um commit vazio não desfaz nada; as mudanças do commit com defeito continuariam no código.",
+                            "en": "An empty commit doesn't undo anything; the faulty commit's changes would stay in the code."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ]
+                },
+                {
+                  "id": "git-corrigir-ex2",
+                  "type": "true_false",
+                  "difficulty": 1,
+                  "competency": "git-desfazer",
+                  "prompt": {
+                    "pt-BR": "`git commit --amend` altera o commit existente sem mudar o identificador (hash) dele.",
+                    "en": "`git commit --amend` changes the existing commit without changing its identifier (hash)."
+                  },
+                  "explanation": {
+                    "pt-BR": "Falso. O `--amend` cria um commit novo que substitui o anterior, com outro hash. É por isso que ele não deve ser usado em commits já enviados.",
+                    "en": "False. `--amend` creates a new commit that replaces the previous one, with a different hash. That's why it shouldn't be used on commits that were already pushed."
+                  },
+                  "answer": false,
+                  "variants": [
+                    {
+                      "id": "git-corrigir-ex2-v1",
+                      "type": "true_false",
+                      "difficulty": 1,
+                      "competency": "git-desfazer",
+                      "prompt": {
+                        "pt-BR": "Depois de `git revert`, o histórico tem um commit a mais, e o commit original continua nele.",
+                        "en": "After `git revert`, history has one more commit, and the original commit is still in it."
+                      },
+                      "explanation": {
+                        "pt-BR": "Verdadeiro. O revert não apaga nada: ele acrescenta um commit que desfaz as mudanças do original.",
+                        "en": "True. Revert doesn't delete anything: it adds a commit that undoes the original's changes."
+                      },
+                      "answer": true
+                    }
+                  ]
+                },
+                {
+                  "id": "git-corrigir-ex3",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "git-desfazer",
+                  "prompt": {
+                    "pt-BR": "Em um repositório recém-criado, o que o último comando exibe?",
+                    "en": "In a freshly created repository, what does the last command print?"
+                  },
+                  "code": "echo a > a.txt\ngit add a.txt\ngit commit -m \"Primeiro\"\necho b > b.txt\ngit add b.txt\ngit commit -m \"Segundo\"\ngit revert --no-edit HEAD\ngit log --format=%s",
+                  "language": "bash",
+                  "explanation": {
+                    "pt-BR": "O revert acrescenta um commit no topo com a mensagem padrão `Revert \"Segundo\"`, que remove `b.txt`. Os dois commits originais continuam no histórico, do mais novo para o mais antigo.",
+                    "en": "The revert adds a commit on top with the default message `Revert \"Segundo\"`, which removes `b.txt`. Both original commits stay in history, from newest to oldest."
+                  },
+                  "accept": [
+                    "Revert \"Segundo\"\nSegundo\nPrimeiro"
+                  ],
+                  "variants": [
+                    {
+                      "id": "git-corrigir-ex3-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "git-desfazer",
+                      "prompt": {
+                        "pt-BR": "Em um repositório recém-criado, o que o último comando exibe?",
+                        "en": "In a freshly created repository, what does the last command print?"
+                      },
+                      "code": "echo a > a.txt\ngit add a.txt\ngit commit -m \"Primero\"\ngit commit --amend -m \"Primeiro\"\ngit log --format=%s",
+                      "language": "bash",
+                      "explanation": {
+                        "pt-BR": "O `--amend` substitui o único commit por outro com a mensagem corrigida. O histórico continua com um commit só.",
+                        "en": "`--amend` replaces the only commit with one that has the corrected message. History still has just one commit."
+                      },
+                      "accept": [
+                        "Primeiro"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "git-corrigir-ex4",
+                  "type": "order",
+                  "difficulty": 2,
+                  "competency": "git-desfazer",
+                  "prompt": {
+                    "pt-BR": "Você fez o commit `Cria página` (ainda sem push) e percebeu que `estilo.css` ficou de fora. Ordene os comandos para corrigir.",
+                    "en": "You made the `Cria página` commit (not pushed yet) and noticed that `estilo.css` was left out. Put the commands in order to fix it."
+                  },
+                  "explanation": {
+                    "pt-BR": "`git status` mostra `estilo.css` como não rastreado; `git add` o coloca no staging; `--amend --no-edit` refaz o último commit incluindo o arquivo e mantendo a mensagem; `git log --stat -1` confirma que os dois arquivos estão no commit.",
+                    "en": "`git status` shows `estilo.css` as untracked; `git add` stages it; `--amend --no-edit` redoes the last commit including the file and keeping the message; `git log --stat -1` confirms both files are in the commit."
+                  },
+                  "items": [
+                    {
+                      "id": "s1",
+                      "text": "git status"
+                    },
+                    {
+                      "id": "s2",
+                      "text": "git add estilo.css"
+                    },
+                    {
+                      "id": "s3",
+                      "text": "git commit --amend --no-edit"
+                    },
+                    {
+                      "id": "s4",
+                      "text": "git log --stat -1"
+                    }
+                  ],
+                  "answer": [
+                    "s1",
+                    "s2",
+                    "s3",
+                    "s4"
+                  ],
+                  "variants": [
+                    {
+                      "id": "git-corrigir-ex4-v1",
+                      "type": "order",
+                      "difficulty": 2,
+                      "competency": "git-desfazer",
+                      "prompt": {
+                        "pt-BR": "O commit `a1b2c3d Adiciona banner` já está no remoto e quebrou a página. Ordene os comandos para desfazê-lo com segurança.",
+                        "en": "The commit `a1b2c3d Adiciona banner` is already on the remote and broke the page. Put the commands in order to undo it safely."
+                      },
+                      "explanation": {
+                        "pt-BR": "Atualize a branch, confirme o hash no histórico, crie o commit de reversão e envie. Como nada foi reescrito, o push é aceito normalmente.",
+                        "en": "Update the branch, confirm the hash in the history, create the revert commit and push. Since nothing was rewritten, the push is accepted normally."
+                      },
+                      "items": [
+                        {
+                          "id": "s1",
+                          "text": "git pull"
+                        },
+                        {
+                          "id": "s2",
+                          "text": "git log --oneline"
+                        },
+                        {
+                          "id": "s3",
+                          "text": "git revert --no-edit a1b2c3d"
+                        },
+                        {
+                          "id": "s4",
+                          "text": "git push"
+                        }
+                      ],
+                      "answer": [
+                        "s1",
+                        "s2",
+                        "s3",
+                        "s4"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "git-corrigir-ex5",
+                  "type": "match",
+                  "difficulty": 2,
+                  "competency": "git-desfazer",
+                  "prompt": {
+                    "pt-BR": "Ligue cada situação à ferramenta adequada.",
+                    "en": "Match each situation to the right tool."
+                  },
+                  "explanation": {
+                    "pt-BR": "Commit local: `--amend`. Commit publicado: `revert`. Mudança sem commit: `restore` (com `--staged` quando ela está no staging).",
+                    "en": "Local commit: `--amend`. Pushed commit: `revert`. Uncommitted change: `restore` (with `--staged` when it's staged)."
+                  },
+                  "left": [
+                    {
+                      "id": "a",
+                      "text": {
+                        "pt-BR": "A mensagem do último commit, ainda local, tem um erro",
+                        "en": "The message of the last commit, still local, has a mistake"
+                      }
+                    },
+                    {
+                      "id": "b",
+                      "text": {
+                        "pt-BR": "Um commit com defeito já está na main do remoto",
+                        "en": "A faulty commit is already on the remote main"
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "Você editou um arquivo e quer descartar a edição",
+                        "en": "You edited a file and want to discard the edit"
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": {
+                        "pt-BR": "Você colocou um arquivo no staging por engano",
+                        "en": "You staged a file by mistake"
+                      }
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "v",
+                      "text": "git revert <hash>"
+                    },
+                    {
+                      "id": "w",
+                      "text": "git restore --staged <arquivo>"
+                    },
+                    {
+                      "id": "x",
+                      "text": "git commit --amend"
+                    },
+                    {
+                      "id": "y",
+                      "text": "git restore <arquivo>"
+                    }
+                  ],
+                  "answer": {
+                    "a": "x",
+                    "b": "v",
+                    "c": "y",
+                    "d": "w"
+                  }
+                },
+                {
+                  "id": "git-corrigir-ex6",
+                  "type": "debug",
+                  "difficulty": 2,
+                  "competency": "git-desfazer",
+                  "prompt": {
+                    "pt-BR": "Você quer desfazer o commit `Adiciona banner`, que já está no remoto. As linhas com `#` mostram a saída do `git log --oneline`. Qual linha está errada?",
+                    "en": "You want to undo the `Adiciona banner` commit, which is already on the remote. The lines starting with `#` show the output of `git log --oneline`. Which line is wrong?"
+                  },
+                  "code": "git log --oneline\n# 8d4e7b2 Corrige título\n# 3f2a1c9 Adiciona banner\n# 1a0b5e3 Cria página\ngit revert HEAD",
+                  "language": "bash",
+                  "explanation": {
+                    "pt-BR": "`HEAD` aponta para o commit mais recente, `Corrige título`. Para desfazer o banner, passe o hash dele (`3f2a1c9`), ou `HEAD~1`, que é o commit anterior ao atual.",
+                    "en": "`HEAD` points to the most recent commit, `Corrige título`. To undo the banner, pass its hash (`3f2a1c9`), or `HEAD~1`, which is the commit before the current one."
+                  },
+                  "bugLine": 5,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "git revert 3f2a1c9"
+                    },
+                    {
+                      "id": "b",
+                      "text": "git revert 1a0b5e3",
+                      "feedback": {
+                        "pt-BR": "Esse é o commit `Cria página`. Revertê-lo apagaria a página inteira, não o banner.",
+                        "en": "That's the `Cria página` commit. Reverting it would remove the whole page, not the banner."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "git commit --amend",
+                      "feedback": {
+                        "pt-BR": "O `--amend` mexeria no último commit (`Corrige título`), que já foi enviado, e não desfaria o banner.",
+                        "en": "`--amend` would change the last commit (`Corrige título`), which was already pushed, and wouldn't undo the banner."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "git restore 3f2a1c9",
+                      "feedback": {
+                        "pt-BR": "`git restore` trabalha com arquivos, não desfaz commits.",
+                        "en": "`git restore` works with files; it doesn't undo commits."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                }
+              ]
+            },
+            {
+              "id": "git-reset-stash",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "git reset, git stash e um resgate na prática",
+                "en": "git reset, git stash and a hands-on rescue"
+              },
+              "objective": {
+                "pt-BR": "Escolher entre os modos de git reset, guardar trabalho com git stash e resolver um cenário real combinando as ferramentas do módulo.",
+                "en": "Choose between the git reset modes, set work aside with git stash and solve a real scenario combining the module's tools."
+              },
+              "minutes": 12,
+              "competencies": [
+                "git-desfazer"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "`git reset` move a branch atual para um commit anterior. É a ferramenta para desfazer commits **locais**, que ainda não foram enviados. O que acontece com as mudanças desses commits depende do modo:\n\n- `--soft`: o commit some, mas as mudanças ficam no **staging**, prontas para um novo commit.\n- `--mixed` (o padrão, sem opção): as mudanças ficam na **working tree**, fora do staging.\n- `--hard`: as mudanças são **descartadas**. Use com muito cuidado.",
+                    "en": "`git reset` moves the current branch back to an earlier commit. It's the tool for undoing **local** commits that haven't been pushed. What happens to those commits' changes depends on the mode:\n\n- `--soft`: the commit goes away, but the changes stay in **staging**, ready for a new commit.\n- `--mixed` (the default, no option): the changes stay in the **working tree**, outside staging.\n- `--hard`: the changes are **discarded**. Use it very carefully."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "bash",
+                  "code": "git reset --soft HEAD~1\ngit reset HEAD~1\ngit reset --hard HEAD~1",
+                  "caption": {
+                    "pt-BR": "Os três desfazem o último commit. Diferem no destino das mudanças: staging, working tree ou lixo.",
+                    "en": "All three undo the last commit. They differ in where the changes go: staging, working tree or the trash."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Já `git stash` guarda as mudanças ainda sem commit numa pilha e deixa a working tree limpa, sem criar commit. É ideal quando surge algo urgente no meio de uma tarefa. Depois, `git stash pop` devolve as mudanças e as tira da pilha. Arquivos novos, nunca adicionados, só entram com `git stash -u`.",
+                    "en": "`git stash`, on the other hand, saves uncommitted changes on a stack and leaves the working tree clean, without creating a commit. It's ideal when something urgent comes up in the middle of a task. Later, `git stash pop` brings the changes back and removes them from the stack. New files that were never added only go in with `git stash -u`."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "bash",
+                  "code": "git stash\ngit switch main\ngit switch feature/carrinho\ngit stash list\ngit stash pop",
+                  "caption": {
+                    "pt-BR": "Guarda o trabalho, troca de branch para resolver outra coisa, volta e recupera o trabalho.",
+                    "en": "Saves the work, switches branches to handle something else, comes back and recovers the work."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "Mapa para desfazer qualquer coisa",
+                    "en": "A map for undoing anything"
+                  },
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "kind": "start",
+                      "label": {
+                        "pt-BR": "Quero desfazer algo",
+                        "en": "I want to undo something"
+                      }
+                    },
+                    {
+                      "id": "n2",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "Já virou commit?",
+                        "en": "Is it committed already?"
+                      }
+                    },
+                    {
+                      "id": "n3",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "git restore, ou git stash para guardar e voltar depois",
+                        "en": "git restore, or git stash to save it for later"
+                      }
+                    },
+                    {
+                      "id": "n4",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "O commit já foi enviado com push?",
+                        "en": "Has the commit been pushed?"
+                      }
+                    },
+                    {
+                      "id": "n5",
+                      "kind": "process",
+                      "label": "git revert <hash>"
+                    },
+                    {
+                      "id": "n6",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "git reset ou git commit --amend",
+                        "en": "git reset or git commit --amend"
+                      }
+                    },
+                    {
+                      "id": "n7",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Fim",
+                        "en": "End"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "n1",
+                      "to": "n2"
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n3",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n4",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n5",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n6",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n7"
+                    },
+                    {
+                      "from": "n5",
+                      "to": "n7"
+                    },
+                    {
+                      "from": "n6",
+                      "to": "n7"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "O `git stash` é a gaveta da mesa: chegou uma urgência, você guarda os papéis da tarefa atual na gaveta, atende a urgência com a mesa limpa e depois tira tudo da gaveta do jeito que estava.",
+                    "en": "`git stash` is your desk drawer: something urgent comes up, you put the current task's papers in the drawer, deal with the emergency on a clean desk and then take everything back out just as it was."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Fez um `git reset --hard` e se arrependeu? Commits não somem na hora: `git reflog` lista por onde o `HEAD` passou, e `git reset --hard HEAD@{1}` volta ao ponto anterior. Mas mudanças que nunca viraram commit não aparecem no reflog. E nunca use `reset` em commits já enviados: o push seguinte é recusado.",
+                    "en": "Ran `git reset --hard` and regret it? Commits don't disappear right away: `git reflog` lists where `HEAD` has been, and `git reset --hard HEAD@{1}` goes back to the previous point. But changes that were never committed don't show up in the reflog. And never use `reset` on commits that were already pushed: the next push gets rejected."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "git-reset-stash-ex1",
+                  "type": "match",
+                  "difficulty": 1,
+                  "competency": "git-desfazer",
+                  "prompt": {
+                    "pt-BR": "Ligue cada modo de `git reset HEAD~1` ao destino das mudanças do commit desfeito.",
+                    "en": "Match each mode of `git reset HEAD~1` to where the undone commit's changes go."
+                  },
+                  "explanation": {
+                    "pt-BR": "Os três modos desfazem o commit. `--soft` preserva até o staging, `--mixed` preserva só os arquivos editados e `--hard` apaga tudo.",
+                    "en": "All three modes undo the commit. `--soft` keeps even the staging, `--mixed` keeps only the edited files and `--hard` wipes everything."
+                  },
+                  "left": [
+                    {
+                      "id": "a",
+                      "text": "--soft"
+                    },
+                    {
+                      "id": "b",
+                      "text": {
+                        "pt-BR": "--mixed (padrão)",
+                        "en": "--mixed (default)"
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "--hard"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "v",
+                      "text": {
+                        "pt-BR": "São descartadas",
+                        "en": "They are discarded"
+                      }
+                    },
+                    {
+                      "id": "w",
+                      "text": {
+                        "pt-BR": "Ficam no staging, prontas para um novo commit",
+                        "en": "They stay in staging, ready for a new commit"
+                      }
+                    },
+                    {
+                      "id": "x",
+                      "text": {
+                        "pt-BR": "Ficam na working tree, fora do staging",
+                        "en": "They stay in the working tree, outside staging"
+                      }
+                    }
+                  ],
+                  "answer": {
+                    "a": "w",
+                    "b": "x",
+                    "c": "v"
+                  },
+                  "variants": [
+                    {
+                      "id": "git-reset-stash-ex1-v1",
+                      "type": "match",
+                      "difficulty": 1,
+                      "competency": "git-desfazer",
+                      "prompt": {
+                        "pt-BR": "Ligue cada comando ao que ele faz.",
+                        "en": "Match each command to what it does."
+                      },
+                      "explanation": {
+                        "pt-BR": "`stash` guarda, `list` mostra, `pop` devolve e `-u` inclui arquivos não rastreados, que por padrão ficam de fora.",
+                        "en": "`stash` saves, `list` shows, `pop` restores and `-u` includes untracked files, which are left out by default."
+                      },
+                      "left": [
+                        {
+                          "id": "a",
+                          "text": "git stash"
+                        },
+                        {
+                          "id": "b",
+                          "text": "git stash list"
+                        },
+                        {
+                          "id": "c",
+                          "text": "git stash pop"
+                        },
+                        {
+                          "id": "d",
+                          "text": "git stash -u"
+                        }
+                      ],
+                      "right": [
+                        {
+                          "id": "v",
+                          "text": {
+                            "pt-BR": "Mostra o que está guardado na pilha",
+                            "en": "Shows what's saved on the stack"
+                          }
+                        },
+                        {
+                          "id": "w",
+                          "text": {
+                            "pt-BR": "Guarda também arquivos novos, não rastreados",
+                            "en": "Also saves new, untracked files"
+                          }
+                        },
+                        {
+                          "id": "x",
+                          "text": {
+                            "pt-BR": "Guarda as mudanças sem commit e limpa a working tree",
+                            "en": "Saves uncommitted changes and cleans the working tree"
+                          }
+                        },
+                        {
+                          "id": "y",
+                          "text": {
+                            "pt-BR": "Devolve as últimas mudanças guardadas e as tira da pilha",
+                            "en": "Brings back the last saved changes and removes them from the stack"
+                          }
+                        }
+                      ],
+                      "answer": {
+                        "a": "x",
+                        "b": "v",
+                        "c": "y",
+                        "d": "w"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": "git-reset-stash-ex2",
+                  "type": "multiple_choice",
+                  "difficulty": 2,
+                  "competency": "git-desfazer",
+                  "prompt": {
+                    "pt-BR": "Você está no meio de uma tarefa, com arquivos editados, e precisa corrigir um bug urgente em outra branch. Não quer fazer commit de trabalho pela metade. O que fazer primeiro?",
+                    "en": "You're in the middle of a task, with edited files, and need to fix an urgent bug on another branch. You don't want to commit half-done work. What do you do first?"
+                  },
+                  "explanation": {
+                    "pt-BR": "`git stash` guarda as edições e deixa a working tree limpa para trocar de branch. Depois, `git stash pop` traz tudo de volta.",
+                    "en": "`git stash` saves the edits and leaves the working tree clean to switch branches. Later, `git stash pop` brings everything back."
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "git stash"
+                    },
+                    {
+                      "id": "b",
+                      "text": "git reset --hard",
+                      "feedback": {
+                        "pt-BR": "Isso descartaria o trabalho pela metade, que você quer continuar depois.",
+                        "en": "That would discard the half-done work, which you want to continue later."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "git commit --amend",
+                      "feedback": {
+                        "pt-BR": "Misturaria o trabalho incompleto ao último commit, que nada tem a ver com ele.",
+                        "en": "It would mix the unfinished work into the last commit, which has nothing to do with it."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "git revert HEAD",
+                      "feedback": {
+                        "pt-BR": "`revert` desfaz um commit já feito; suas edições atuais continuariam atrapalhando.",
+                        "en": "`revert` undoes an existing commit; your current edits would still be in the way."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "git-reset-stash-ex2-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 2,
+                      "competency": "git-desfazer",
+                      "prompt": {
+                        "pt-BR": "Você quer desfazer o último commit, que ainda é só local, mas manter as mudanças no staging para refazer o commit em seguida. Qual comando usar?",
+                        "en": "You want to undo the last commit, which is still only local, but keep the changes in staging to redo the commit right after. Which command do you use?"
+                      },
+                      "explanation": {
+                        "pt-BR": "`--soft` move a branch um commit para trás e deixa as mudanças daquele commit no staging, prontas para `git commit`.",
+                        "en": "`--soft` moves the branch back one commit and leaves that commit's changes in staging, ready for `git commit`."
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "git reset --soft HEAD~1"
+                        },
+                        {
+                          "id": "b",
+                          "text": "git reset --hard HEAD~1",
+                          "feedback": {
+                            "pt-BR": "`--hard` descarta as mudanças, e você queria mantê-las.",
+                            "en": "`--hard` discards the changes, and you wanted to keep them."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "git revert HEAD",
+                          "feedback": {
+                            "pt-BR": "`revert` mantém o commit e cria outro desfazendo as mudanças; nada volta ao staging.",
+                            "en": "`revert` keeps the commit and creates another one undoing the changes; nothing goes back to staging."
+                          }
+                        },
+                        {
+                          "id": "d",
+                          "text": "git restore --staged .",
+                          "feedback": {
+                            "pt-BR": "`restore --staged` mexe em mudanças sem commit; o último commit continuaria lá.",
+                            "en": "`restore --staged` deals with uncommitted changes; the last commit would still be there."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ]
+                },
+                {
+                  "id": "git-reset-stash-ex3",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "git-desfazer",
+                  "prompt": {
+                    "pt-BR": "Em um repositório recém-criado, o que o último comando exibe? (Em `git status -s`, a 1ª coluna é o staging e a 2ª é a working tree.)",
+                    "en": "In a freshly created repository, what does the last command print? (In `git status -s`, the 1st column is staging and the 2nd is the working tree.)"
+                  },
+                  "code": "echo a > a.txt\ngit add a.txt\ngit commit -m \"Base\"\necho b >> a.txt\ngit commit -am \"Extra\"\ngit reset --soft HEAD~1\ngit status -s",
+                  "language": "bash",
+                  "explanation": {
+                    "pt-BR": "O commit `Extra` foi desfeito, mas com `--soft` a mudança dele volta para o staging: `M` na 1ª coluna. Um `git commit` agora recriaria o commit.",
+                    "en": "The `Extra` commit was undone, but with `--soft` its change goes back to staging: `M` in the 1st column. A `git commit` now would recreate the commit."
+                  },
+                  "accept": [
+                    "M  a.txt",
+                    "M a.txt"
+                  ],
+                  "variants": [
+                    {
+                      "id": "git-reset-stash-ex3-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "git-desfazer",
+                      "prompt": {
+                        "pt-BR": "Em um repositório recém-criado, o que o último comando exibe?",
+                        "en": "In a freshly created repository, what does the last command print?"
+                      },
+                      "code": "echo a > a.txt\ngit add a.txt\ngit commit -m \"Base\"\necho b >> a.txt\ngit stash\ncat a.txt",
+                      "language": "bash",
+                      "explanation": {
+                        "pt-BR": "O `git stash` guardou a linha `b`, que ainda não tinha commit, e devolveu o arquivo à versão do último commit. Um `git stash pop` traria o `b` de volta.",
+                        "en": "`git stash` saved the line `b`, which wasn't committed yet, and put the file back to the last commit's version. A `git stash pop` would bring `b` back."
+                      },
+                      "accept": [
+                        "a"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "git-reset-stash-ex4",
+                  "type": "order",
+                  "difficulty": 3,
+                  "competency": "git-desfazer",
+                  "prompt": {
+                    "pt-BR": "**Desafio prático, parte 1 de 3.** Você trabalha na loja online da equipe. Você está na branch `feature/carrinho`, com alterações em `carrinho.js` ainda sem commit, quando chega um pedido urgente: corrigir um erro de digitação no rodapé, direto na `main`. Ordene os passos para resolver sem perder o trabalho do carrinho.",
+                    "en": "**Hands-on challenge, part 1 of 3.** You work on your team's online store. You're on the `feature/carrinho` branch, with uncommitted changes in `carrinho.js`, when an urgent request comes in: fix a typo in the footer, directly on `main`. Put the steps in order to handle it without losing your cart work."
+                  },
+                  "hint": {
+                    "pt-BR": "Antes de trocar de branch, a working tree precisa estar limpa.",
+                    "en": "Before switching branches, the working tree needs to be clean."
+                  },
+                  "explanation": {
+                    "pt-BR": "1. `git stash` guarda as mudanças do carrinho e limpa a working tree; sem isso, elas iriam junto para a `main` ou bloqueariam a troca de branch.\n2. `git switch main` vai para a branch da correção.\n3. Você corrige o rodapé.\n4. `git commit -am` registra só a correção, porque o carrinho está guardado.\n5. `git switch feature/carrinho` volta para a sua tarefa.\n6. `git stash pop` devolve as mudanças do carrinho exatamente como estavam.",
+                    "en": "1. `git stash` saves the cart changes and cleans the working tree; without it, they would go along to `main` or block the branch switch.\n2. `git switch main` goes to the branch for the fix.\n3. You fix the footer.\n4. `git commit -am` records only the fix, because the cart work is stashed.\n5. `git switch feature/carrinho` goes back to your task.\n6. `git stash pop` brings back the cart changes exactly as they were."
+                  },
+                  "items": [
+                    {
+                      "id": "s1",
+                      "text": "git stash"
+                    },
+                    {
+                      "id": "s2",
+                      "text": "git switch main"
+                    },
+                    {
+                      "id": "s3",
+                      "text": {
+                        "pt-BR": "Editar rodape.html e corrigir o texto",
+                        "en": "Edit rodape.html and fix the text"
+                      }
+                    },
+                    {
+                      "id": "s4",
+                      "text": "git commit -am \"Corrige rodapé\""
+                    },
+                    {
+                      "id": "s5",
+                      "text": "git switch feature/carrinho"
+                    },
+                    {
+                      "id": "s6",
+                      "text": "git stash pop"
+                    }
+                  ],
+                  "answer": [
+                    "s1",
+                    "s2",
+                    "s3",
+                    "s4",
+                    "s5",
+                    "s6"
+                  ],
+                  "variants": [
+                    {
+                      "id": "git-reset-stash-ex4-v1",
+                      "type": "order",
+                      "difficulty": 3,
+                      "competency": "git-desfazer",
+                      "prompt": {
+                        "pt-BR": "Você fez o commit `Gera relatório` direto na `main`, mas ele devia estar numa branch nova, `feature/relatorio`. Ainda não fez push e não há alterações pendentes. Ordene os comandos para mover o commit.",
+                        "en": "You made the `Gera relatório` commit directly on `main`, but it should be on a new branch, `feature/relatorio`. You haven't pushed and there are no pending changes. Put the commands in order to move the commit."
+                      },
+                      "explanation": {
+                        "pt-BR": "`git branch` cria a branch nova apontando para o commit atual, então o commit fica salvo nela. Depois, `reset --hard HEAD~1` tira o commit da `main` (seguro, pois não houve push nem há mudanças pendentes). Por fim, você muda para a branch nova e confirma que o commit está lá. Se o `reset` viesse antes do `git branch`, a branch nova nasceria sem o commit.",
+                        "en": "`git branch` creates the new branch pointing at the current commit, so the commit is saved there. Then `reset --hard HEAD~1` removes the commit from `main` (safe, since nothing was pushed and there are no pending changes). Finally, you switch to the new branch and confirm the commit is there. If `reset` came before `git branch`, the new branch would be born without the commit."
+                      },
+                      "items": [
+                        {
+                          "id": "s1",
+                          "text": "git branch feature/relatorio"
+                        },
+                        {
+                          "id": "s2",
+                          "text": "git reset --hard HEAD~1"
+                        },
+                        {
+                          "id": "s3",
+                          "text": "git switch feature/relatorio"
+                        },
+                        {
+                          "id": "s4",
+                          "text": "git log --oneline -1"
+                        }
+                      ],
+                      "answer": [
+                        "s1",
+                        "s2",
+                        "s3",
+                        "s4"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "git-reset-stash-ex5",
+                  "type": "debug",
+                  "difficulty": 3,
+                  "competency": "git-desfazer",
+                  "prompt": {
+                    "pt-BR": "**Desafio prático, parte 2 de 3.** Você trabalha na loja online da equipe. O commit `Adiciona cupom`, o último da `main`, já foi enviado e quebrou a finalização da compra. A equipe pediu para desfazê-lo **sem reescrever o histórico compartilhado**. Uma colega rodou a sequência abaixo, e o último comando foi recusado com `! [rejected] main -> main (non-fast-forward)`. Qual linha está errada?",
+                    "en": "**Hands-on challenge, part 2 of 3.** You work on your team's online store. The `Adiciona cupom` commit, the last one on `main`, was already pushed and broke checkout. The team asked to undo it **without rewriting the shared history**. A teammate ran the sequence below, and the last command was rejected with `! [rejected] main -> main (non-fast-forward)`. Which line is wrong?"
+                  },
+                  "code": "git switch main\ngit pull\ngit reset --hard HEAD~1\ngit push origin main",
+                  "language": "bash",
+                  "hint": {
+                    "pt-BR": "Qual comando desfaz um commit publicado acrescentando um commit, em vez de apagar?",
+                    "en": "Which command undoes a pushed commit by adding a commit instead of deleting one?"
+                  },
+                  "explanation": {
+                    "pt-BR": "`git reset --hard HEAD~1` apaga o commit só na cópia local; a `main` local fica atrás da remota, e o Git recusa o push para não perder o commit que está lá. `git revert --no-edit HEAD` cria um commit novo que desfaz o cupom, o histórico só cresce e o push é aceito. Forçar o push (`--force`) também \"funcionaria\", mas reescreveria o histórico de todo mundo, justamente o que a equipe pediu para evitar.",
+                    "en": "`git reset --hard HEAD~1` deletes the commit only in the local copy; the local `main` falls behind the remote, and Git rejects the push so it doesn't lose the commit that's there. `git revert --no-edit HEAD` creates a new commit that undoes the coupon, history only grows and the push is accepted. Forcing the push (`--force`) would also \"work\", but it would rewrite everyone's history, exactly what the team asked to avoid."
+                  },
+                  "bugLine": 3,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "git revert --no-edit HEAD"
+                    },
+                    {
+                      "id": "b",
+                      "text": "git reset --soft HEAD~1",
+                      "feedback": {
+                        "pt-BR": "Continua reescrevendo a `main` local: ela fica atrás do remoto e o push é recusado do mesmo jeito. As mudanças do cupom apenas voltariam para o staging.",
+                        "en": "It still rewrites the local `main`: it falls behind the remote and the push is rejected all the same. The coupon changes would just go back to staging."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "git restore .",
+                      "feedback": {
+                        "pt-BR": "`restore` só descarta mudanças sem commit. O commit do cupom continuaria no histórico e o push não enviaria nada novo.",
+                        "en": "`restore` only discards uncommitted changes. The coupon commit would stay in history and the push wouldn't send anything new."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "git commit --amend -m \"Remove cupom\"",
+                      "feedback": {
+                        "pt-BR": "O `--amend` substitui um commit que já está no remoto, ou seja, reescreve o histórico publicado, e o push também é recusado. Além disso, só troca a mensagem: o código do cupom continua lá.",
+                        "en": "`--amend` replaces a commit that's already on the remote, which means rewriting published history, and the push is rejected too. Besides, it only changes the message: the coupon code is still there."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                },
+                {
+                  "id": "git-reset-stash-ex6",
+                  "type": "output",
+                  "difficulty": 3,
+                  "competency": "git-desfazer",
+                  "prompt": {
+                    "pt-BR": "**Desafio prático, parte 3 de 3.** Você trabalha na loja online da equipe. Para conferir a solução, reproduza a situação num repositório recém-criado e reverta o cupom. O que o último comando exibe?",
+                    "en": "**Hands-on challenge, part 3 of 3.** You work on your team's online store. To check the solution, reproduce the situation in a freshly created repository and revert the coupon. What does the last command print?"
+                  },
+                  "code": "echo \"checkout\" > checkout.js\ngit add checkout.js\ngit commit -m \"Cria checkout\"\necho \"cupom\" >> checkout.js\ngit commit -am \"Adiciona cupom\"\ngit revert --no-edit HEAD\ngit log --format=%s",
+                  "language": "bash",
+                  "hint": {
+                    "pt-BR": "O revert não apaga commits: ele acrescenta um.",
+                    "en": "Revert doesn't delete commits: it adds one."
+                  },
+                  "explanation": {
+                    "pt-BR": "O revert cria um terceiro commit, com a mensagem padrão `Revert \"Adiciona cupom\"`, que remove a linha `cupom` de `checkout.js`. O `git log` mostra do mais novo para o mais antigo, e o commit original continua no histórico. É isso que permite um push normal: o remoto só recebe um commit a mais.",
+                    "en": "The revert creates a third commit, with the default message `Revert \"Adiciona cupom\"`, which removes the `cupom` line from `checkout.js`. `git log` shows newest to oldest, and the original commit stays in history. That's what allows a normal push: the remote just receives one more commit."
+                  },
+                  "accept": [
+                    "Revert \"Adiciona cupom\"\nAdiciona cupom\nCria checkout"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "finalAssessment": {

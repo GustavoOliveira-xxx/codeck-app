@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "csharp",
-  "version": 1,
+  "version": 2,
   "languages": [
     "pt-BR",
     "en"
@@ -59,8 +59,8 @@
     }
   ],
   "changelog": {
-    "pt-BR": "Versão inicial com 6 módulos, desafios por módulo e avaliação final.",
-    "en": "Initial version with 6 modules, module challenges and a final assessment."
+    "pt-BR": "Versão 2: novo módulo Exceções e recursos, com três aulas sobre try, catch e finally, exceções próprias e relançamento, using e IDisposable, e um desafio prático de importação de cadastro.",
+    "en": "Version 2: new Exceptions and resources module, with three lessons on try, catch and finally, custom exceptions and rethrowing, using and IDisposable, and a hands-on member import challenge."
   },
   "levels": [
     {
@@ -140,6 +140,13 @@
       "title": {
         "pt-BR": "Projetos .NET, dotnet CLI e NuGet",
         "en": ".NET projects, the dotnet CLI and NuGet"
+      }
+    },
+    {
+      "id": "csharp-comp-excecoes",
+      "title": {
+        "pt-BR": "Exceções e gerenciamento de recursos",
+        "en": "Exceptions and resource management"
       }
     }
   ],
@@ -5487,6 +5494,1106 @@
         ],
         "passScore": 0.7
       }
+    },
+    {
+      "id": "csharp-m7",
+      "level": "avancado",
+      "title": {
+        "pt-BR": "Exceções e recursos",
+        "en": "Exceptions and resources"
+      },
+      "summary": {
+        "pt-BR": "try, catch e finally, ordem dos blocos catch, exceções próprias, throw; para relançar, using e IDisposable.",
+        "en": "try, catch and finally, catch block order, custom exceptions, throw; to rethrow, using and IDisposable."
+      },
+      "languages": [
+        "pt-BR",
+        "en"
+      ],
+      "status": "available",
+      "units": [
+        {
+          "id": "csharp-m7-u1",
+          "title": {
+            "pt-BR": "Erros sob controle",
+            "en": "Errors under control"
+          },
+          "lessons": [
+            {
+              "id": "csharp-excecoes",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "try, catch e finally",
+                "en": "try, catch and finally"
+              },
+              "objective": {
+                "pt-BR": "Tratar exceções com try e catch, ordenar os blocos do mais específico ao mais geral e usar finally para o que precisa rodar sempre.",
+                "en": "Handle exceptions with try and catch, order the blocks from most specific to most general and use finally for what must always run."
+              },
+              "minutes": 8,
+              "competencies": [
+                "csharp-comp-excecoes"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Em C#, erros em tempo de execução são **exceções**: objetos de classes derivadas de `System.Exception`, como `FormatException`, `OverflowException` e `KeyNotFoundException`. Quando uma exceção é lançada, o método atual é interrompido e o .NET procura, subindo pela pilha de chamadas, um bloco que a trate.\n\n- `try { ... }` envolve o código que pode falhar;\n- `catch (TipoDaExcecao ex) { ... }` trata exceções daquele tipo (ou derivadas); a variável `ex` é opcional;\n- `finally { ... }` roda **sempre**, com ou sem exceção, até quando o `try` termina com `return`.\n\nOs blocos `catch` são testados em ordem. Como `catch (Exception)` captura tudo, ele deve vir por último; colocá-lo antes de um mais específico é **erro de compilação** em C#.\n\nToda exceção tem `Message` (a descrição) e `StackTrace` (onde ocorreu). Quando a entrada inválida é algo comum, como texto digitado pelo usuário, prefira `int.TryParse`: exceções são para situações excepcionais.",
+                    "en": "In C#, run-time errors are **exceptions**: objects of classes derived from `System.Exception`, such as `FormatException`, `OverflowException` and `KeyNotFoundException`. When an exception is thrown, the current method stops and .NET walks up the call stack looking for a block that handles it.\n\n- `try { ... }` wraps the code that might fail;\n- `catch (ExceptionType ex) { ... }` handles exceptions of that type (or derived ones); the `ex` variable is optional;\n- `finally { ... }` **always** runs, with or without an exception, even when the `try` ends with `return`.\n\nThe `catch` blocks are tried in order. Since `catch (Exception)` catches everything, it must come last; putting it before a more specific one is a **compile error** in C#.\n\nEvery exception has `Message` (the description) and `StackTrace` (where it happened). When invalid input is common, such as text typed by the user, prefer `int.TryParse`: exceptions are for exceptional situations."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "csharp",
+                  "code": "string[] inputs = [\"42\", \"abc\", \"99999999999\"];\n\nforeach (string text in inputs)\n{\n    try\n    {\n        int n = int.Parse(text);              // may throw\n        Console.WriteLine($\"number {n}\");\n    }\n    catch (FormatException)                   // specific types first\n    {\n        Console.WriteLine($\"'{text}' is not a number\");\n    }\n    catch (OverflowException)\n    {\n        Console.WriteLine($\"'{text}' is too big\");\n    }\n    finally\n    {\n        Console.WriteLine(\"checked\");         // always runs\n    }\n}",
+                  "caption": {
+                    "pt-BR": "Saída: number 42, checked, 'abc' is not a number, checked, '99999999999' is too big, checked. O finally roda nas três voltas.",
+                    "en": "Output: number 42, checked, 'abc' is not a number, checked, '99999999999' is too big, checked. The finally runs on all three passes."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "O finally fica no caminho de saída dos dois ramos.",
+                    "en": "The finally sits on the way out of both branches."
+                  },
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "kind": "start",
+                      "label": {
+                        "pt-BR": "Entra no try",
+                        "en": "Enter try"
+                      }
+                    },
+                    {
+                      "id": "n2",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "Houve exceção?",
+                        "en": "Was there an exception?"
+                      }
+                    },
+                    {
+                      "id": "n3",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "Algum catch é compatível?",
+                        "en": "Does any catch match?"
+                      }
+                    },
+                    {
+                      "id": "n4",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Executa o catch",
+                        "en": "Run the catch"
+                      }
+                    },
+                    {
+                      "id": "n5",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Executa o finally",
+                        "en": "Run the finally"
+                      }
+                    },
+                    {
+                      "id": "n6",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Executa o finally e repassa a exceção a quem chamou",
+                        "en": "Run the finally and pass the exception to the caller"
+                      }
+                    },
+                    {
+                      "id": "n7",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Continua após o bloco",
+                        "en": "Continue after the block"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "n1",
+                      "to": "n2"
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n5",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n3",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n4",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n6",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n5"
+                    },
+                    {
+                      "from": "n5",
+                      "to": "n7"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Pense em um restaurante. O `try` é o preparo do prato; cada `catch` é um plano para um problema específico (faltou ingrediente, queimou a massa); o `finally` é limpar a bancada, o que acontece sempre, tenha o prato saído perfeito ou não.",
+                    "en": "Think of a restaurant. The `try` is preparing the dish; each `catch` is a plan for a specific problem (an ingredient ran out, the pasta burned); the `finally` is cleaning the counter, which always happens, whether the dish came out perfect or not."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Capture apenas as exceções que você sabe tratar, no lugar onde pode fazer algo útil (avisar o usuário, tentar de novo, usar um valor padrão). Um `catch (Exception)` genérico fica melhor no nível mais alto do programa, para registrar o erro.",
+                    "en": "Catch only the exceptions you know how to handle, in the place where you can do something useful (tell the user, retry, use a default value). A generic `catch (Exception)` fits best at the top level of the program, to log the error."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "csharp-ex-finally-quando",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "csharp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "Quando o bloco `finally` é executado?",
+                    "en": "When does the `finally` block run?"
+                  },
+                  "explanation": {
+                    "pt-BR": "O `finally` roda sempre que a execução sai do `try`: depois de terminar normalmente, depois de um `catch` ou até quando há um `return` no meio. Por isso ele é o lugar para liberar recursos.",
+                    "en": "The `finally` runs whenever execution leaves the `try`: after it ends normally, after a `catch` or even when there is a `return` in the middle. That is why it is the place to release resources."
+                  },
+                  "variants": [
+                    {
+                      "id": "csharp-ex-finally-quando-v1",
+                      "type": "true_false",
+                      "difficulty": 1,
+                      "competency": "csharp-comp-excecoes",
+                      "prompt": {
+                        "pt-BR": "Um bloco `finally` é executado mesmo quando o `try` termina com `return`.",
+                        "en": "A `finally` block runs even when the `try` ends with `return`."
+                      },
+                      "explanation": {
+                        "pt-BR": "Verdadeiro. O valor de retorno é guardado, o `finally` roda e só então o método devolve o valor.",
+                        "en": "True. The return value is stored, the `finally` runs and only then does the method return the value."
+                      },
+                      "answer": true
+                    }
+                  ],
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": {
+                        "pt-BR": "Sempre, com ou sem exceção",
+                        "en": "Always, with or without an exception"
+                      }
+                    },
+                    {
+                      "id": "b",
+                      "text": {
+                        "pt-BR": "Só quando ocorre uma exceção",
+                        "en": "Only when an exception occurs"
+                      },
+                      "feedback": {
+                        "pt-BR": "Esse é o papel do `catch`. O `finally` roda também quando tudo dá certo.",
+                        "en": "That is the job of `catch`. The `finally` also runs when everything goes well."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "Só quando nenhuma exceção ocorre",
+                        "en": "Only when no exception occurs"
+                      },
+                      "feedback": {
+                        "pt-BR": "O `finally` também roda depois de uma exceção, tratada ou não.",
+                        "en": "The `finally` also runs after an exception, handled or not."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": {
+                        "pt-BR": "Só se o catch relançar a exceção",
+                        "en": "Only if the catch rethrows the exception"
+                      },
+                      "feedback": {
+                        "pt-BR": "O `finally` não depende do que o `catch` faz.",
+                        "en": "The `finally` does not depend on what the `catch` does."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                },
+                {
+                  "id": "csharp-ex-catch-fill",
+                  "type": "fill_blank",
+                  "difficulty": 1,
+                  "competency": "csharp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "Complete para tratar texto inválido e sempre imprimir \"done\" no fim.",
+                    "en": "Complete it to handle invalid text and always print \"done\" at the end."
+                  },
+                  "code": "try\n{\n    int n = int.Parse(text);\n    Console.WriteLine(n * 2);\n}\n___ (FormatException)\n{\n    Console.WriteLine(\"not a number\");\n}\n___\n{\n    Console.WriteLine(\"done\");\n}",
+                  "language": "csharp",
+                  "explanation": {
+                    "pt-BR": "`catch (FormatException)` trata o texto que não é número, e `finally` garante que \"done\" seja impresso nos dois casos.",
+                    "en": "`catch (FormatException)` handles text that is not a number, and `finally` makes sure \"done\" is printed in both cases."
+                  },
+                  "variants": [
+                    {
+                      "id": "csharp-ex-catch-fill-v1",
+                      "type": "fill_blank",
+                      "difficulty": 1,
+                      "competency": "csharp-comp-excecoes",
+                      "prompt": {
+                        "pt-BR": "Complete a linha que cria e lança a exceção.",
+                        "en": "Complete the line that creates and throws the exception."
+                      },
+                      "code": "if (string.IsNullOrWhiteSpace(name))\n{\n    throw ___ ArgumentException(\"empty name\");\n}",
+                      "language": "csharp",
+                      "explanation": {
+                        "pt-BR": "Exceções são objetos: primeiro criamos com `new`, depois lançamos com `throw`.",
+                        "en": "Exceptions are objects: first we create one with `new`, then we throw it with `throw`."
+                      },
+                      "blanks": [
+                        {
+                          "accept": [
+                            "new"
+                          ],
+                          "caseSensitive": true
+                        }
+                      ]
+                    }
+                  ],
+                  "blanks": [
+                    {
+                      "accept": [
+                        "catch"
+                      ],
+                      "caseSensitive": true
+                    },
+                    {
+                      "accept": [
+                        "finally"
+                      ],
+                      "caseSensitive": true
+                    }
+                  ]
+                },
+                {
+                  "id": "csharp-ex-try-output",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "csharp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "O que este programa imprime?",
+                    "en": "What does this program print?"
+                  },
+                  "code": "string[] inputs = [\"12\", \"abc\", \"7\"];\nint total = 0;\nforeach (string s in inputs)\n{\n    try\n    {\n        total += int.Parse(s);\n        Console.WriteLine($\"ok {s}\");\n    }\n    catch (FormatException)\n    {\n        Console.WriteLine($\"bad {s}\");\n    }\n    finally\n    {\n        Console.WriteLine(\"next\");\n    }\n}\nConsole.WriteLine(total);",
+                  "language": "csharp",
+                  "hint": {
+                    "pt-BR": "O finally roda em todas as voltas do laço.",
+                    "en": "The finally runs on every pass of the loop."
+                  },
+                  "explanation": {
+                    "pt-BR": "Em cada volta roda o `try` (ou o `catch`, para \"abc\") e depois o `finally`. \"abc\" lança antes de somar, então o total é 12 + 7 = 19.",
+                    "en": "On each pass the `try` runs (or the `catch`, for \"abc\") and then the `finally`. \"abc\" throws before adding, so the total is 12 + 7 = 19."
+                  },
+                  "variants": [
+                    {
+                      "id": "csharp-ex-try-output-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "csharp-comp-excecoes",
+                      "prompt": {
+                        "pt-BR": "O que este programa imprime?",
+                        "en": "What does this program print?"
+                      },
+                      "code": "Console.WriteLine(Check(5));\nConsole.WriteLine(Check(-1));\n\nstatic string Check(int n)\n{\n    try\n    {\n        if (n < 0) throw new ArgumentException(\"negative\");\n        return \"positive\";\n    }\n    catch (ArgumentException ex)\n    {\n        return \"error \" + ex.Message;\n    }\n    finally\n    {\n        Console.WriteLine(\"finally\");\n    }\n}",
+                      "language": "csharp",
+                      "explanation": {
+                        "pt-BR": "O `finally` roda dentro de `Check`, antes de o valor chegar ao `Console.WriteLine` de fora. Por isso \"finally\" aparece antes de cada resultado: primeiro \"positive\", depois \"error negative\".",
+                        "en": "The `finally` runs inside `Check`, before the value reaches the outer `Console.WriteLine`. That is why \"finally\" appears before each result: first \"positive\", then \"error negative\"."
+                      },
+                      "accept": [
+                        "finally\npositive\nfinally\nerror negative"
+                      ]
+                    }
+                  ],
+                  "accept": [
+                    "ok 12\nnext\nbad abc\nnext\nok 7\nnext\n19"
+                  ]
+                },
+                {
+                  "id": "csharp-ex-catch-ordem",
+                  "type": "multiple_choice",
+                  "difficulty": 2,
+                  "competency": "csharp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "Este trecho não compila. Por quê?",
+                    "en": "This snippet does not compile. Why?"
+                  },
+                  "code": "try\n{\n    int n = int.Parse(text);\n}\ncatch (Exception)\n{\n    Console.WriteLine(\"error\");\n}\ncatch (FormatException)\n{\n    Console.WriteLine(\"bad format\");\n}",
+                  "language": "csharp",
+                  "explanation": {
+                    "pt-BR": "`FormatException` deriva de `Exception`, então o primeiro `catch` já captura tudo e o segundo nunca seria alcançado. O compilador C# recusa isso (erro CS0160). A solução é colocar `catch (FormatException)` antes de `catch (Exception)`.",
+                    "en": "`FormatException` derives from `Exception`, so the first `catch` already catches everything and the second would never be reached. The C# compiler rejects this (error CS0160). The fix is to put `catch (FormatException)` before `catch (Exception)`."
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": {
+                        "pt-BR": "O catch de Exception vem antes e já captura FormatException, tornando o segundo bloco inalcançável",
+                        "en": "The Exception catch comes first and already catches FormatException, making the second block unreachable"
+                      }
+                    },
+                    {
+                      "id": "b",
+                      "text": {
+                        "pt-BR": "Todo try precisa de um finally",
+                        "en": "Every try needs a finally"
+                      },
+                      "feedback": {
+                        "pt-BR": "O `finally` é opcional; basta um `catch` ou um `finally`.",
+                        "en": "`finally` is optional; one `catch` or one `finally` is enough."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "O catch precisa declarar uma variável, como ex",
+                        "en": "The catch must declare a variable, such as ex"
+                      },
+                      "feedback": {
+                        "pt-BR": "A variável é opcional: `catch (FormatException)` é válido.",
+                        "en": "The variable is optional: `catch (FormatException)` is valid."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": {
+                        "pt-BR": "Um try só pode ter um bloco catch",
+                        "en": "A try can only have one catch block"
+                      },
+                      "feedback": {
+                        "pt-BR": "Um `try` pode ter vários `catch`, desde que do mais específico ao mais geral.",
+                        "en": "A `try` can have several `catch` blocks, as long as they go from most specific to most general."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                },
+                {
+                  "id": "csharp-ex-tryparse-tf",
+                  "type": "true_false",
+                  "difficulty": 2,
+                  "competency": "csharp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "Para validar números digitados pelo usuário, em que entradas inválidas são comuns, `int.TryParse` costuma ser melhor escolha do que `int.Parse` dentro de um try/catch.",
+                    "en": "To validate numbers typed by the user, where invalid input is common, `int.TryParse` is usually a better choice than `int.Parse` inside a try/catch."
+                  },
+                  "explanation": {
+                    "pt-BR": "Verdadeiro. Entrada inválida do usuário é um caso esperado, não excepcional. `TryParse` devolve `false` sem o custo de criar e lançar uma exceção, e o código fica mais direto.",
+                    "en": "True. Invalid user input is an expected case, not an exceptional one. `TryParse` returns `false` without the cost of creating and throwing an exception, and the code is more straightforward."
+                  },
+                  "answer": true
+                }
+              ]
+            },
+            {
+              "id": "csharp-excecoes-proprias",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Lançar e criar exceções",
+                "en": "Throwing and creating exceptions"
+              },
+              "objective": {
+                "pt-BR": "Lançar a exceção padrão adequada para cada erro, criar exceções próprias e relançar sem perder o rastreamento de pilha.",
+                "en": "Throw the right standard exception for each error, create custom exceptions and rethrow without losing the stack trace."
+              },
+              "minutes": 9,
+              "competencies": [
+                "csharp-comp-excecoes",
+                "csharp-comp-classes"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Para sinalizar um problema, crie a exceção e lance: `throw new ArgumentException(\"mensagem\");`. Escolha o tipo que descreve o erro:\n\n- `ArgumentNullException`: recebeu `null` onde não podia;\n- `ArgumentOutOfRangeException`: valor fora do intervalo permitido;\n- `ArgumentException`: outro problema com um argumento;\n- `InvalidOperationException`: a operação não faz sentido no estado atual do objeto.\n\nO .NET 8 tem atalhos para essas verificações no início do método (as *guard clauses*): `ArgumentNullException.ThrowIfNull(x)` e `ArgumentOutOfRangeException.ThrowIfNegativeOrZero(valor)`.\n\nPara erros do seu domínio, crie uma classe que herde de `Exception`, com nome terminado em `Exception`, e repasse a mensagem com `: base(mensagem)`. Ela pode ter propriedades extras.\n\nPara registrar um erro e deixá-lo seguir, use `throw;` sozinho dentro do `catch`: ele relança a mesma exceção e preserva o rastreamento de pilha. `throw ex;` reinicia esse rastreamento e esconde onde o erro começou.",
+                    "en": "To signal a problem, create the exception and throw it: `throw new ArgumentException(\"message\");`. Pick the type that describes the error:\n\n- `ArgumentNullException`: got `null` where it was not allowed;\n- `ArgumentOutOfRangeException`: a value outside the allowed range;\n- `ArgumentException`: some other problem with an argument;\n- `InvalidOperationException`: the operation makes no sense in the object's current state.\n\n.NET 8 has shortcuts for these checks at the start of a method (guard clauses): `ArgumentNullException.ThrowIfNull(x)` and `ArgumentOutOfRangeException.ThrowIfNegativeOrZero(value)`.\n\nFor errors in your own domain, create a class that inherits from `Exception`, with a name ending in `Exception`, and pass the message along with `: base(message)`. It can have extra properties.\n\nTo log an error and let it continue, use a bare `throw;` inside the `catch`: it rethrows the same exception and keeps the stack trace. `throw ex;` resets that trace and hides where the error started."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "csharp",
+                  "code": "var account = new Account(100);\n\nforeach (int amount in new[] { 30, -5, 500 })\n{\n    try\n    {\n        account.Withdraw(amount);\n        Console.WriteLine($\"ok, balance {account.Balance}\");\n    }\n    catch (InsufficientFundsException ex)\n    {\n        Console.WriteLine($\"{ex.Message} (missing {ex.Missing})\");\n    }\n    catch (ArgumentException ex)\n    {\n        Console.WriteLine($\"invalid: {ex.ParamName}\");\n    }\n}\n\nclass Account(int balance)\n{\n    public int Balance { get; private set; } = balance;\n\n    public void Withdraw(int amount)\n    {\n        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(amount);   // guard clause\n        if (amount > Balance)\n            throw new InsufficientFundsException(amount - Balance);\n        Balance -= amount;\n    }\n}\n\nclass InsufficientFundsException : Exception\n{\n    public int Missing { get; }\n\n    public InsufficientFundsException(int missing) : base(\"insufficient funds\")\n    {\n        Missing = missing;\n    }\n}",
+                  "caption": {
+                    "pt-BR": "Saída: ok, balance 70; invalid: amount; insufficient funds (missing 430). ArgumentOutOfRangeException é capturada pelo catch de ArgumentException, sua classe base.",
+                    "en": "Output: ok, balance 70; invalid: amount; insufficient funds (missing 430). ArgumentOutOfRangeException is caught by the ArgumentException catch, its base class."
+                  }
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Escolher o tipo da exceção é como preencher o campo \"motivo\" de uma devolução na loja: \"produto com defeito\" e \"tamanho errado\" levam a soluções diferentes. Uma exceção genérica é um formulário em branco: quem recebe não sabe o que fazer com ela.",
+                    "en": "Choosing the exception type is like filling in the \"reason\" field when returning an item to a store: \"defective product\" and \"wrong size\" lead to different solutions. A generic exception is a blank form: whoever receives it does not know what to do with it."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Valide os argumentos logo no início do método e lance antes de alterar qualquer estado. Assim, quando a exceção acontece, o objeto continua consistente.",
+                    "en": "Validate arguments right at the start of the method and throw before changing any state. That way, when the exception happens, the object is still consistent."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "csharp-ex-excecao-match",
+                  "type": "match",
+                  "difficulty": 1,
+                  "competency": "csharp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "Associe cada exceção à situação em que ela deve ser lançada.",
+                    "en": "Match each exception to the situation in which it should be thrown."
+                  },
+                  "explanation": {
+                    "pt-BR": "Cada tipo conta a quem captura o que deu errado: argumento nulo, valor fora do intervalo, operação inválida para o estado atual ou texto em formato inválido.",
+                    "en": "Each type tells whoever catches it what went wrong: a null argument, a value out of range, an operation invalid for the current state or text in an invalid format."
+                  },
+                  "left": [
+                    {
+                      "id": "a",
+                      "text": "ArgumentNullException"
+                    },
+                    {
+                      "id": "b",
+                      "text": "ArgumentOutOfRangeException"
+                    },
+                    {
+                      "id": "c",
+                      "text": "InvalidOperationException"
+                    },
+                    {
+                      "id": "d",
+                      "text": "FormatException"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "x",
+                      "text": {
+                        "pt-BR": "Um parâmetro obrigatório chegou como null",
+                        "en": "A required parameter arrived as null"
+                      }
+                    },
+                    {
+                      "id": "y",
+                      "text": {
+                        "pt-BR": "Idade informada como -3",
+                        "en": "Age given as -3"
+                      }
+                    },
+                    {
+                      "id": "z",
+                      "text": {
+                        "pt-BR": "Sacar de uma conta que já foi encerrada",
+                        "en": "Withdrawing from an account that has already been closed"
+                      }
+                    },
+                    {
+                      "id": "w",
+                      "text": {
+                        "pt-BR": "Converter \"12a\" em número",
+                        "en": "Converting \"12a\" into a number"
+                      }
+                    }
+                  ],
+                  "answer": {
+                    "a": "x",
+                    "b": "y",
+                    "c": "z",
+                    "d": "w"
+                  }
+                },
+                {
+                  "id": "csharp-ex-throw-sintaxe",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "csharp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "Qual linha lança corretamente uma exceção quando `quantity` é negativa?",
+                    "en": "Which line correctly throws an exception when `quantity` is negative?"
+                  },
+                  "explanation": {
+                    "pt-BR": "A exceção é um objeto criado com `new` e lançado com `throw`. `nameof(quantity)` informa qual parâmetro causou o problema sem escrever o nome à mão.",
+                    "en": "The exception is an object created with `new` and thrown with `throw`. `nameof(quantity)` tells which parameter caused the problem without typing the name by hand."
+                  },
+                  "variants": [
+                    {
+                      "id": "csharp-ex-throw-sintaxe-v1",
+                      "type": "true_false",
+                      "difficulty": 1,
+                      "competency": "csharp-comp-excecoes",
+                      "prompt": {
+                        "pt-BR": "Em C#, só é possível lançar objetos de classes derivadas de `System.Exception`.",
+                        "en": "In C#, you can only throw objects of classes derived from `System.Exception`."
+                      },
+                      "explanation": {
+                        "pt-BR": "Verdadeiro. Ao contrário do C++, C# não permite lançar strings ou números: `throw \"erro\";` não compila.",
+                        "en": "True. Unlike C++, C# does not allow throwing strings or numbers: `throw \"error\";` does not compile."
+                      },
+                      "answer": true
+                    }
+                  ],
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "if (quantity < 0) throw new ArgumentOutOfRangeException(nameof(quantity));"
+                    },
+                    {
+                      "id": "b",
+                      "text": "if (quantity < 0) throw ArgumentOutOfRangeException(nameof(quantity));",
+                      "feedback": {
+                        "pt-BR": "Falta o `new`: sem ele, o compilador trata o nome como uma chamada de método inexistente.",
+                        "en": "The `new` is missing: without it, the compiler treats the name as a call to a method that does not exist."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "if (quantity < 0) return new ArgumentOutOfRangeException(nameof(quantity));",
+                      "feedback": {
+                        "pt-BR": "`return` devolve o objeto como valor (e nem compilaria num método `void`); nada é lançado.",
+                        "en": "`return` hands the object back as a value (and would not even compile in a `void` method); nothing is thrown."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "if (quantity < 0) throw \"negative quantity\";",
+                      "feedback": {
+                        "pt-BR": "Em C#, só objetos derivados de `Exception` podem ser lançados.",
+                        "en": "In C#, only objects derived from `Exception` can be thrown."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                },
+                {
+                  "id": "csharp-ex-propria-fill",
+                  "type": "fill_blank",
+                  "difficulty": 2,
+                  "competency": "csharp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "Complete a exceção própria, repassando a mensagem para a classe base.",
+                    "en": "Complete the custom exception, passing the message to the base class."
+                  },
+                  "code": "class InsufficientFundsException : ___\n{\n    public InsufficientFundsException(string message)\n        : ___(message) { }\n}",
+                  "language": "csharp",
+                  "explanation": {
+                    "pt-BR": "A classe herda de `Exception` e chama o construtor da base com `: base(message)`, para que `Message` devolva o texto informado.",
+                    "en": "The class inherits from `Exception` and calls the base constructor with `: base(message)`, so that `Message` returns the given text."
+                  },
+                  "variants": [
+                    {
+                      "id": "csharp-ex-propria-fill-v1",
+                      "type": "fill_blank",
+                      "difficulty": 2,
+                      "competency": "csharp-comp-excecoes",
+                      "prompt": {
+                        "pt-BR": "Complete o filtro para que este `catch` só trate as exceções cuja mensagem começa com \"closed\".",
+                        "en": "Complete the filter so that this `catch` only handles exceptions whose message starts with \"closed\"."
+                      },
+                      "code": "catch (InvalidOperationException ex) ___ (ex.Message.StartsWith(\"closed\"))\n{\n    Console.WriteLine(\"account is closed\");\n}",
+                      "language": "csharp",
+                      "explanation": {
+                        "pt-BR": "Um filtro `when (condição)` faz o `catch` valer só quando a condição é verdadeira; caso contrário, a exceção segue procurando outro bloco.",
+                        "en": "A `when (condition)` filter makes the `catch` apply only when the condition is true; otherwise, the exception keeps looking for another block."
+                      },
+                      "blanks": [
+                        {
+                          "accept": [
+                            "when"
+                          ],
+                          "caseSensitive": true
+                        }
+                      ]
+                    }
+                  ],
+                  "blanks": [
+                    {
+                      "accept": [
+                        "Exception",
+                        "System.Exception"
+                      ],
+                      "caseSensitive": true
+                    },
+                    {
+                      "accept": [
+                        "base"
+                      ],
+                      "caseSensitive": true
+                    }
+                  ]
+                },
+                {
+                  "id": "csharp-ex-propria-output",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "csharp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "O que este programa imprime?",
+                    "en": "What does this program print?"
+                  },
+                  "code": "var acc = new Account(100);\nint[] withdrawals = [30, 200, 70, 1];\nforeach (int w in withdrawals)\n{\n    try\n    {\n        acc.Withdraw(w);\n        Console.WriteLine($\"ok {acc.Balance}\");\n    }\n    catch (InsufficientFundsException ex)\n    {\n        Console.WriteLine(ex.Message);\n    }\n}\n\nclass Account(int balance)\n{\n    public int Balance { get; private set; } = balance;\n\n    public void Withdraw(int amount)\n    {\n        if (amount > Balance)\n            throw new InsufficientFundsException($\"missing {amount - Balance}\");\n        Balance -= amount;\n    }\n}\n\nclass InsufficientFundsException(string message) : Exception(message) { }",
+                  "language": "csharp",
+                  "explanation": {
+                    "pt-BR": "100 - 30 = 70. Sacar 200 de 70 lança com \"missing 130\" e o saldo não muda. Sacar 70 zera a conta. Sacar 1 de 0 lança com \"missing 1\".",
+                    "en": "100 - 30 = 70. Withdrawing 200 from 70 throws with \"missing 130\" and the balance does not change. Withdrawing 70 empties the account. Withdrawing 1 from 0 throws with \"missing 1\"."
+                  },
+                  "variants": [
+                    {
+                      "id": "csharp-ex-propria-output-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "csharp-comp-excecoes",
+                      "prompt": {
+                        "pt-BR": "O que este programa imprime?",
+                        "en": "What does this program print?"
+                      },
+                      "code": "foreach (int q in new[] { 3, -2, 0 })\n{\n    try\n    {\n        Console.WriteLine(Reserve(q));\n    }\n    catch (ArgumentException ex)\n    {\n        Console.WriteLine(ex.GetType().Name);\n    }\n}\n\nstatic string Reserve(int q)\n{\n    if (q < 0) throw new ArgumentOutOfRangeException(nameof(q));\n    if (q == 0) throw new ArgumentException(\"zero\");\n    return $\"reserved {q}\";\n}",
+                      "language": "csharp",
+                      "explanation": {
+                        "pt-BR": "3 é válido. -2 lança `ArgumentOutOfRangeException`, que deriva de `ArgumentException` e por isso cai no mesmo `catch`; `GetType().Name` mostra o tipo real. 0 lança `ArgumentException`.",
+                        "en": "3 is valid. -2 throws `ArgumentOutOfRangeException`, which derives from `ArgumentException` and so falls into the same `catch`; `GetType().Name` shows the real type. 0 throws `ArgumentException`."
+                      },
+                      "accept": [
+                        "reserved 3\nArgumentOutOfRangeException\nArgumentException"
+                      ]
+                    }
+                  ],
+                  "accept": [
+                    "ok 70\nmissing 130\nok 0\nmissing 1"
+                  ]
+                },
+                {
+                  "id": "csharp-ex-relancar-debug",
+                  "type": "debug",
+                  "difficulty": 3,
+                  "competency": "csharp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "Este código registra o erro e o repassa, mas o rastreamento de pilha passa a apontar para o `catch`, escondendo onde o erro começou. Encontre a linha com o erro.",
+                    "en": "This code logs the error and passes it on, but the stack trace now points to the `catch`, hiding where the error started. Find the line with the error."
+                  },
+                  "code": "try\n{\n    SaveOrder(order);\n}\ncatch (Exception ex)\n{\n    logger.Log(ex);\n    throw ex;\n}",
+                  "language": "csharp",
+                  "explanation": {
+                    "pt-BR": "`throw ex;` relança o objeto como se o erro tivesse nascido ali, reiniciando o rastreamento de pilha. `throw;` sozinho relança a mesma exceção com o rastreamento original.",
+                    "en": "`throw ex;` rethrows the object as if the error had started there, resetting the stack trace. A bare `throw;` rethrows the same exception with the original trace."
+                  },
+                  "bugLine": 8,
+                  "variants": [
+                    {
+                      "id": "csharp-ex-relancar-debug-v1",
+                      "type": "debug",
+                      "difficulty": 3,
+                      "competency": "csharp-comp-excecoes",
+                      "prompt": {
+                        "pt-BR": "A mensagem desta exceção aparece como \"order {id} not found\", literalmente, em vez de mostrar o número do pedido. Encontre a linha com o erro.",
+                        "en": "This exception's message shows up as \"order {id} not found\", literally, instead of showing the order number. Find the line with the error."
+                      },
+                      "code": "class OrderNotFoundException : Exception\n{\n    public OrderNotFoundException(int id)\n        : base(\"order {id} not found\") { }\n}",
+                      "language": "csharp",
+                      "explanation": {
+                        "pt-BR": "Sem o `$`, a string não é interpolada e `{id}` fica como texto. Com `$\"order {id} not found\"`, o valor de `id` entra na mensagem.",
+                        "en": "Without the `$`, the string is not interpolated and `{id}` stays as plain text. With `$\"order {id} not found\"`, the value of `id` goes into the message."
+                      },
+                      "bugLine": 4,
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "        : base($\"order {id} not found\") { }"
+                        },
+                        {
+                          "id": "b",
+                          "text": "        : base(\"order \" + \"id\" + \" not found\") { }",
+                          "feedback": {
+                            "pt-BR": "`\"id\"` entre aspas é o texto \"id\", não o valor da variável.",
+                            "en": "`\"id\"` in quotes is the text \"id\", not the variable's value."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "        : this(\"order {id} not found\") { }",
+                          "feedback": {
+                            "pt-BR": "`this(...)` chamaria outro construtor desta classe, que não existe, e a string continuaria sem interpolação.",
+                            "en": "`this(...)` would call another constructor of this class, which does not exist, and the string would still not be interpolated."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ],
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "    throw;"
+                    },
+                    {
+                      "id": "b",
+                      "text": "    throw new Exception();",
+                      "feedback": {
+                        "pt-BR": "Cria outra exceção, perdendo o tipo, a mensagem e o rastreamento originais.",
+                        "en": "It creates a different exception, losing the original type, message and trace."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "    return;",
+                      "feedback": {
+                        "pt-BR": "Isso engole o erro: quem chamou acha que o pedido foi salvo.",
+                        "en": "This swallows the error: the caller thinks the order was saved."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                }
+              ]
+            },
+            {
+              "id": "csharp-recursos-using",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "using, IDisposable e erros na prática",
+                "en": "using, IDisposable and errors in practice"
+              },
+              "objective": {
+                "pt-BR": "Liberar recursos com using mesmo quando há exceções e organizar o tratamento de erros de um programa que processa dados reais.",
+                "en": "Release resources with using even when exceptions happen and organize the error handling of a program that processes real data."
+              },
+              "minutes": 10,
+              "competencies": [
+                "csharp-comp-excecoes"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Arquivos, conexões de banco e sockets são **recursos** que precisam ser devolvidos ao sistema assim que deixam de ser usados. Classes desse tipo implementam a interface `IDisposable`, cujo método `Dispose()` faz a liberação.\n\nA instrução `using` chama `Dispose()` automaticamente:\n\n- forma de bloco: `using (var r = new Recurso()) { ... }`, liberado ao fechar o bloco;\n- declaração: `using var r = new Recurso();`, liberado no fim do escopo atual.\n\nNos bastidores, o compilador gera um `try/finally`, então o `Dispose()` roda **mesmo quando uma exceção é lançada**, e antes de qualquer `catch` externo. Vários recursos são liberados na ordem inversa da criação.\n\nNa prática: valide a entrada nas bordas do programa, use `TryParse` quando erro de digitação for comum, lance exceções quando uma regra for quebrada e capture onde dá para fazer algo útil. Nunca deixe um `catch` vazio: ele esconde o erro.",
+                    "en": "Files, database connections and sockets are **resources** that must be handed back to the system as soon as they are no longer needed. Classes like these implement the `IDisposable` interface, whose `Dispose()` method does the cleanup.\n\nThe `using` statement calls `Dispose()` automatically:\n\n- block form: `using (var r = new Resource()) { ... }`, released when the block closes;\n- declaration: `using var r = new Resource();`, released at the end of the current scope.\n\nBehind the scenes, the compiler generates a `try/finally`, so `Dispose()` runs **even when an exception is thrown**, and before any outer `catch`. Several resources are released in reverse order of creation.\n\nIn practice: validate input at the edges of the program, use `TryParse` when typos are common, throw exceptions when a rule is broken and catch where you can do something useful. Never leave a `catch` empty: it hides the error."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "csharp",
+                  "code": "using (var db = new Resource(\"database\"))\n{\n    using var cache = new Resource(\"cache\");   // using declaration\n    Console.WriteLine(\"working\");\n}   // cache is disposed first, then database\nConsole.WriteLine(\"done\");\n\nclass Resource : IDisposable\n{\n    private readonly string _name;\n\n    public Resource(string name)\n    {\n        _name = name;\n        Console.WriteLine($\"open {_name}\");\n    }\n\n    public void Dispose() => Console.WriteLine($\"close {_name}\");\n}",
+                  "caption": {
+                    "pt-BR": "Saída: open database, open cache, working, close cache, close database, done.",
+                    "en": "Output: open database, open cache, working, close cache, close database, done."
+                  }
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "`using` é como um carrinho de supermercado com trava de moeda: não importa se a compra foi tranquila ou se você saiu correndo por causa de um imprevisto, o carrinho volta para a fila e a moeda volta para você.",
+                    "en": "`using` is like a supermarket cart with a coin lock: whether the shopping went smoothly or you had to rush out because of something unexpected, the cart goes back to the line and you get your coin back."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Sempre que criar um objeto que implementa `IDisposable` (como `StreamReader`, `HttpClient` de curta duração ou uma conexão), pergunte-se onde ele será liberado. Na maioria dos casos, a resposta é um `using var` na mesma linha.",
+                    "en": "Whenever you create an object that implements `IDisposable` (such as `StreamReader`, a short-lived `HttpClient` or a connection), ask yourself where it will be released. In most cases, the answer is a `using var` on the same line."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "csharp-ex-using-garante",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "csharp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "O que `using var reader = new StreamReader(\"data.txt\");` garante?",
+                    "en": "What does `using var reader = new StreamReader(\"data.txt\");` guarantee?"
+                  },
+                  "explanation": {
+                    "pt-BR": "`using` garante a chamada de `Dispose()` no fim do escopo, com ou sem exceção. Ele não muda como o arquivo é lido nem esconde erros.",
+                    "en": "`using` guarantees that `Dispose()` is called at the end of the scope, with or without an exception. It does not change how the file is read and does not hide errors."
+                  },
+                  "variants": [
+                    {
+                      "id": "csharp-ex-using-garante-v1",
+                      "type": "true_false",
+                      "difficulty": 1,
+                      "competency": "csharp-comp-excecoes",
+                      "prompt": {
+                        "pt-BR": "`using var` só chama `Dispose()` se nenhuma exceção acontecer dentro do escopo.",
+                        "en": "`using var` only calls `Dispose()` if no exception happens inside the scope."
+                      },
+                      "explanation": {
+                        "pt-BR": "Falso. O compilador transforma o `using` em `try/finally`, então `Dispose()` é chamado também quando uma exceção é lançada.",
+                        "en": "False. The compiler turns `using` into `try/finally`, so `Dispose()` is also called when an exception is thrown."
+                      },
+                      "answer": false
+                    }
+                  ],
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": {
+                        "pt-BR": "Que Dispose() será chamado no fim do escopo, mesmo se houver exceção",
+                        "en": "That Dispose() will be called at the end of the scope, even if there is an exception"
+                      }
+                    },
+                    {
+                      "id": "b",
+                      "text": {
+                        "pt-BR": "Que o arquivo inteiro é carregado na memória",
+                        "en": "That the whole file is loaded into memory"
+                      },
+                      "feedback": {
+                        "pt-BR": "`using` não altera a leitura; ele só cuida da liberação.",
+                        "en": "`using` does not change the reading; it only takes care of the release."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "Que exceções dentro do escopo são ignoradas",
+                        "en": "That exceptions inside the scope are ignored"
+                      },
+                      "feedback": {
+                        "pt-BR": "As exceções continuam subindo normalmente; o `using` apenas libera o recurso no caminho.",
+                        "en": "Exceptions keep propagating normally; `using` just releases the resource on the way."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": {
+                        "pt-BR": "Que o arquivo é apagado depois do uso",
+                        "en": "That the file is deleted after use"
+                      },
+                      "feedback": {
+                        "pt-BR": "Liberar o recurso fecha o arquivo, sem apagá-lo.",
+                        "en": "Releasing the resource closes the file without deleting it."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                },
+                {
+                  "id": "csharp-ex-dispose-ordem",
+                  "type": "order",
+                  "difficulty": 2,
+                  "competency": "csharp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "Ordene as mensagens na ordem em que este programa as imprime. `Resource` imprime \"open\" no construtor e \"close\" no `Dispose()`.",
+                    "en": "Order the messages in the order this program prints them. `Resource` prints \"open\" in its constructor and \"close\" in `Dispose()`."
+                  },
+                  "code": "try\n{\n    using var a = new Resource(\"A\");\n    using var b = new Resource(\"B\");\n    throw new InvalidOperationException(\"boom\");\n}\ncatch (InvalidOperationException ex)\n{\n    Console.WriteLine($\"error: {ex.Message}\");\n}",
+                  "language": "csharp",
+                  "explanation": {
+                    "pt-BR": "Os recursos abrem na ordem A, B. Quando a exceção sai do escopo do `try`, eles são liberados na ordem inversa (B, depois A) e só então o `catch` imprime a mensagem.",
+                    "en": "The resources open in the order A, B. When the exception leaves the `try` scope, they are released in reverse order (B, then A) and only then does the `catch` print the message."
+                  },
+                  "items": [
+                    {
+                      "id": "i1",
+                      "text": "open A"
+                    },
+                    {
+                      "id": "i2",
+                      "text": "open B"
+                    },
+                    {
+                      "id": "i3",
+                      "text": "close B"
+                    },
+                    {
+                      "id": "i4",
+                      "text": "close A"
+                    },
+                    {
+                      "id": "i5",
+                      "text": "error: boom"
+                    }
+                  ],
+                  "answer": [
+                    "i1",
+                    "i2",
+                    "i3",
+                    "i4",
+                    "i5"
+                  ]
+                },
+                {
+                  "id": "csharp-ex-using-output",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "csharp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "O que este programa imprime?",
+                    "en": "What does this program print?"
+                  },
+                  "code": "Console.WriteLine(Load());\n\nstatic string Load()\n{\n    using var conn = new Resource(\"conn\");\n    Console.WriteLine(\"query\");\n    return \"rows\";\n}\n\nclass Resource : IDisposable\n{\n    private readonly string _name;\n\n    public Resource(string name)\n    {\n        _name = name;\n        Console.WriteLine($\"open {_name}\");\n    }\n\n    public void Dispose() => Console.WriteLine($\"close {_name}\");\n}",
+                  "language": "csharp",
+                  "hint": {
+                    "pt-BR": "O valor de retorno só chega ao Console.WriteLine de fora depois que o método termina.",
+                    "en": "The return value only reaches the outer Console.WriteLine after the method finishes."
+                  },
+                  "explanation": {
+                    "pt-BR": "O recurso abre, a consulta roda e o `return` guarda \"rows\". Ao sair do método, `Dispose()` imprime \"close conn\". Só depois o `Console.WriteLine` de fora imprime \"rows\".",
+                    "en": "The resource opens, the query runs and `return` stores \"rows\". When leaving the method, `Dispose()` prints \"close conn\". Only then does the outer `Console.WriteLine` print \"rows\"."
+                  },
+                  "variants": [
+                    {
+                      "id": "csharp-ex-using-output-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "csharp-comp-excecoes",
+                      "prompt": {
+                        "pt-BR": "O que este programa imprime?",
+                        "en": "What does this program print?"
+                      },
+                      "code": "try\n{\n    using var r = new Resource(\"r\");\n    throw new FormatException(\"bad data\");\n}\ncatch (FormatException ex)\n{\n    Console.WriteLine(ex.Message);\n}\nfinally\n{\n    Console.WriteLine(\"finally\");\n}\n\nclass Resource : IDisposable\n{\n    private readonly string _name;\n\n    public Resource(string name)\n    {\n        _name = name;\n        Console.WriteLine($\"open {_name}\");\n    }\n\n    public void Dispose() => Console.WriteLine($\"close {_name}\");\n}",
+                      "language": "csharp",
+                      "explanation": {
+                        "pt-BR": "O `using` libera o recurso ao sair do escopo do `try`, antes do `catch`. Depois roda o `catch` e, por fim, o `finally`.",
+                        "en": "The `using` releases the resource when leaving the `try` scope, before the `catch`. Then the `catch` runs and, finally, the `finally`."
+                      },
+                      "accept": [
+                        "open r\nclose r\nbad data\nfinally"
+                      ]
+                    }
+                  ],
+                  "accept": [
+                    "open conn\nquery\nclose conn\nrows"
+                  ]
+                },
+                {
+                  "id": "csharp-ex-catch-vazio",
+                  "type": "true_false",
+                  "difficulty": 2,
+                  "competency": "csharp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "Envolver o código em `try { ... } catch (Exception) { }`, com o `catch` vazio, é uma boa forma de deixar o programa mais estável.",
+                    "en": "Wrapping code in `try { ... } catch (Exception) { }`, with an empty `catch`, is a good way to make the program more stable."
+                  },
+                  "explanation": {
+                    "pt-BR": "Falso. O `catch` vazio engole qualquer erro: o programa segue em um estado possivelmente errado e ninguém fica sabendo. Trate o que souber tratar e deixe o resto subir até onde possa ser registrado.",
+                    "en": "False. An empty `catch` swallows any error: the program carries on in a possibly wrong state and nobody finds out. Handle what you know how to handle and let the rest propagate to where it can be logged."
+                  },
+                  "answer": false
+                },
+                {
+                  "id": "csharp-ex-importar-cadastro",
+                  "type": "code",
+                  "difficulty": 3,
+                  "competency": "csharp-comp-excecoes",
+                  "prompt": {
+                    "pt-BR": "**Desafio: importação de cadastro.** Uma academia recebe uma planilha exportada como texto, com uma pessoa por linha no formato `nome,idade`. Escreva o importador.\n\nLeia as linhas da entrada padrão até o fim, ignorando linhas em branco. Implemente `Parse`, que confere nesta ordem e lança:\n\n1. `FormatException` se a linha não tiver exatamente 2 campos separados por vírgula;\n2. `ArgumentException` se o nome, sem espaços nas pontas, estiver vazio;\n3. `FormatException` se a idade não for um número inteiro;\n4. `ArgumentOutOfRangeException` se a idade estiver fora de 0 a 130.\n\nPara cada linha, imprima `ok: <nome> (<idade>)` ou `error: format`, `error: name` ou `error: age`, conforme a exceção. No fim, imprima `total: <válidas>/<lidas>`.\n\nExemplo de entrada: `Ana,30`, `Bruno,abc`, `Carla,200`. Saída: `ok: Ana (30)`, `error: format`, `error: age` e `total: 1/3`.",
+                    "en": "**Challenge: member import.** A gym receives a spreadsheet exported as text, with one person per line in the format `name,age`. Write the importer.\n\nRead the lines from standard input until the end, ignoring blank lines. Implement `Parse`, which checks in this order and throws:\n\n1. `FormatException` if the line does not have exactly 2 comma-separated fields;\n2. `ArgumentException` if the name, trimmed, is empty;\n3. `FormatException` if the age is not an integer;\n4. `ArgumentOutOfRangeException` if the age is outside 0 to 130.\n\nFor each line, print `ok: <name> (<age>)` or `error: format`, `error: name` or `error: age`, according to the exception. At the end, print `total: <valid>/<read>`.\n\nSample input: `Ana,30`, `Bruno,abc`, `Carla,200`. Output: `ok: Ana (30)`, `error: format`, `error: age` and `total: 1/3`."
+                  },
+                  "hint": {
+                    "pt-BR": "`ArgumentOutOfRangeException` deriva de `ArgumentException`. Em que ordem os blocos `catch` precisam aparecer?",
+                    "en": "`ArgumentOutOfRangeException` derives from `ArgumentException`. In what order must the `catch` blocks appear?"
+                  },
+                  "explanation": {
+                    "pt-BR": "`Parse` concentra as regras e lança uma exceção específica para cada problema; o laço decide a mensagem. Como `ArgumentOutOfRangeException` é uma `ArgumentException`, o `catch` dela precisa vir antes do `catch (ArgumentException)`, senão o código nem compila. O `try` dentro do laço faz uma linha ruim não interromper a importação das demais.",
+                    "en": "`Parse` holds the rules and throws a specific exception for each problem; the loop decides the message. Since `ArgumentOutOfRangeException` is an `ArgumentException`, its `catch` must come before `catch (ArgumentException)`, or the code will not even compile. The `try` inside the loop keeps a bad line from stopping the import of the others."
+                  },
+                  "language": "csharp",
+                  "starter": "int valid = 0, total = 0;\nwhile (Console.ReadLine() is string line)\n{\n    if (string.IsNullOrWhiteSpace(line)) continue;\n    total++;\n    // chame Parse dentro de um try e trate cada exceção\n    // (call Parse inside a try and handle each exception)\n    // seu código aqui (your code here)\n}\nConsole.WriteLine($\"total: {valid}/{total}\");\n\nstatic (string Name, int Age) Parse(string line)\n{\n    // seu código aqui (your code here)\n    throw new NotImplementedException();\n}",
+                  "tests": [
+                    {
+                      "stdin": "Ana,30\nBruno,abc\nCarla,200\n",
+                      "expected": "ok: Ana (30)\nerror: format\nerror: age\ntotal: 1/3"
+                    },
+                    {
+                      "stdin": "Davi,0\n,25\nEva;40\nFabio,130\n",
+                      "expected": "ok: Davi (0)\nerror: name\nerror: format\nok: Fabio (130)\ntotal: 2/4"
+                    },
+                    {
+                      "stdin": "Gil,-1\nHana,22,extra\nIvo,45\n",
+                      "expected": "error: age\nerror: format\nok: Ivo (45)\ntotal: 1/3"
+                    },
+                    {
+                      "stdin": "Joana Silva,28\n\nKai,131\n",
+                      "expected": "ok: Joana Silva (28)\nerror: age\ntotal: 1/2"
+                    }
+                  ],
+                  "alternative": {
+                    "id": "csharp-ex-importar-cadastro-alt",
+                    "type": "multiple_choice",
+                    "difficulty": 3,
+                    "competency": "csharp-comp-excecoes",
+                    "prompt": {
+                      "pt-BR": "`Parse` pode lançar `FormatException`, `ArgumentException` ou `ArgumentOutOfRangeException` (que deriva de `ArgumentException`). Qual sequência de blocos `catch` compila e imprime a mensagem certa para cada caso?",
+                      "en": "`Parse` may throw `FormatException`, `ArgumentException` or `ArgumentOutOfRangeException` (which derives from `ArgumentException`). Which sequence of `catch` blocks compiles and prints the right message for each case?"
+                    },
+                    "explanation": {
+                      "pt-BR": "A derivada `ArgumentOutOfRangeException` precisa vir antes da base `ArgumentException`. `FormatException` não tem relação com as outras duas, então pode ficar em qualquer posição.",
+                      "en": "The derived `ArgumentOutOfRangeException` must come before the base `ArgumentException`. `FormatException` is unrelated to the other two, so it can go in any position."
+                    },
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "catch (FormatException) { \"error: format\" } catch (ArgumentOutOfRangeException) { \"error: age\" } catch (ArgumentException) { \"error: name\" }"
+                      },
+                      {
+                        "id": "b",
+                        "text": "catch (FormatException) { \"error: format\" } catch (ArgumentException) { \"error: name\" } catch (ArgumentOutOfRangeException) { \"error: age\" }",
+                        "feedback": {
+                          "pt-BR": "O `catch (ArgumentException)` já captura `ArgumentOutOfRangeException`; o bloco seguinte fica inalcançável e o compilador recusa (CS0160).",
+                          "en": "The `catch (ArgumentException)` already catches `ArgumentOutOfRangeException`; the next block becomes unreachable and the compiler rejects it (CS0160)."
+                        }
+                      },
+                      {
+                        "id": "c",
+                        "text": "catch (Exception) { \"error: format\" } catch (ArgumentOutOfRangeException) { \"error: age\" } catch (ArgumentException) { \"error: name\" }",
+                        "feedback": {
+                          "pt-BR": "`catch (Exception)` primeiro captura tudo, e os outros blocos nem compilam.",
+                          "en": "`catch (Exception)` first catches everything, and the other blocks do not even compile."
+                        }
+                      }
+                    ],
+                    "answer": "a"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "finalAssessment": {
