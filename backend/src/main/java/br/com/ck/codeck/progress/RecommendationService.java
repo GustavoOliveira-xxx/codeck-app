@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 
 /**
  * Próxima sugestão por regras determinísticas, na ordem configurável:
@@ -28,7 +30,16 @@ public class RecommendationService {
     }
 
     public ObjectNode next(String learnerId) {
-        var prog = progress.forLearner(learnerId);
+        return next(learnerId, progress.forLearner(learnerId), () -> reviews.dueCount(learnerId), () -> enrolledIds(learnerId));
+    }
+
+    public List<String> enrolledIds(String learnerId) {
+        return db.sql("SELECT course_id FROM enrollments WHERE learner_id = ? ORDER BY last_activity_at DESC, course_id")
+                .param(learnerId).query(String.class).list();
+    }
+
+    public ObjectNode next(String learnerId, Map<String, ProgressService.LessonProgress> prog, IntSupplier dueCount,
+                           Supplier<List<String>> enrolledCourses) {
         // 1. Aula em andamento (mais recente).
         for (Map<String, Object> row : progress.inProgressLessons(learnerId)) {
             String courseId = (String) row.get("course_id");
@@ -41,7 +52,7 @@ public class RecommendationService {
             return lesson(c.get(), l.get(), "in_progress");
         }
         // 2. Revisões vencidas.
-        int due = reviews.dueCount(learnerId);
+        int due = dueCount.getAsInt();
         if (due > 0) {
             ObjectNode o = Json.object();
             o.put("type", "review");
@@ -51,7 +62,7 @@ public class RecommendationService {
             return o;
         }
         // 3. Próxima aula disponível nos cursos seguidos.
-        List<String> enrolled = db.sql("SELECT course_id FROM enrollments WHERE learner_id = ? ORDER BY last_activity_at DESC, course_id").param(learnerId).query(String.class).list();
+        List<String> enrolled = enrolledCourses.get();
         for (String courseId : enrolled) {
             Optional<CourseIndex> c = content.publishedCourse(courseId).filter(x -> !content.archived(x.id()));
             if (c.isEmpty()) continue;
