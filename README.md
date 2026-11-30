@@ -58,6 +58,7 @@ Defina `SPRING_PROFILES_ACTIVE=tidb` e `CODECK_DB_HOST`, `CODECK_DB_PORT`, `CODE
 
 ## Documentação
 
+- [docs/PUBLICAR.md](docs/PUBLICAR.md): publicar por HTTPS no plano gratuito do Render com o TiDB Cloud, backup e verificação de persistência, instalar no Android e no iPhone e o que funciona offline
 - [docs/AUTORIA.md](docs/AUTORIA.md): contrato JSON e fluxo rascunho, validação, prévia e publicação
 - [docs/OPERACAO.md](docs/OPERACAO.md): ambientes, variáveis, integrações (Google, Stripe, e-mail, Web Push), deploy, logs, backup e restauração
 - [docs/EXECUCAO.md](docs/EXECUCAO.md): matriz de execução por linguagem e limites do executor

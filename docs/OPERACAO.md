@@ -8,7 +8,9 @@
 | Integração | TiDB Cloud (`SPRING_PROFILES_ACTIVE=tidb`) ou TiDB local (`docker compose up`) | Caixa de saída | Gateway local ou Stripe Sandbox | Docker local | variáveis de `.env.example` |
 | Produção | TiDB Cloud (`tidb,prod`) | SMTP do provedor aprovado | Stripe Sandbox (somente `sk_test_`) | VM dedicada | imagem `Dockerfile` |
 
-Configurações e dados ficam separados por ambiente. O perfil `prod` força cookies `Secure`, desliga contas fictícias e exige `CODECK_EXECUTOR_TOKEN` e `CODECK_PUBLIC_URL`.
+Configurações e dados ficam separados por ambiente. O perfil `prod` força cookies `Secure`, desliga contas fictícias e a rota `/api/dev/outbox`, e exige `CODECK_EXECUTOR_TOKEN`. O endereço público vem de `CODECK_PUBLIC_URL` ou, no Render, de `RENDER_EXTERNAL_URL`.
+
+A primeira versão publicada segue [PUBLICAR.md](PUBLICAR.md): Render gratuito pelo blueprint `render.yaml`, TiDB Cloud existente e `CODECK_REQUIRE_EMAIL_VERIFICATION=false` enquanto não houver provedor de e-mail (a conta entra direto; "Esqueci minha senha" só funciona depois de configurar o SMTP).
 
 ## Variáveis
 
@@ -22,7 +24,7 @@ Proposta inicial a validar com o proprietário (custo recorrente zero):
 
 | Peça | Proposta | Pontos a confirmar antes de escolher |
 |---|---|---|
-| API + frontend | Render (Web Service, plano gratuito, imagem `Dockerfile`) | O plano gratuito suspende após inatividade (partida a frio de dezenas de segundos), tem horas mensais limitadas e é descrito pelo próprio Render como opção de teste e prévia; confirmar cotas vigentes, saída para o TiDB, HTTPS e domínio |
+| API + frontend | Render (Web Service, plano gratuito, imagem `Dockerfile`; adotado na primeira versão, ver `render.yaml`) | O plano gratuito suspende após inatividade (partida a frio de dezenas de segundos), tem horas mensais limitadas e é descrito pelo próprio Render como opção de teste e prévia; confirmar cotas vigentes, saída para o TiDB, HTTPS e domínio |
 | Ativos estáticos (opcional) | Cloudflare Pages | Proxy `/api` para manter a mesma origem |
 | Banco | TiDB Cloud existente (`codeck-db`) | Cotas do plano, usuário de produção com permissões mínimas (DML + DDL de migração), lista de IPs |
 | Executor | VM com Docker | Ver `docs/EXECUCAO.md` |
