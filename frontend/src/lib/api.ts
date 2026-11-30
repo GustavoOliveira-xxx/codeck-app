@@ -10,15 +10,15 @@ function csrf(): string {
   return m ? decodeURIComponent(m[1]) : '';
 }
 
-async function ensureCsrf() {
-  if (!csrf()) await fetch('/api/auth/me', { credentials: 'same-origin' });
+async function ensureCsrf(signal?: AbortSignal) {
+  if (!csrf()) await fetch('/api/auth/me', { credentials: 'same-origin', signal });
 }
 
 export async function api<T = any>(path: string, opts: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
   const method = opts.method || 'GET';
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (method !== 'GET') {
-    await ensureCsrf();
+    await ensureCsrf(opts.signal);
     headers['X-CSRF-Token'] = csrf();
   }
   if (opts.body !== undefined) headers['Content-Type'] = 'application/json';

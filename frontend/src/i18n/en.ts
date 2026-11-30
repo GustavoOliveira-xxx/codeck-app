@@ -1,6 +1,12 @@
 import type { MessageKey } from './pt-BR';
 
 export const en: Partial<Record<MessageKey, string>> = {
+  'diag.previous': 'Previous answer:',
+  'diag.selectLine': 'Select the line containing the error.',
+  'diag.selectFix': 'Now choose the correction.',
+  'diag.sending': 'Sending answer…',
+  'diag.retry': 'Try again',
+  'diag.unsure': 'Confirmation did not arrive. Your selection is still here. Try again to check your progress.',
   'app.tagline': 'Learn, train and review programming in short sessions.', 'app.free': 'Free, by Conscious Knowledge.',
   'nav.learn': 'Learn', 'nav.practice': 'Practice', 'nav.lab': 'Lab', 'nav.profile': 'Profile', 'nav.admin': 'Admin', 'nav.demo': 'Demo store',
   'nav.skip': 'Skip to content', 'nav.main': 'Main navigation',
