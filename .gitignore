@@ -29,3 +29,6 @@ backups/
 dist-lab/
 dist-lab2/
 *.tsbuildinfo
+
+# Partes de curso escritas separadamente: depois de mescladas (scripts/merge-course-parts.mjs) ficam só locais
+content/parts/
