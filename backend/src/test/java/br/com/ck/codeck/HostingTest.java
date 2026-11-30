@@ -39,6 +39,7 @@ class HostingTest extends IntegrationTest {
     static void props(DynamicPropertyRegistry r) {
         r.add("codeck.frontend-dist", DIST::toString);
         r.add("codeck.mail.require-verification", () -> "false");
+        r.add("codeck.dev.outbox-endpoint", () -> "false");
     }
 
     @Test
@@ -61,5 +62,16 @@ class HostingTest extends IntegrationTest {
         assertThat(c.get("/api/me/dashboard").status()).isEqualTo(200);
         // A ofensiva traz os dias recentes para o histórico da tela Aprender.
         assertThat(c.get("/api/me/dashboard").json().path("streak").has("recentDays")).isTrue();
+    }
+
+    @Test
+    void caixaDeSaidaNaoFicaPublicaNaHospedagem() {
+        String email = uniqueEmail();
+        Client c = client();
+        c.post("/api/auth/register", registration(email));
+        assertThat(c.post("/api/auth/forgot-password", Map.of("email", email)).status()).isLessThan(300);
+        // Sem isso, qualquer pessoa leria o link de redefinição de senha de outra conta.
+        Client.Res outbox = client().get("/api/dev/outbox");
+        assertThat(outbox.status()).isEqualTo(404);
     }
 }
