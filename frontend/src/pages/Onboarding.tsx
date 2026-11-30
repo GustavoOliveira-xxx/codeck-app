@@ -73,13 +73,40 @@ export function Diagnostic() {
   const { t, lang } = useI18n();
   const [state, setState] = useState<any>(null);
   const [last, setLast] = useState<any>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const q = state?.question;
   const [answer, setAnswer] = useAnswer(q || { type: 'multiple_choice' });
-  const load = () => api('/api/diagnostic').then(setState);
+  const load = () => {
+    setFailed(false);
+    return api('/api/diagnostic', { signal: AbortSignal.timeout(20000) }).then(setState).catch(() => setFailed(true));
+  };
   useEffect(() => { load(); }, []);
-  if (!state) return <p className="muted">{t('common.loading')}</p>;
+  if (!state) return failed ? <button className="btn" onClick={load}>{t('diag.retry')}</button> : <p className="muted">{t('common.loading')}</p>;
   const start = async (restart = false) => { setLast(null); setState(await api(`/api/diagnostic/start?restart=${restart}`, { method: 'POST' })); };
-  const send = async () => { const r = await api('/api/diagnostic/answer', { method: 'POST', body: { questionId: q.id, answer } }); setLast(r.lastResult); setState(r); };
+  const send = async () => {
+    if (busy || !q || !isAnswered(q, answer)) return;
+    setBusy(true);
+    setLast(null);
+    try {
+      if (failed) {
+        const saved = await api('/api/diagnostic', { signal: AbortSignal.timeout(15000) });
+        if (saved.question?.id !== q.id || saved.answered !== state.answered) {
+          setState(saved);
+          setFailed(false);
+          return;
+        }
+      }
+      const r = await api('/api/diagnostic/answer', { method: 'POST', body: { questionId: q.id, answer }, signal: AbortSignal.timeout(20000) });
+      setLast(r.lastResult);
+      setState(r);
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
   if (state.status === 'COMPLETED') return (
     <div className="card celebrate">
       <Zolack move="celebrate" size={150} />
@@ -98,13 +125,15 @@ export function Diagnostic() {
     <div className="card">
       <p className="muted small">{t('diag.progress', { n: state.answered + 1, total: state.length })}</p>
       <div className="progress" aria-hidden="true"><span style={{ width: `${(state.answered / state.length) * 100}%` }} /></div>
-      {last && <div className={`feedback ${last.correct ? 'ok' : 'bad'}`} role="status"><strong>{last.correct ? t('lesson.correct') : t('lesson.incorrect')}</strong> <Markdown text={pick(last.explanation, lang)} /></div>}
+      {last && <div className={`feedback ${last.correct ? 'ok' : 'bad'}`} role="status"><strong>{t('diag.previous')} {last.correct ? t('lesson.correct') : t('lesson.incorrect')}</strong> <Markdown text={pick(last.explanation, lang)} /></div>}
       {q && (<>
         <div style={{ marginTop: 16 }}><ExercisePrompt ex={q} /></div>
-        <ExerciseInput ex={q} value={answer} onChange={setAnswer} onSubmit={send} />
+        <ExerciseInput ex={q} value={answer} onChange={setAnswer} onSubmit={send} disabled={busy} />
+        {q.type === 'debug' && !isAnswered(q, answer) && <p role="status">{t(answer?.line > 0 ? 'diag.selectFix' : 'diag.selectLine')}</p>}
+        {failed && !busy && <p role="alert">{t('diag.unsure')}</p>}
         <div className="row" style={{ justifyContent: 'space-between' }}>
-          <button className="btn ghost" onClick={async () => { await api('/api/diagnostic/skip', { method: 'POST' }); location.assign('/aprender'); }}>{t('diag.skip')}</button>
-          <button className="btn" disabled={!isAnswered(q, answer)} onClick={send}>{t('lesson.check')}</button>
+          <button className="btn ghost" disabled={busy} onClick={async () => { await api('/api/diagnostic/skip', { method: 'POST' }); location.assign('/aprender'); }}>{t('diag.skip')}</button>
+          <button className="btn" disabled={busy || !isAnswered(q, answer)} onClick={send}>{t(busy ? 'diag.sending' : failed ? 'diag.retry' : 'lesson.check')}</button>
         </div>
       </>)}
     </div>

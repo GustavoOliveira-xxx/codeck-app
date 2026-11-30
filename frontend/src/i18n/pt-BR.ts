@@ -1,4 +1,10 @@
 export const ptBR = {
+  'diag.previous': 'Resposta anterior:',
+  'diag.selectLine': 'Selecione a linha com erro.',
+  'diag.selectFix': 'Agora escolha a correção.',
+  'diag.sending': 'Enviando resposta…',
+  'diag.retry': 'Tentar novamente',
+  'diag.unsure': 'A confirmação não chegou. Sua seleção continua aqui. Tente novamente para conferir o progresso.',
   'app.tagline': 'Aprenda, treine e revise programação em sessões curtas.',
   'app.free': 'Gratuito, da Conscious Knowledge.',
   'nav.learn': 'Aprender', 'nav.practice': 'Praticar', 'nav.lab': 'Laboratório', 'nav.profile': 'Perfil',
