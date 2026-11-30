@@ -61,7 +61,7 @@ export function ExerciseRunner({ ex: original, submit, offline, onResult, onNext
         if (ok && offline.lessonId) await markSolvedLocally(offline.account, offline.lessonId, ex.id);
         await refreshPending();
         r = { correct: !!ok, status: 'GRADED', offline: true };
-        try { (navigator.serviceWorker as any)?.ready?.then((reg: any) => reg.sync?.register('codeck-sync')); } catch { /* sem Background Sync */ }
+        try { (navigator.serviceWorker as any)?.ready?.then((reg: any) => reg.sync?.register('codeck-sync')).catch(() => { /* Background Sync desativado: a fila sincroniza ao voltar a rede */ }); } catch { /* sem Background Sync */ }
       } else if (isOfflineError(e) && ex.type === 'code' && ex.alternative) {
         setAlt(ex.alternative); setBusy(false); return;
       } else {
