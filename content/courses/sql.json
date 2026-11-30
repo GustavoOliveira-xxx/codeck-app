@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "sql",
-  "version": 1,
+  "version": 2,
   "languages": [
     "pt-BR",
     "en"
@@ -11,8 +11,8 @@
     "en": "SQL"
   },
   "description": {
-    "pt-BR": "Aprenda SQL do zero com uma loja de exemplo: consultas, filtros, JOINs, agregações, modelagem de tabelas e transações, com avisos claros sobre as diferenças entre SQLite, MySQL e TiDB.",
-    "en": "Learn SQL from scratch with a sample store: queries, filters, JOINs, aggregations, table modeling and transactions, with clear notes on the differences between SQLite, MySQL and TiDB."
+    "pt-BR": "Aprenda SQL do zero com uma loja de exemplo: consultas, filtros, JOINs, agregações, modelagem de tabelas, transações e consultas avançadas com CASE, subconsultas e CTEs, com avisos claros sobre as diferenças entre SQLite, MySQL e TiDB.",
+    "en": "Learn SQL from scratch with a sample store: queries, filters, JOINs, aggregations, table modeling, transactions and advanced queries with CASE, subqueries and CTEs, with clear notes on the differences between SQLite, MySQL and TiDB."
   },
   "completeness": "complete",
   "standard": {
@@ -50,6 +50,10 @@
     {
       "pt-BR": "Alterar dados com segurança usando transações e entender ACID.",
       "en": "Change data safely using transactions and understand ACID."
+    },
+    {
+      "pt-BR": "Escrever consultas avançadas com CASE, subconsultas e CTEs (WITH).",
+      "en": "Write advanced queries with CASE, subqueries and CTEs (WITH)."
     }
   ],
   "prerequisites": [
@@ -59,8 +63,8 @@
     }
   ],
   "changelog": {
-    "pt-BR": "Versão inicial do curso, com 6 módulos, desafios por módulo e avaliação final.",
-    "en": "Initial version of the course, with 6 modules, a challenge per module and a final assessment."
+    "pt-BR": "Versão 2: novo módulo Consultas avançadas, com três aulas (CASE, subconsultas e CTEs com WITH) e um desafio prático de relatório de clientes. Versão 1: versão inicial do curso, com 6 módulos, desafios por módulo e avaliação final.",
+    "en": "Version 2: new Advanced queries module, with three lessons (CASE, subqueries and CTEs with WITH) and a hands-on customer report challenge. Version 1: initial version of the course, with 6 modules, a challenge per module and a final assessment."
   },
   "levels": [
     {
@@ -140,6 +144,27 @@
       "title": {
         "pt-BR": "Transações",
         "en": "Transactions"
+      }
+    },
+    {
+      "id": "sql-case",
+      "title": {
+        "pt-BR": "Expressões condicionais com CASE",
+        "en": "Conditional expressions with CASE"
+      }
+    },
+    {
+      "id": "sql-subconsultas",
+      "title": {
+        "pt-BR": "Subconsultas",
+        "en": "Subqueries"
+      }
+    },
+    {
+      "id": "sql-ctes",
+      "title": {
+        "pt-BR": "CTEs com WITH",
+        "en": "CTEs with WITH"
       }
     }
   ],
@@ -6130,6 +6155,1562 @@
         ],
         "passScore": 0.7
       }
+    },
+    {
+      "id": "sql-m7",
+      "level": "intermediario",
+      "title": {
+        "pt-BR": "Consultas avançadas",
+        "en": "Advanced queries"
+      },
+      "summary": {
+        "pt-BR": "Tome decisões dentro da consulta com CASE, responda perguntas em etapas com subconsultas e organize análises completas com CTEs (WITH).",
+        "en": "Make decisions inside a query with CASE, answer questions in steps with subqueries and organize complete analyses with CTEs (WITH)."
+      },
+      "languages": [
+        "pt-BR",
+        "en"
+      ],
+      "status": "available",
+      "units": [
+        {
+          "id": "sql-m7-u1",
+          "title": {
+            "pt-BR": "Consultas em etapas",
+            "en": "Queries in steps"
+          },
+          "lessons": [
+            {
+              "id": "sql-case-when",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "CASE: decisões dentro da consulta",
+                "en": "CASE: decisions inside a query"
+              },
+              "objective": {
+                "pt-BR": "Classificar linhas com CASE WHEN, entender a ordem das condições e contar casos com SUM(CASE ...).",
+                "en": "Label rows with CASE WHEN, understand the order of the conditions and count cases with SUM(CASE ...)."
+              },
+              "minutes": 8,
+              "competencies": [
+                "sql-case"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Nesta unidade continuamos com a loja de exemplo: `customers` (id, name, city, email), `products` (id, name, category, price, stock) e `orders` (id, customer_id, product_id, quantity, order_date).\n\nA expressão `CASE` traz decisões para dentro da consulta: para cada linha, ela testa as condições `WHEN` **de cima para baixo** e devolve o valor do **primeiro** `THEN` verdadeiro. Se nenhuma condição for verdadeira, vale o `ELSE`; sem `ELSE`, o resultado é `NULL`. Toda expressão `CASE` termina com `END`.",
+                    "en": "In this unit we keep using the sample store: `customers` (id, name, city, email), `products` (id, name, category, price, stock) and `orders` (id, customer_id, product_id, quantity, order_date).\n\nThe `CASE` expression brings decisions into the query: for each row, it checks the `WHEN` conditions **from top to bottom** and returns the value of the **first** true `THEN`. If no condition is true, `ELSE` applies; without `ELSE`, the result is `NULL`. Every `CASE` expression ends with `END`."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "sql",
+                  "code": "SELECT name, price,\n  CASE\n    WHEN price >= 1000 THEN 'premium'   -- tested first\n    WHEN price >= 100 THEN 'standard'   -- only if the first was false\n    ELSE 'budget'                       -- none was true\n  END AS price_range\nFROM products\nORDER BY price DESC;",
+                  "caption": {
+                    "pt-BR": "O Notebook (3500) vira `premium`; Desk, Chair, Notebook Stand, Keyboard e Lamp viram `standard`; Mouse e Mouse Pad viram `budget`.",
+                    "en": "The Notebook (3500) becomes `premium`; Desk, Chair, Notebook Stand, Keyboard and Lamp become `standard`; Mouse and Mouse Pad become `budget`."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "`CASE` é uma expressão, então pode aparecer onde caberia um valor: no `SELECT`, no `ORDER BY` e dentro de agregações. Um uso muito comum é a **contagem condicional**: `SUM(CASE WHEN condição THEN 1 ELSE 0 END)` conta quantas linhas de cada grupo atendem à condição.",
+                    "en": "`CASE` is an expression, so it can go wherever a value fits: in `SELECT`, in `ORDER BY` and inside aggregates. A very common use is **conditional counting**: `SUM(CASE WHEN condition THEN 1 ELSE 0 END)` counts how many rows in each group meet the condition."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "sql",
+                  "code": "SELECT category,\n  COUNT(*) AS products,\n  SUM(CASE WHEN stock = 0 THEN 1 ELSE 0 END) AS out_of_stock\nFROM products\nGROUP BY category\nORDER BY category;",
+                  "caption": {
+                    "pt-BR": "Resultado: `accessories|2|0`, `electronics|3|0` e `furniture|3|1` (a Lamp está sem estoque).",
+                    "en": "Result: `accessories|2|0`, `electronics|3|0` and `furniture|3|1` (the Lamp is out of stock)."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "Como o CASE escolhe o valor de cada linha",
+                    "en": "How CASE picks each row's value"
+                  },
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "kind": "start",
+                      "label": {
+                        "pt-BR": "Linha atual",
+                        "en": "Current row"
+                      }
+                    },
+                    {
+                      "id": "n2",
+                      "kind": "decision",
+                      "label": "price >= 1000?"
+                    },
+                    {
+                      "id": "n3",
+                      "kind": "process",
+                      "label": "'premium'"
+                    },
+                    {
+                      "id": "n4",
+                      "kind": "decision",
+                      "label": "price >= 100?"
+                    },
+                    {
+                      "id": "n5",
+                      "kind": "process",
+                      "label": "'standard'"
+                    },
+                    {
+                      "id": "n6",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "ELSE: 'budget'",
+                        "en": "ELSE: 'budget'"
+                      }
+                    },
+                    {
+                      "id": "n7",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Valor da coluna",
+                        "en": "Column value"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "n1",
+                      "to": "n2"
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n3",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n4",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n5",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n6",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n7"
+                    },
+                    {
+                      "from": "n5",
+                      "to": "n7"
+                    },
+                    {
+                      "from": "n6",
+                      "to": "n7"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "O `CASE` é o `if`/`elif`/`else` do SQL aplicado a cada linha, como uma pessoa no caixa que olha cada produto e carimba uma etiqueta conforme a primeira regra que servir.",
+                    "en": "`CASE` is SQL's `if`/`elif`/`else` applied to every row, like a cashier who looks at each item and stamps a label according to the first rule that fits."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Escreva as condições da mais restritiva para a mais ampla e sempre inclua um `ELSE`, para não receber `NULL` sem perceber. `CASE` faz parte do padrão ANSI e funciona igual no SQLite, MySQL, TiDB e PostgreSQL.",
+                    "en": "Write the conditions from the most restrictive to the broadest and always include an `ELSE`, so you don't get `NULL` without noticing. `CASE` is part of the ANSI standard and works the same in SQLite, MySQL, TiDB and PostgreSQL."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "sql-case-when-e1",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "sql-case",
+                  "prompt": {
+                    "pt-BR": "O que um `CASE` devolve quando nenhum `WHEN` é verdadeiro e não existe `ELSE`?",
+                    "en": "What does a `CASE` return when no `WHEN` is true and there's no `ELSE`?"
+                  },
+                  "explanation": {
+                    "pt-BR": "Sem `ELSE`, as linhas que não atendem a nenhum `WHEN` recebem `NULL`. Por isso é boa prática sempre escrever um `ELSE`.",
+                    "en": "Without `ELSE`, rows that match no `WHEN` get `NULL`. That's why it's good practice to always write an `ELSE`."
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "NULL"
+                    },
+                    {
+                      "id": "b",
+                      "text": "0",
+                      "feedback": {
+                        "pt-BR": "O banco não inventa um número. Sem `ELSE`, a ausência de valor é representada por `NULL`.",
+                        "en": "The database doesn't make up a number. Without `ELSE`, the missing value is represented by `NULL`."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "Um erro de execução",
+                        "en": "A runtime error"
+                      },
+                      "feedback": {
+                        "pt-BR": "A consulta roda normalmente; o `ELSE` é opcional.",
+                        "en": "The query runs normally; `ELSE` is optional."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": {
+                        "pt-BR": "Um texto vazio `''`",
+                        "en": "An empty string `''`"
+                      },
+                      "feedback": {
+                        "pt-BR": "Texto vazio é um valor; o resultado aqui é a falta de valor, ou seja, `NULL`.",
+                        "en": "An empty string is a value; the result here is the absence of a value, that is, `NULL`."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "sql-case-when-e1-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 1,
+                      "competency": "sql-case",
+                      "prompt": {
+                        "pt-BR": "Com o `CASE` abaixo, qual rótulo recebe um produto que custa 3500?",
+                        "en": "With the `CASE` below, which label does a product costing 3500 get?"
+                      },
+                      "code": "CASE\n  WHEN price >= 100 THEN 'standard'\n  WHEN price >= 1000 THEN 'premium'\n  ELSE 'budget'\nEND",
+                      "language": "sql",
+                      "explanation": {
+                        "pt-BR": "As condições são testadas na ordem escrita e a primeira verdadeira vence. Como `price >= 100` vem antes, nenhum produto chega a ser `premium`: a ordem dos `WHEN` está invertida.",
+                        "en": "The conditions are tested in the written order and the first true one wins. Since `price >= 100` comes first, no product ever becomes `premium`: the `WHEN` order is reversed."
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "'standard'"
+                        },
+                        {
+                          "id": "b",
+                          "text": "'premium'",
+                          "feedback": {
+                            "pt-BR": "3500 também é maior que 1000, mas o `CASE` para no **primeiro** `WHEN` verdadeiro, que é `price >= 100`.",
+                            "en": "3500 is also greater than 1000, but `CASE` stops at the **first** true `WHEN`, which is `price >= 100`."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "'budget'",
+                          "feedback": {
+                            "pt-BR": "O `ELSE` só vale quando nenhum `WHEN` é verdadeiro, e aqui o primeiro já é.",
+                            "en": "`ELSE` only applies when no `WHEN` is true, and here the first one already is."
+                          }
+                        },
+                        {
+                          "id": "d",
+                          "text": {
+                            "pt-BR": "Os dois rótulos",
+                            "en": "Both labels"
+                          },
+                          "feedback": {
+                            "pt-BR": "Um `CASE` devolve um único valor por linha.",
+                            "en": "A `CASE` returns a single value per row."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ]
+                },
+                {
+                  "id": "sql-case-when-e2",
+                  "type": "fill_blank",
+                  "difficulty": 1,
+                  "competency": "sql-case",
+                  "prompt": {
+                    "pt-BR": "Complete para mostrar `out of stock` quando o estoque for zero e `available` nos outros casos.",
+                    "en": "Fill in the blanks to show `out of stock` when stock is zero and `available` otherwise."
+                  },
+                  "code": "SELECT name,\n  ___\n    WHEN stock = 0 THEN 'out of stock'\n    ELSE 'available'\n  ___ AS status\nFROM products;",
+                  "language": "sql",
+                  "explanation": {
+                    "pt-BR": "A expressão começa com `CASE` e termina com `END`; o apelido vem depois do `END`.",
+                    "en": "The expression starts with `CASE` and ends with `END`; the alias comes after `END`."
+                  },
+                  "blanks": [
+                    {
+                      "accept": [
+                        "CASE"
+                      ]
+                    },
+                    {
+                      "accept": [
+                        "END"
+                      ]
+                    }
+                  ],
+                  "variants": [
+                    {
+                      "id": "sql-case-when-e2-v1",
+                      "type": "fill_blank",
+                      "difficulty": 1,
+                      "competency": "sql-case",
+                      "prompt": {
+                        "pt-BR": "Complete as palavras que faltam no `CASE`.",
+                        "en": "Fill in the missing words in the `CASE`."
+                      },
+                      "code": "SELECT name,\n  CASE\n    WHEN stock = 0 ___ 'out of stock'\n    ___ 'available'\n  END AS status\nFROM products;",
+                      "language": "sql",
+                      "explanation": {
+                        "pt-BR": "Cada `WHEN` é seguido de `THEN` e do valor; o `ELSE` define o valor para os demais casos.",
+                        "en": "Each `WHEN` is followed by `THEN` and the value; `ELSE` sets the value for every other case."
+                      },
+                      "blanks": [
+                        {
+                          "accept": [
+                            "THEN"
+                          ]
+                        },
+                        {
+                          "accept": [
+                            "ELSE"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "sql-case-when-e3",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "sql-case",
+                  "prompt": {
+                    "pt-BR": "Usando as tabelas da loja de exemplo, o que esta consulta retorna? Escreva uma linha por registro, com as colunas separadas por `|`.",
+                    "en": "Using the sample store's tables, what does this query return? Write one line per row, with the columns separated by `|`."
+                  },
+                  "code": "SELECT name,\n  CASE\n    WHEN stock = 0 THEN 'out'\n    WHEN stock < 10 THEN 'low'\n    ELSE 'ok'\n  END AS status\nFROM products\nWHERE category = 'furniture'\nORDER BY id;",
+                  "language": "sql",
+                  "explanation": {
+                    "pt-BR": "Os móveis são Desk (estoque 5), Chair (12) e Lamp (0). Lamp cai no primeiro `WHEN`, Desk no segundo e Chair no `ELSE`.",
+                    "en": "The furniture items are Desk (stock 5), Chair (12) and Lamp (0). Lamp falls into the first `WHEN`, Desk into the second and Chair into `ELSE`."
+                  },
+                  "accept": [
+                    "Desk|low\nChair|ok\nLamp|out"
+                  ],
+                  "variants": [
+                    {
+                      "id": "sql-case-when-e3-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "sql-case",
+                      "prompt": {
+                        "pt-BR": "Usando as tabelas da loja de exemplo, o que esta consulta retorna? Escreva uma linha por registro, com as colunas separadas por `|`.",
+                        "en": "Using the sample store's tables, what does this query return? Write one line per row, with the columns separated by `|`."
+                      },
+                      "code": "SELECT category,\n  SUM(CASE WHEN price >= 150 THEN 1 ELSE 0 END) AS pricey\nFROM products\nGROUP BY category\nORDER BY category;",
+                      "language": "sql",
+                      "explanation": {
+                        "pt-BR": "A soma conta 1 para cada produto com preço de 150 ou mais: em acessórios só o Notebook Stand (200); em eletrônicos, Notebook e Keyboard (150 entra, pois a condição é `>=`); em móveis, Desk e Chair.",
+                        "en": "The sum counts 1 for each product priced 150 or more: in accessories only the Notebook Stand (200); in electronics, Notebook and Keyboard (150 counts, since the condition is `>=`); in furniture, Desk and Chair."
+                      },
+                      "accept": [
+                        "accessories|1\nelectronics|2\nfurniture|2"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "sql-case-when-e4",
+                  "type": "true_false",
+                  "difficulty": 2,
+                  "competency": "sql-case",
+                  "prompt": {
+                    "pt-BR": "Em um `CASE`, se mais de um `WHEN` for verdadeiro, o resultado é o do último `WHEN` verdadeiro.",
+                    "en": "In a `CASE`, if more than one `WHEN` is true, the result comes from the last true `WHEN`."
+                  },
+                  "explanation": {
+                    "pt-BR": "Falso. O `CASE` testa de cima para baixo e para no **primeiro** `WHEN` verdadeiro. Por isso a ordem das condições importa.",
+                    "en": "False. `CASE` checks from top to bottom and stops at the **first** true `WHEN`. That's why the order of the conditions matters."
+                  },
+                  "answer": false,
+                  "variants": [
+                    {
+                      "id": "sql-case-when-e4-v1",
+                      "type": "true_false",
+                      "difficulty": 2,
+                      "competency": "sql-case",
+                      "prompt": {
+                        "pt-BR": "`CASE` pode ser usado no `ORDER BY` para criar uma ordem personalizada, como mostrar primeiro os produtos sem estoque.",
+                        "en": "`CASE` can be used in `ORDER BY` to create a custom order, such as listing out-of-stock products first."
+                      },
+                      "explanation": {
+                        "pt-BR": "Verdadeiro. `CASE` é uma expressão e pode aparecer em `ORDER BY`. Por exemplo, `ORDER BY CASE WHEN stock = 0 THEN 0 ELSE 1 END, name` coloca os produtos sem estoque no topo.",
+                        "en": "True. `CASE` is an expression and can appear in `ORDER BY`. For example, `ORDER BY CASE WHEN stock = 0 THEN 0 ELSE 1 END, name` puts out-of-stock products at the top."
+                      },
+                      "answer": true
+                    }
+                  ]
+                },
+                {
+                  "id": "sql-case-when-e5",
+                  "type": "debug",
+                  "difficulty": 2,
+                  "competency": "sql-case",
+                  "prompt": {
+                    "pt-BR": "O Notebook (3500) aparece como `standard` e nenhum produto vira `premium`. Qual linha precisa mudar, e como?",
+                    "en": "The Notebook (3500) shows up as `standard` and no product becomes `premium`. Which line needs to change, and how?"
+                  },
+                  "code": "SELECT name, price,\n  CASE\n    WHEN price >= 100 THEN 'standard'\n    WHEN price >= 1000 THEN 'premium'\n    ELSE 'budget'\n  END AS price_range\nFROM products;",
+                  "language": "sql",
+                  "hint": {
+                    "pt-BR": "Lembre que o `CASE` para no primeiro `WHEN` verdadeiro.",
+                    "en": "Remember that `CASE` stops at the first true `WHEN`."
+                  },
+                  "explanation": {
+                    "pt-BR": "O primeiro `WHEN` captura todo preço a partir de 100, inclusive 3500, e o `CASE` para ali. Limitar a faixa (`AND price < 1000`) resolve. Outra correção seria trocar as duas linhas de lugar, testando primeiro o `premium`.",
+                    "en": "The first `WHEN` grabs every price from 100 up, including 3500, and `CASE` stops there. Limiting the range (`AND price < 1000`) fixes it. Another fix would be swapping the two lines, testing `premium` first."
+                  },
+                  "bugLine": 3,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "WHEN price >= 100 AND price < 1000 THEN 'standard'"
+                    },
+                    {
+                      "id": "b",
+                      "text": "WHEN price > 100 THEN 'standard'",
+                      "feedback": {
+                        "pt-BR": "3500 continua sendo maior que 100, então o Notebook ainda cairia em `standard`.",
+                        "en": "3500 is still greater than 100, so the Notebook would still fall into `standard`."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "WHEN price >= 1000 THEN 'standard'",
+                      "feedback": {
+                        "pt-BR": "Assim os produtos caros receberiam o rótulo errado e os de 100 a 999 cairiam em `budget`.",
+                        "en": "Then the expensive products would get the wrong label and those from 100 to 999 would fall into `budget`."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "WHEN price <= 100 THEN 'standard'",
+                      "feedback": {
+                        "pt-BR": "Isso inverte a regra: produtos baratos virariam `standard`.",
+                        "en": "This flips the rule: cheap products would become `standard`."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                },
+                {
+                  "id": "sql-case-when-e6",
+                  "type": "code",
+                  "difficulty": 3,
+                  "competency": "sql-case",
+                  "prompt": {
+                    "pt-BR": "A equipe de logística quer saber o frete de cada produto. Mostre `name` e uma coluna `shipping`: `free` se o preço for 500 ou mais, `reduced` se for 100 ou mais, e `standard` nos outros casos. Ordene por `name`.",
+                    "en": "The logistics team wants each product's shipping rate. Show `name` and a `shipping` column: `free` if the price is 500 or more, `reduced` if it's 100 or more, and `standard` otherwise. Sort by `name`."
+                  },
+                  "language": "sql",
+                  "hint": {
+                    "pt-BR": "Teste primeiro a condição de 500, depois a de 100.",
+                    "en": "Test the 500 condition first, then the 100 one."
+                  },
+                  "explanation": {
+                    "pt-BR": "Use `CASE WHEN price >= 500 THEN 'free' WHEN price >= 100 THEN 'reduced' ELSE 'standard' END AS shipping`. A ordem dos `WHEN` vai do limite maior para o menor, porque o primeiro verdadeiro vence.",
+                    "en": "Use `CASE WHEN price >= 500 THEN 'free' WHEN price >= 100 THEN 'reduced' ELSE 'standard' END AS shipping`. The `WHEN` order goes from the highest threshold to the lowest, because the first true one wins."
+                  },
+                  "starter": "SELECT name,\n\nFROM products\nORDER BY name;",
+                  "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT, email TEXT);\nINSERT INTO customers VALUES (1, 'Ana', 'Recife', 'ana@mail.com'), (2, 'Bruno', 'Porto Alegre', NULL), (3, 'Carla', 'Recife', 'carla@mail.com'), (4, 'Diego', 'Manaus', NULL), (5, 'Elisa', 'Curitiba', 'elisa@mail.com');\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, price DECIMAL(10, 2) NOT NULL, stock INTEGER NOT NULL);\nINSERT INTO products VALUES (1, 'Notebook', 'electronics', 3500, 8), (2, 'Mouse', 'electronics', 80, 50), (3, 'Keyboard', 'electronics', 150, 30), (4, 'Desk', 'furniture', 900, 5), (5, 'Chair', 'furniture', 650, 12), (6, 'Lamp', 'furniture', 120, 0), (7, 'Notebook Stand', 'accessories', 200, 15), (8, 'Mouse Pad', 'accessories', 40, 100);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), product_id INTEGER NOT NULL REFERENCES products(id), quantity INTEGER NOT NULL, order_date TEXT NOT NULL);\nINSERT INTO orders VALUES (1, 1, 1, 1, '2024-03-01'), (2, 1, 2, 2, '2024-03-01'), (3, 2, 4, 1, '2024-03-05'), (4, 3, 2, 1, '2024-03-07'), (5, 3, 8, 3, '2024-03-07'), (6, 1, 5, 2, '2024-03-10'), (7, 5, 3, 1, '2024-03-12');",
+                  "tests": [
+                    {
+                      "stdin": "",
+                      "expected": "Chair|free\nDesk|free\nKeyboard|reduced\nLamp|reduced\nMouse|standard\nMouse Pad|standard\nNotebook|free\nNotebook Stand|reduced"
+                    }
+                  ],
+                  "alternative": {
+                    "id": "sql-case-when-e6-alt",
+                    "type": "fill_blank",
+                    "difficulty": 3,
+                    "competency": "sql-case",
+                    "prompt": {
+                      "pt-BR": "Complete a regra de frete na ordem certa.",
+                      "en": "Fill in the shipping rule in the right order."
+                    },
+                    "code": "SELECT name,\n  CASE\n    WHEN price >= ___ THEN 'free'\n    WHEN price >= ___ THEN 'reduced'\n    ELSE 'standard'\n  END AS shipping\nFROM products\nORDER BY name;",
+                    "language": "sql",
+                    "explanation": {
+                      "pt-BR": "A faixa mais restritiva (500) precisa vir primeiro; se `price >= 100` viesse antes, nenhum produto teria frete grátis.",
+                      "en": "The most restrictive range (500) must come first; if `price >= 100` came first, no product would get free shipping."
+                    },
+                    "blanks": [
+                      {
+                        "accept": [
+                          "500"
+                        ],
+                        "caseSensitive": true
+                      },
+                      {
+                        "accept": [
+                          "100"
+                        ],
+                        "caseSensitive": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "sql-subconsultas-in-exists",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Subconsultas",
+                "en": "Subqueries"
+              },
+              "objective": {
+                "pt-BR": "Usar subconsultas escalares, com IN e EXISTS e no FROM, e evitar a armadilha do NOT IN com NULL.",
+                "en": "Use scalar subqueries, subqueries with IN and EXISTS and in FROM, and avoid the NOT IN with NULL trap."
+              },
+              "minutes": 10,
+              "competencies": [
+                "sql-subconsultas"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Uma **subconsulta** é um `SELECT` entre parênteses dentro de outra consulta. Ela responde a uma pergunta intermediária, e a consulta externa usa a resposta. Há três formatos principais:\n\n- **Escalar**: devolve um único valor e pode ser comparada com `=`, `>`, `<`.\n- **Lista**: devolve uma coluna e é usada com `IN` ou `NOT IN`.\n- **Tabela**: aparece no `FROM` como uma tabela temporária, com um apelido.",
+                    "en": "A **subquery** is a `SELECT` in parentheses inside another query. It answers an intermediate question, and the outer query uses the answer. There are three main shapes:\n\n- **Scalar**: returns a single value and can be compared with `=`, `>`, `<`.\n- **List**: returns one column and is used with `IN` or `NOT IN`.\n- **Table**: appears in `FROM` as a temporary table, with an alias."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "sql",
+                  "code": "-- Scalar: products above the average price (705)\nSELECT name, price\nFROM products\nWHERE price > (SELECT AVG(price) FROM products)\nORDER BY price DESC;\n\n-- List: customers who placed at least one order\nSELECT name\nFROM customers\nWHERE id IN (SELECT customer_id FROM orders)\nORDER BY name;",
+                  "caption": {
+                    "pt-BR": "A primeira devolve `Notebook|3500` e `Desk|900`; a segunda, Ana, Bruno, Carla e Elisa (Diego nunca comprou).",
+                    "en": "The first returns `Notebook|3500` and `Desk|900`; the second, Ana, Bruno, Carla and Elisa (Diego never bought anything)."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Com `EXISTS` a pergunta é \"existe pelo menos uma linha?\". A subconsulta costuma ser **correlacionada**: ela usa uma coluna da consulta externa (`p.id` abaixo) e é avaliada para cada linha de fora. Uma subconsulta no `FROM` vira uma tabela derivada, útil para agregar em duas etapas.",
+                    "en": "With `EXISTS` the question is \"is there at least one row?\". The subquery is usually **correlated**: it uses a column from the outer query (`p.id` below) and is evaluated for each outer row. A subquery in `FROM` becomes a derived table, useful for aggregating in two steps."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "sql",
+                  "code": "-- Products that were never ordered\nSELECT p.name\nFROM products p\nWHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.product_id = p.id)\nORDER BY p.name;\n\n-- Average units per customer who bought something\nSELECT AVG(units) AS avg_units\nFROM (\n  SELECT customer_id, SUM(quantity) AS units\n  FROM orders\n  GROUP BY customer_id\n) AS t;",
+                  "caption": {
+                    "pt-BR": "A primeira devolve Lamp e Notebook Stand; a segunda, `2.75` (Ana 5, Bruno 1, Carla 4 e Elisa 1 unidade: 11 ÷ 4).",
+                    "en": "The first returns Lamp and Notebook Stand; the second, `2.75` (Ana 5, Bruno 1, Carla 4 and Elisa 1 unit: 11 ÷ 4)."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "Como uma subconsulta escalar é usada",
+                    "en": "How a scalar subquery is used"
+                  },
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "kind": "start",
+                      "label": {
+                        "pt-BR": "Início",
+                        "en": "Start"
+                      }
+                    },
+                    {
+                      "id": "n2",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Subconsulta: SELECT AVG(price) FROM products",
+                        "en": "Subquery: SELECT AVG(price) FROM products"
+                      }
+                    },
+                    {
+                      "id": "n3",
+                      "kind": "io",
+                      "label": {
+                        "pt-BR": "Resultado: 705",
+                        "en": "Result: 705"
+                      }
+                    },
+                    {
+                      "id": "n4",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Consulta externa: WHERE price > 705",
+                        "en": "Outer query: WHERE price > 705"
+                      }
+                    },
+                    {
+                      "id": "n5",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Notebook e Desk",
+                        "en": "Notebook and Desk"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "n1",
+                      "to": "n2"
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n3"
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n4"
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n5"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "É como perguntar \"quem ganha mais que a média da equipe?\": antes de responder, alguém precisa calcular a média. A subconsulta faz essa conta prévia e entrega o número para a pergunta principal.",
+                    "en": "It's like asking \"who earns more than the team average?\": before answering, someone has to compute the average. The subquery does that preliminary calculation and hands the number to the main question."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Cuidado com `NOT IN` quando a subconsulta pode devolver `NULL`: `x NOT IN (1, NULL)` nunca é verdadeiro, e a consulta volta vazia. Para \"não existe\", prefira `NOT EXISTS`, que não tem essa armadilha. Lembre também que MySQL e PostgreSQL exigem apelido para subconsultas no `FROM`; o SQLite aceita sem, mas use sempre.",
+                    "en": "Watch out for `NOT IN` when the subquery can return `NULL`: `x NOT IN (1, NULL)` is never true, and the query comes back empty. For \"doesn't exist\", prefer `NOT EXISTS`, which doesn't have this trap. Also remember that MySQL and PostgreSQL require an alias for subqueries in `FROM`; SQLite accepts it without one, but always use it."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "sql-subconsultas-e1",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "sql-subconsultas",
+                  "prompt": {
+                    "pt-BR": "Que tipo de subconsulta pode ser comparada diretamente com `>` em `WHERE price > (...)`?",
+                    "en": "What kind of subquery can be compared directly with `>` in `WHERE price > (...)`?"
+                  },
+                  "explanation": {
+                    "pt-BR": "Subconsultas escalares devolvem exatamente um valor (uma linha, uma coluna). Agregações sem `GROUP BY`, como `AVG`, `MAX` e `COUNT`, são o caso típico.",
+                    "en": "Scalar subqueries return exactly one value (one row, one column). Aggregates without `GROUP BY`, such as `AVG`, `MAX` and `COUNT`, are the typical case."
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": {
+                        "pt-BR": "Uma que devolve um único valor, como `SELECT AVG(price) FROM products`",
+                        "en": "One that returns a single value, such as `SELECT AVG(price) FROM products`"
+                      }
+                    },
+                    {
+                      "id": "b",
+                      "text": {
+                        "pt-BR": "Uma que devolve várias linhas, como `SELECT price FROM products`",
+                        "en": "One that returns several rows, such as `SELECT price FROM products`"
+                      },
+                      "feedback": {
+                        "pt-BR": "Comparar um número com uma lista não faz sentido. PostgreSQL e MySQL dão erro; o SQLite usa silenciosamente só a primeira linha, o que esconde o problema.",
+                        "en": "Comparing a number with a list makes no sense. PostgreSQL and MySQL raise an error; SQLite silently uses only the first row, which hides the problem."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "Qualquer subconsulta, desde que tenha `ORDER BY`",
+                        "en": "Any subquery, as long as it has `ORDER BY`"
+                      },
+                      "feedback": {
+                        "pt-BR": "Ordenar não reduz o resultado a um valor; o que importa é a subconsulta devolver uma única linha e coluna.",
+                        "en": "Sorting doesn't reduce the result to one value; what matters is that the subquery returns a single row and column."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": {
+                        "pt-BR": "Uma que devolve várias colunas",
+                        "en": "One that returns several columns"
+                      },
+                      "feedback": {
+                        "pt-BR": "Para comparar com `>` é preciso um único valor, ou seja, uma coluna e uma linha.",
+                        "en": "To compare with `>` you need a single value, that is, one column and one row."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "sql-subconsultas-e1-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 1,
+                      "competency": "sql-subconsultas",
+                      "prompt": {
+                        "pt-BR": "Qual operador verifica se um valor está na lista devolvida por uma subconsulta?",
+                        "en": "Which operator checks whether a value is in the list returned by a subquery?"
+                      },
+                      "explanation": {
+                        "pt-BR": "`valor IN (SELECT ...)` é verdadeiro quando o valor aparece em alguma linha da subconsulta.",
+                        "en": "`value IN (SELECT ...)` is true when the value appears in some row of the subquery."
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "IN"
+                        },
+                        {
+                          "id": "b",
+                          "text": "=",
+                          "feedback": {
+                            "pt-BR": "`=` compara com um único valor. Com uma lista de vários valores, o resultado fica errado ou gera erro, conforme o banco.",
+                            "en": "`=` compares against a single value. With a multi-value list, the result is wrong or an error, depending on the database."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "LIKE",
+                          "feedback": {
+                            "pt-BR": "`LIKE` compara texto com um padrão, como `'Mo%'`; não percorre listas.",
+                            "en": "`LIKE` compares text against a pattern, such as `'Mo%'`; it doesn't go through lists."
+                          }
+                        },
+                        {
+                          "id": "d",
+                          "text": "BETWEEN",
+                          "feedback": {
+                            "pt-BR": "`BETWEEN` testa um intervalo entre dois valores, não pertencimento a uma lista.",
+                            "en": "`BETWEEN` tests a range between two values, not membership in a list."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ]
+                },
+                {
+                  "id": "sql-subconsultas-e2",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "sql-subconsultas",
+                  "prompt": {
+                    "pt-BR": "Usando as tabelas da loja de exemplo, o que esta consulta retorna? Escreva uma linha por registro, com as colunas separadas por `|`.",
+                    "en": "Using the sample store's tables, what does this query return? Write one line per row, with the columns separated by `|`."
+                  },
+                  "code": "SELECT p.name\nFROM products p\nWHERE NOT EXISTS (\n  SELECT 1 FROM orders o WHERE o.product_id = p.id\n)\nORDER BY p.name;",
+                  "language": "sql",
+                  "explanation": {
+                    "pt-BR": "Os pedidos usam os produtos 1, 2, 3, 4, 5 e 8. Para Lamp (6) e Notebook Stand (7) a subconsulta não encontra nenhuma linha, então `NOT EXISTS` é verdadeiro.",
+                    "en": "The orders use products 1, 2, 3, 4, 5 and 8. For Lamp (6) and Notebook Stand (7) the subquery finds no rows, so `NOT EXISTS` is true."
+                  },
+                  "accept": [
+                    "Lamp\nNotebook Stand"
+                  ],
+                  "variants": [
+                    {
+                      "id": "sql-subconsultas-e2-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "sql-subconsultas",
+                      "prompt": {
+                        "pt-BR": "Usando as tabelas da loja de exemplo, o que esta consulta retorna? Escreva uma linha por registro, com as colunas separadas por `|`.",
+                        "en": "Using the sample store's tables, what does this query return? Write one line per row, with the columns separated by `|`."
+                      },
+                      "code": "SELECT name\nFROM products\nWHERE category = 'electronics'\n  AND price < (SELECT AVG(price) FROM products WHERE category = 'furniture')\nORDER BY name;",
+                      "language": "sql",
+                      "explanation": {
+                        "pt-BR": "A média dos móveis é (900 + 650 + 120) ÷ 3, cerca de 556,67. Entre os eletrônicos, só Keyboard (150) e Mouse (80) custam menos que isso.",
+                        "en": "The furniture average is (900 + 650 + 120) ÷ 3, about 556.67. Among electronics, only Keyboard (150) and Mouse (80) cost less than that."
+                      },
+                      "accept": [
+                        "Keyboard\nMouse"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "sql-subconsultas-e3",
+                  "type": "fill_blank",
+                  "difficulty": 2,
+                  "competency": "sql-subconsultas",
+                  "prompt": {
+                    "pt-BR": "Complete para listar os clientes que **nunca** fizeram um pedido.",
+                    "en": "Fill in the blank to list the customers who have **never** placed an order."
+                  },
+                  "code": "SELECT name\nFROM customers\nWHERE id ___ (SELECT customer_id FROM orders);",
+                  "language": "sql",
+                  "explanation": {
+                    "pt-BR": "`NOT IN` mantém os clientes cujo `id` não aparece em `orders`. Aqui funciona porque `customer_id` é `NOT NULL`; se a coluna pudesse ter `NULL`, `NOT EXISTS` seria mais seguro.",
+                    "en": "`NOT IN` keeps the customers whose `id` doesn't appear in `orders`. It works here because `customer_id` is `NOT NULL`; if the column could hold `NULL`, `NOT EXISTS` would be safer."
+                  },
+                  "blanks": [
+                    {
+                      "accept": [
+                        "NOT IN"
+                      ]
+                    }
+                  ],
+                  "variants": [
+                    {
+                      "id": "sql-subconsultas-e3-v1",
+                      "type": "fill_blank",
+                      "difficulty": 2,
+                      "competency": "sql-subconsultas",
+                      "prompt": {
+                        "pt-BR": "Complete para listar os clientes com **pelo menos um** pedido, usando uma subconsulta correlacionada.",
+                        "en": "Fill in the blank to list the customers with **at least one** order, using a correlated subquery."
+                      },
+                      "code": "SELECT c.name\nFROM customers c\nWHERE ___ (SELECT 1 FROM orders o WHERE o.customer_id = c.id);",
+                      "language": "sql",
+                      "explanation": {
+                        "pt-BR": "`EXISTS` é verdadeiro quando a subconsulta encontra ao menos uma linha. O `SELECT 1` é convenção: o valor não importa, só a existência.",
+                        "en": "`EXISTS` is true when the subquery finds at least one row. `SELECT 1` is a convention: the value doesn't matter, only the existence."
+                      },
+                      "blanks": [
+                        {
+                          "accept": [
+                            "EXISTS"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "sql-subconsultas-e4",
+                  "type": "true_false",
+                  "difficulty": 2,
+                  "competency": "sql-subconsultas",
+                  "prompt": {
+                    "pt-BR": "Se a subconsulta de um `NOT IN` devolver algum `NULL`, a consulta externa não devolve nenhuma linha.",
+                    "en": "If the subquery of a `NOT IN` returns any `NULL`, the outer query returns no rows."
+                  },
+                  "explanation": {
+                    "pt-BR": "Verdadeiro. `x NOT IN (a, NULL)` equivale a `x <> a AND x <> NULL`, e a comparação com `NULL` nunca é verdadeira. Por isso `NOT EXISTS` é a escolha segura.",
+                    "en": "True. `x NOT IN (a, NULL)` is the same as `x <> a AND x <> NULL`, and a comparison with `NULL` is never true. That's why `NOT EXISTS` is the safe choice."
+                  },
+                  "answer": true,
+                  "variants": [
+                    {
+                      "id": "sql-subconsultas-e4-v1",
+                      "type": "true_false",
+                      "difficulty": 2,
+                      "competency": "sql-subconsultas",
+                      "prompt": {
+                        "pt-BR": "Uma subconsulta correlacionada, como a usada com `EXISTS`, não depende da consulta externa e roda uma única vez.",
+                        "en": "A correlated subquery, like the one used with `EXISTS`, doesn't depend on the outer query and runs only once."
+                      },
+                      "explanation": {
+                        "pt-BR": "Falso. Ela é correlacionada justamente porque usa uma coluna da consulta externa (como `c.id`), então é avaliada para cada linha de fora.",
+                        "en": "False. It's correlated precisely because it uses a column from the outer query (such as `c.id`), so it's evaluated for each outer row."
+                      },
+                      "answer": false
+                    }
+                  ]
+                },
+                {
+                  "id": "sql-subconsultas-e5",
+                  "type": "order",
+                  "difficulty": 2,
+                  "competency": "sql-subconsultas",
+                  "prompt": {
+                    "pt-BR": "Ordene as linhas para calcular a média de unidades compradas por cliente, usando uma subconsulta no `FROM`.",
+                    "en": "Put the lines in order to compute the average number of units bought per customer, using a subquery in `FROM`."
+                  },
+                  "hint": {
+                    "pt-BR": "A subconsulta completa fica entre `FROM (` e `) AS t;`.",
+                    "en": "The whole subquery sits between `FROM (` and `) AS t;`."
+                  },
+                  "explanation": {
+                    "pt-BR": "A consulta externa começa com `SELECT AVG(units)` e lê `FROM (...)`. Dentro dos parênteses, a subconsulta soma as unidades de cada cliente; depois do `)` vem o apelido obrigatório em vários bancos. O resultado é 2.75.",
+                    "en": "The outer query starts with `SELECT AVG(units)` and reads `FROM (...)`. Inside the parentheses, the subquery adds up each customer's units; after the `)` comes the alias that many databases require. The result is 2.75."
+                  },
+                  "items": [
+                    {
+                      "id": "s1",
+                      "text": "SELECT AVG(units) AS avg_units"
+                    },
+                    {
+                      "id": "s2",
+                      "text": "FROM ("
+                    },
+                    {
+                      "id": "s3",
+                      "text": "  SELECT customer_id, SUM(quantity) AS units"
+                    },
+                    {
+                      "id": "s4",
+                      "text": "  FROM orders"
+                    },
+                    {
+                      "id": "s5",
+                      "text": "  GROUP BY customer_id"
+                    },
+                    {
+                      "id": "s6",
+                      "text": ") AS t;"
+                    }
+                  ],
+                  "answer": [
+                    "s1",
+                    "s2",
+                    "s3",
+                    "s4",
+                    "s5",
+                    "s6"
+                  ]
+                },
+                {
+                  "id": "sql-subconsultas-e6",
+                  "type": "code",
+                  "difficulty": 3,
+                  "competency": "sql-subconsultas",
+                  "prompt": {
+                    "pt-BR": "Liste `name` e `price` dos produtos que custam **mais do que a média da própria categoria**, ordenados por `name`.",
+                    "en": "List the `name` and `price` of the products that cost **more than their own category's average**, sorted by `name`."
+                  },
+                  "language": "sql",
+                  "hint": {
+                    "pt-BR": "Dentro da subconsulta, compare `category` com `p.category`, a categoria da linha externa.",
+                    "en": "Inside the subquery, compare `category` with `p.category`, the outer row's category."
+                  },
+                  "explanation": {
+                    "pt-BR": "Use uma subconsulta correlacionada: `WHERE p.price > (SELECT AVG(price) FROM products WHERE category = p.category)`. As médias são 1243,33 (eletrônicos), 556,67 (móveis) e 120 (acessórios). Também vale juntar `products` com uma tabela derivada das médias por categoria.",
+                    "en": "Use a correlated subquery: `WHERE p.price > (SELECT AVG(price) FROM products WHERE category = p.category)`. The averages are 1243.33 (electronics), 556.67 (furniture) and 120 (accessories). Joining `products` with a derived table of averages per category also works."
+                  },
+                  "starter": "SELECT p.name, p.price\nFROM products p\nWHERE\nORDER BY p.name;",
+                  "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT, email TEXT);\nINSERT INTO customers VALUES (1, 'Ana', 'Recife', 'ana@mail.com'), (2, 'Bruno', 'Porto Alegre', NULL), (3, 'Carla', 'Recife', 'carla@mail.com'), (4, 'Diego', 'Manaus', NULL), (5, 'Elisa', 'Curitiba', 'elisa@mail.com');\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, price DECIMAL(10, 2) NOT NULL, stock INTEGER NOT NULL);\nINSERT INTO products VALUES (1, 'Notebook', 'electronics', 3500, 8), (2, 'Mouse', 'electronics', 80, 50), (3, 'Keyboard', 'electronics', 150, 30), (4, 'Desk', 'furniture', 900, 5), (5, 'Chair', 'furniture', 650, 12), (6, 'Lamp', 'furniture', 120, 0), (7, 'Notebook Stand', 'accessories', 200, 15), (8, 'Mouse Pad', 'accessories', 40, 100);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), product_id INTEGER NOT NULL REFERENCES products(id), quantity INTEGER NOT NULL, order_date TEXT NOT NULL);\nINSERT INTO orders VALUES (1, 1, 1, 1, '2024-03-01'), (2, 1, 2, 2, '2024-03-01'), (3, 2, 4, 1, '2024-03-05'), (4, 3, 2, 1, '2024-03-07'), (5, 3, 8, 3, '2024-03-07'), (6, 1, 5, 2, '2024-03-10'), (7, 5, 3, 1, '2024-03-12');",
+                  "tests": [
+                    {
+                      "stdin": "",
+                      "expected": "Chair|650\nDesk|900\nNotebook|3500\nNotebook Stand|200"
+                    }
+                  ],
+                  "alternative": {
+                    "id": "sql-subconsultas-e6-alt",
+                    "type": "fill_blank",
+                    "difficulty": 3,
+                    "competency": "sql-subconsultas",
+                    "prompt": {
+                      "pt-BR": "Complete a subconsulta correlacionada que compara cada produto com a média da sua categoria.",
+                      "en": "Fill in the correlated subquery that compares each product with its category's average."
+                    },
+                    "code": "SELECT p.name, p.price\nFROM products p\nWHERE p.price > (\n  SELECT ___(price) FROM products WHERE category = ___\n)\nORDER BY p.name;",
+                    "language": "sql",
+                    "explanation": {
+                      "pt-BR": "A subconsulta calcula `AVG(price)` só da categoria do produto externo, ligada por `category = p.category`.",
+                      "en": "The subquery computes `AVG(price)` only for the outer product's category, linked by `category = p.category`."
+                    },
+                    "blanks": [
+                      {
+                        "accept": [
+                          "AVG"
+                        ]
+                      },
+                      {
+                        "accept": [
+                          "p.category"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "sql-cte-with",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "CTEs com WITH",
+                "en": "CTEs with WITH"
+              },
+              "objective": {
+                "pt-BR": "Organizar consultas em etapas nomeadas com WITH, encadear CTEs e montar um relatório completo.",
+                "en": "Organize queries into named steps with WITH, chain CTEs and build a complete report."
+              },
+              "minutes": 12,
+              "competencies": [
+                "sql-ctes"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Subconsultas aninhadas ficam difíceis de ler. Uma **CTE** (Common Table Expression) dá nome a um resultado intermediário com `WITH nome AS (SELECT ...)`, e a consulta principal usa esse nome como se fosse uma tabela. A CTE existe só durante aquele comando.",
+                    "en": "Nested subqueries get hard to read. A **CTE** (Common Table Expression) gives a name to an intermediate result with `WITH name AS (SELECT ...)`, and the main query uses that name as if it were a table. The CTE only exists during that statement."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "sql",
+                  "code": "WITH customer_totals AS (\n  SELECT o.customer_id, SUM(o.quantity * p.price) AS spent\n  FROM orders o\n  JOIN products p ON p.id = o.product_id\n  GROUP BY o.customer_id\n)\nSELECT c.name, t.spent\nFROM customer_totals t\nJOIN customers c ON c.id = t.customer_id\nORDER BY t.spent DESC;",
+                  "caption": {
+                    "pt-BR": "Resultado: `Ana|4960`, `Bruno|900`, `Carla|200` e `Elisa|150`. Note que não há ponto e vírgula entre a CTE e o `SELECT` principal.",
+                    "en": "Result: `Ana|4960`, `Bruno|900`, `Carla|200` and `Elisa|150`. Note there's no semicolon between the CTE and the main `SELECT`."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Você pode encadear várias CTEs com **vírgula**, e cada uma pode usar as anteriores. Assim uma análise grande vira uma sequência de passos com nomes claros, e cada passo pode ser testado separadamente.",
+                    "en": "You can chain several CTEs with a **comma**, and each one can use the previous ones. That turns a big analysis into a sequence of clearly named steps, and each step can be tested on its own."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "sql",
+                  "code": "WITH customer_totals AS (\n  SELECT o.customer_id, SUM(o.quantity * p.price) AS spent\n  FROM orders o\n  JOIN products p ON p.id = o.product_id\n  GROUP BY o.customer_id\n),\ntiers AS (\n  SELECT customer_id,\n    CASE WHEN spent >= 1000 THEN 'gold' ELSE 'regular' END AS tier\n  FROM customer_totals\n)\nSELECT tier, COUNT(*) AS customers\nFROM tiers\nGROUP BY tier\nORDER BY tier;",
+                  "caption": {
+                    "pt-BR": "Resultado: `gold|1` e `regular|3`. A segunda CTE (`tiers`) lê a primeira.",
+                    "en": "Result: `gold|1` and `regular|3`. The second CTE (`tiers`) reads the first one."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "Uma consulta com duas CTEs",
+                    "en": "A query with two CTEs"
+                  },
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "kind": "start",
+                      "label": "WITH"
+                    },
+                    {
+                      "id": "n2",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "customer_totals: total gasto por cliente",
+                        "en": "customer_totals: total spent per customer"
+                      }
+                    },
+                    {
+                      "id": "n3",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "tiers: classifica cada total com CASE",
+                        "en": "tiers: labels each total with CASE"
+                      }
+                    },
+                    {
+                      "id": "n4",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "SELECT principal: conta clientes por faixa",
+                        "en": "Main SELECT: counts customers per tier"
+                      }
+                    },
+                    {
+                      "id": "n5",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Resultado",
+                        "en": "Result"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "n1",
+                      "to": "n2"
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n3",
+                      "label": {
+                        "pt-BR": "vírgula",
+                        "en": "comma"
+                      }
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n4"
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n5"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Uma CTE é como as etapas de uma receita com nome: \"prepare a massa\", \"prepare o recheio\", \"monte a torta\". Em vez de uma instrução gigante, cada etapa tem um nome e a última junta tudo.",
+                    "en": "A CTE is like the named steps of a recipe: \"make the dough\", \"make the filling\", \"assemble the pie\". Instead of one giant instruction, each step has a name and the last one puts everything together."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "CTEs funcionam no SQLite (3.8.3 ou mais novo), MySQL 8, TiDB e PostgreSQL. Existe ainda o `WITH RECURSIVE`, em que a CTE consulta a si mesma, útil para hierarquias como categorias e subcategorias. Para guardar o resultado de forma permanente, a ferramenta certa é uma `VIEW` ou uma tabela, não uma CTE.",
+                    "en": "CTEs work in SQLite (3.8.3 or newer), MySQL 8, TiDB and PostgreSQL. There's also `WITH RECURSIVE`, where the CTE queries itself, useful for hierarchies such as categories and subcategories. To keep a result permanently, the right tool is a `VIEW` or a table, not a CTE."
+                  }
+                },
+                {
+                  "type": "alternative",
+                  "body": {
+                    "pt-BR": "Pense numa CTE como uma variável que guarda uma tabela: `WITH totais AS (...)` é como escrever `totais = consulta(...)` e depois usar `totais` no resto do comando. Quando o comando termina, a variável deixa de existir.",
+                    "en": "Think of a CTE as a variable that holds a table: `WITH totals AS (...)` is like writing `totals = query(...)` and then using `totals` in the rest of the statement. When the statement ends, the variable is gone."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "sql-cte-with-e1",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "sql-ctes",
+                  "prompt": {
+                    "pt-BR": "Qual é a principal vantagem de usar uma CTE (`WITH`)?",
+                    "en": "What's the main advantage of using a CTE (`WITH`)?"
+                  },
+                  "explanation": {
+                    "pt-BR": "Com `WITH`, cada etapa da análise ganha um nome e é escrita uma vez, em vez de subconsultas aninhadas difíceis de acompanhar.",
+                    "en": "With `WITH`, each step of the analysis gets a name and is written once, instead of nested subqueries that are hard to follow."
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": {
+                        "pt-BR": "Dar nome a um resultado intermediário e deixar a consulta mais legível",
+                        "en": "Naming an intermediate result and making the query easier to read"
+                      }
+                    },
+                    {
+                      "id": "b",
+                      "text": {
+                        "pt-BR": "Guardar o resultado no banco para as próximas consultas",
+                        "en": "Storing the result in the database for later queries"
+                      },
+                      "feedback": {
+                        "pt-BR": "A CTE existe só durante o comando em que foi definida. Para guardar, use uma `VIEW` ou uma tabela.",
+                        "en": "The CTE only exists during the statement that defines it. To keep it, use a `VIEW` or a table."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "Deixar qualquer consulta sempre mais rápida",
+                        "en": "Always making any query faster"
+                      },
+                      "feedback": {
+                        "pt-BR": "CTE é principalmente uma ferramenta de organização. O desempenho depende do otimizador de cada banco.",
+                        "en": "A CTE is mainly an organization tool. Performance depends on each database's optimizer."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": {
+                        "pt-BR": "Substituir os índices das tabelas",
+                        "en": "Replacing the tables' indexes"
+                      },
+                      "feedback": {
+                        "pt-BR": "Índices aceleram buscas nas tabelas; CTEs não criam nem substituem índices.",
+                        "en": "Indexes speed up lookups on tables; CTEs neither create nor replace indexes."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "sql-cte-with-e1-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 1,
+                      "competency": "sql-ctes",
+                      "prompt": {
+                        "pt-BR": "Como separar duas CTEs no mesmo `WITH`?",
+                        "en": "How do you separate two CTEs in the same `WITH`?"
+                      },
+                      "explanation": {
+                        "pt-BR": "Um único `WITH` abre a lista e as CTEs são separadas por vírgula. Depois da última vem o `SELECT` principal, sem vírgula.",
+                        "en": "A single `WITH` opens the list and the CTEs are separated by commas. After the last one comes the main `SELECT`, with no comma."
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": {
+                            "pt-BR": "Com vírgula: `WITH a AS (...), b AS (...)`",
+                            "en": "With a comma: `WITH a AS (...), b AS (...)`"
+                          }
+                        },
+                        {
+                          "id": "b",
+                          "text": {
+                            "pt-BR": "Repetindo `WITH` antes de cada uma",
+                            "en": "Repeating `WITH` before each one"
+                          },
+                          "feedback": {
+                            "pt-BR": "`WITH` aparece uma única vez, no começo. Repeti-lo depois da vírgula gera erro de sintaxe.",
+                            "en": "`WITH` appears only once, at the start. Repeating it after the comma causes a syntax error."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": {
+                            "pt-BR": "Com ponto e vírgula",
+                            "en": "With a semicolon"
+                          },
+                          "feedback": {
+                            "pt-BR": "O ponto e vírgula encerra o comando, e a CTE deixa de existir antes de ser usada.",
+                            "en": "The semicolon ends the statement, and the CTE stops existing before it's used."
+                          }
+                        },
+                        {
+                          "id": "d",
+                          "text": {
+                            "pt-BR": "Com `AND`",
+                            "en": "With `AND`"
+                          },
+                          "feedback": {
+                            "pt-BR": "`AND` combina condições lógicas, não definições de CTE.",
+                            "en": "`AND` combines logical conditions, not CTE definitions."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ]
+                },
+                {
+                  "id": "sql-cte-with-e2",
+                  "type": "match",
+                  "difficulty": 1,
+                  "competency": "sql-ctes",
+                  "prompt": {
+                    "pt-BR": "Ligue cada parte da sintaxe ao seu papel.",
+                    "en": "Match each piece of syntax to its role."
+                  },
+                  "explanation": {
+                    "pt-BR": "A estrutura é `WITH nome AS (consulta), outro AS (consulta) SELECT ...`. `WITH RECURSIVE` é a variação em que a CTE se referencia, usada para hierarquias.",
+                    "en": "The structure is `WITH name AS (query), other AS (query) SELECT ...`. `WITH RECURSIVE` is the variation where the CTE references itself, used for hierarchies."
+                  },
+                  "left": [
+                    {
+                      "id": "a",
+                      "text": "WITH"
+                    },
+                    {
+                      "id": "b",
+                      "text": "AS ( ... )"
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "vírgula entre CTEs",
+                        "en": "comma between CTEs"
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "WITH RECURSIVE"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "v",
+                      "text": {
+                        "pt-BR": "Contém a consulta que gera a CTE",
+                        "en": "Holds the query that produces the CTE"
+                      }
+                    },
+                    {
+                      "id": "w",
+                      "text": {
+                        "pt-BR": "Permite que a CTE consulte a si mesma",
+                        "en": "Lets the CTE query itself"
+                      }
+                    },
+                    {
+                      "id": "x",
+                      "text": {
+                        "pt-BR": "Abre a definição das CTEs, uma única vez",
+                        "en": "Opens the CTE definitions, only once"
+                      }
+                    },
+                    {
+                      "id": "y",
+                      "text": {
+                        "pt-BR": "Separa uma CTE da próxima",
+                        "en": "Separates one CTE from the next"
+                      }
+                    }
+                  ],
+                  "answer": {
+                    "a": "x",
+                    "b": "v",
+                    "c": "y",
+                    "d": "w"
+                  }
+                },
+                {
+                  "id": "sql-cte-with-e3",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "sql-ctes",
+                  "prompt": {
+                    "pt-BR": "Usando as tabelas da loja de exemplo, o que esta consulta retorna? Escreva uma linha por registro, com as colunas separadas por `|`.",
+                    "en": "Using the sample store's tables, what does this query return? Write one line per row, with the columns separated by `|`."
+                  },
+                  "code": "WITH big_orders AS (\n  SELECT customer_id, quantity\n  FROM orders\n  WHERE quantity >= 2\n)\nSELECT c.name, b.quantity\nFROM big_orders b\nJOIN customers c ON c.id = b.customer_id\nORDER BY c.name, b.quantity;",
+                  "language": "sql",
+                  "explanation": {
+                    "pt-BR": "Os pedidos com 2 unidades ou mais são o 2 (Ana, 2 mouses), o 5 (Carla, 3 mouse pads) e o 6 (Ana, 2 cadeiras). A CTE filtra esses pedidos e o `JOIN` traz os nomes.",
+                    "en": "The orders with 2 or more units are order 2 (Ana, 2 mice), order 5 (Carla, 3 mouse pads) and order 6 (Ana, 2 chairs). The CTE filters those orders and the `JOIN` brings in the names."
+                  },
+                  "accept": [
+                    "Ana|2\nAna|2\nCarla|3"
+                  ],
+                  "variants": [
+                    {
+                      "id": "sql-cte-with-e3-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "sql-ctes",
+                      "prompt": {
+                        "pt-BR": "Usando as tabelas da loja de exemplo, o que esta consulta retorna? Escreva uma linha por registro, com as colunas separadas por `|`.",
+                        "en": "Using the sample store's tables, what does this query return? Write one line per row, with the columns separated by `|`."
+                      },
+                      "code": "WITH stock_value AS (\n  SELECT category, SUM(price * stock) AS total\n  FROM products\n  GROUP BY category\n)\nSELECT category, total\nFROM stock_value\nWHERE total > 20000\nORDER BY total DESC;",
+                      "language": "sql",
+                      "explanation": {
+                        "pt-BR": "Valor em estoque por categoria: eletrônicos 28000 + 4000 + 4500 = 36500; móveis 4500 + 7800 + 0 = 12300; acessórios 3000 + 4000 = 7000. Só eletrônicos passa de 20000.",
+                        "en": "Stock value per category: electronics 28000 + 4000 + 4500 = 36500; furniture 4500 + 7800 + 0 = 12300; accessories 3000 + 4000 = 7000. Only electronics is above 20000."
+                      },
+                      "accept": [
+                        "electronics|36500"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "sql-cte-with-e4",
+                  "type": "true_false",
+                  "difficulty": 2,
+                  "competency": "sql-ctes",
+                  "prompt": {
+                    "pt-BR": "Depois que o comando com `WITH` termina, a CTE continua disponível para as próximas consultas da sessão.",
+                    "en": "After the statement with `WITH` finishes, the CTE remains available for the next queries in the session."
+                  },
+                  "explanation": {
+                    "pt-BR": "Falso. A CTE vale só para o comando em que foi definida. Para reaproveitar em outras consultas, crie uma `VIEW` ou uma tabela.",
+                    "en": "False. The CTE only applies to the statement that defines it. To reuse it in other queries, create a `VIEW` or a table."
+                  },
+                  "answer": false,
+                  "variants": [
+                    {
+                      "id": "sql-cte-with-e4-v1",
+                      "type": "true_false",
+                      "difficulty": 2,
+                      "competency": "sql-ctes",
+                      "prompt": {
+                        "pt-BR": "Uma mesma CTE pode ser usada mais de uma vez na consulta principal, como se fosse uma tabela.",
+                        "en": "The same CTE can be used more than once in the main query, as if it were a table."
+                      },
+                      "explanation": {
+                        "pt-BR": "Verdadeiro. Depois de definida, a CTE pode aparecer várias vezes no comando, por exemplo em um `JOIN` dela com ela mesma ou em uma subconsulta.",
+                        "en": "True. Once defined, the CTE can appear several times in the statement, for example in a `JOIN` with itself or in a subquery."
+                      },
+                      "answer": true
+                    }
+                  ]
+                },
+                {
+                  "id": "sql-cte-with-e5",
+                  "type": "debug",
+                  "difficulty": 2,
+                  "competency": "sql-ctes",
+                  "prompt": {
+                    "pt-BR": "Ao rodar o script, o banco acusa `syntax error` e nada é retornado. Encontre a linha com erro e escolha a correção.",
+                    "en": "When the script runs, the database reports a `syntax error` and nothing is returned. Find the faulty line and choose the fix."
+                  },
+                  "code": "WITH totals AS (\n  SELECT customer_id, SUM(quantity) AS units\n  FROM orders\n  GROUP BY customer_id\n);\nSELECT customer_id, units\nFROM totals\nORDER BY units DESC;",
+                  "language": "sql",
+                  "explanation": {
+                    "pt-BR": "O ponto e vírgula encerra o comando logo depois da definição, e um `WITH` sem consulta principal é inválido. A CTE e o `SELECT` que a usa formam um único comando, então o `)` vem sem `;`.",
+                    "en": "The semicolon ends the statement right after the definition, and a `WITH` without a main query is invalid. The CTE and the `SELECT` that uses it form a single statement, so the `)` comes without `;`."
+                  },
+                  "bugLine": 5,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": ")"
+                    },
+                    {
+                      "id": "b",
+                      "text": ") AS totals",
+                      "feedback": {
+                        "pt-BR": "O nome da CTE já foi dado antes do `AS`, na primeira linha. Um apelido depois do `)` também é erro de sintaxe.",
+                        "en": "The CTE's name was already given before `AS`, on the first line. An alias after the `)` is also a syntax error."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "END;",
+                      "feedback": {
+                        "pt-BR": "`END` fecha um `CASE`, não uma CTE, e o ponto e vírgula continuaria encerrando o comando cedo demais.",
+                        "en": "`END` closes a `CASE`, not a CTE, and the semicolon would still end the statement too early."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": ") GO",
+                      "feedback": {
+                        "pt-BR": "`GO` é um separador de lotes de ferramentas do SQL Server, não faz parte do SQL e também separaria a CTE da consulta.",
+                        "en": "`GO` is a batch separator from SQL Server tools, isn't part of SQL and would also split the CTE from the query."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "sql-cte-with-e5-v1",
+                      "type": "debug",
+                      "difficulty": 2,
+                      "competency": "sql-ctes",
+                      "prompt": {
+                        "pt-BR": "O banco acusa `syntax error` nesta consulta com duas CTEs. Encontre a linha com erro e escolha a correção.",
+                        "en": "The database reports a `syntax error` in this query with two CTEs. Find the faulty line and choose the fix."
+                      },
+                      "code": "WITH electronics AS (\n  SELECT id, name, price FROM products WHERE category = 'electronics'\n),\nWITH cheap AS (\n  SELECT name FROM electronics WHERE price < 200\n)\nSELECT name FROM cheap ORDER BY name;",
+                      "language": "sql",
+                      "explanation": {
+                        "pt-BR": "O `WITH` aparece uma única vez. A partir da segunda CTE, basta a vírgula (linha 3) e `nome AS (`. Corrigida, a consulta devolve Keyboard e Mouse.",
+                        "en": "`WITH` appears only once. From the second CTE on, the comma (line 3) and `name AS (` are enough. Once fixed, the query returns Keyboard and Mouse."
+                      },
+                      "bugLine": 4,
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "cheap AS ("
+                        },
+                        {
+                          "id": "b",
+                          "text": "AND cheap AS (",
+                          "feedback": {
+                            "pt-BR": "`AND` combina condições; CTEs são separadas apenas pela vírgula que já está na linha 3.",
+                            "en": "`AND` combines conditions; CTEs are separated only by the comma already on line 3."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "WITH cheap (",
+                          "feedback": {
+                            "pt-BR": "Sem `AS` a sintaxe continua errada, e o `WITH` repetido segue sendo o problema.",
+                            "en": "Without `AS` the syntax is still wrong, and the repeated `WITH` is still the problem."
+                          }
+                        },
+                        {
+                          "id": "d",
+                          "text": "SELECT cheap AS (",
+                          "feedback": {
+                            "pt-BR": "Um `SELECT` aqui não define CTE nenhuma; a definição é só `nome AS (`.",
+                            "en": "A `SELECT` here doesn't define any CTE; the definition is just `name AS (`."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ]
+                },
+                {
+                  "id": "sql-cte-with-e6",
+                  "type": "code",
+                  "difficulty": 3,
+                  "competency": "sql-ctes",
+                  "prompt": {
+                    "pt-BR": "**Desafio prático: relatório de clientes.** A gerente comercial quer classificar os clientes que já compraram. Usando `WITH`, calcule para cada cliente com pedidos o número de pedidos (`orders`) e o total gasto (`spent`, soma de `quantity * price`). Mostre `name`, `orders`, `spent` e `tier`:\n\n- `vip` se `spent` for 1000 ou mais;\n- `frequent` se não for vip e tiver 2 pedidos ou mais;\n- `new` nos outros casos.\n\nOrdene por `spent` do maior para o menor e, em caso de empate, por `name`. Clientes sem pedidos não aparecem. Os dados deste desafio incluem pedidos e clientes extras, além da loja de exemplo.\n\nExemplo de linha do resultado: `Ana|3|4960|vip`.",
+                    "en": "**Hands-on challenge: customer report.** The sales manager wants to classify the customers who have already bought something. Using `WITH`, compute for each customer with orders the number of orders (`orders`) and the total spent (`spent`, the sum of `quantity * price`). Show `name`, `orders`, `spent` and `tier`:\n\n- `vip` if `spent` is 1000 or more;\n- `frequent` if not vip and they have 2 or more orders;\n- `new` otherwise.\n\nSort by `spent` from highest to lowest and, on ties, by `name`. Customers without orders don't appear. The data for this challenge includes extra orders and customers on top of the sample store.\n\nSample result row: `Ana|3|4960|vip`."
+                  },
+                  "language": "sql",
+                  "hint": {
+                    "pt-BR": "Monte primeiro a CTE e teste-a sozinha com `SELECT * FROM customer_stats;`.",
+                    "en": "Build the CTE first and test it alone with `SELECT * FROM customer_stats;`."
+                  },
+                  "explanation": {
+                    "pt-BR": "Na CTE, junte `orders` com `products`, agrupe por `o.customer_id` e calcule `COUNT(*)` e `SUM(o.quantity * p.price)`. No `SELECT` principal, junte com `customers` para obter o nome e use `CASE` com `vip` antes de `frequent`. Diego gasta exatamente 1000 (5 × 200) e é `vip`, porque a regra usa `>=`; Fabio não comprou e fica de fora porque a CTE só tem clientes com pedidos.",
+                    "en": "In the CTE, join `orders` with `products`, group by `o.customer_id` and compute `COUNT(*)` and `SUM(o.quantity * p.price)`. In the main `SELECT`, join with `customers` to get the name and use `CASE` with `vip` before `frequent`. Diego spends exactly 1000 (5 × 200) and is `vip`, because the rule uses `>=`; Fabio hasn't bought anything and is left out because the CTE only has customers with orders."
+                  },
+                  "starter": "WITH customer_stats AS (\n  -- one row per customer: orders and spent\n)\nSELECT\n",
+                  "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT, email TEXT);\nINSERT INTO customers VALUES (1, 'Ana', 'Recife', 'ana@mail.com'), (2, 'Bruno', 'Porto Alegre', NULL), (3, 'Carla', 'Recife', 'carla@mail.com'), (4, 'Diego', 'Manaus', NULL), (5, 'Elisa', 'Curitiba', 'elisa@mail.com');\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, price DECIMAL(10, 2) NOT NULL, stock INTEGER NOT NULL);\nINSERT INTO products VALUES (1, 'Notebook', 'electronics', 3500, 8), (2, 'Mouse', 'electronics', 80, 50), (3, 'Keyboard', 'electronics', 150, 30), (4, 'Desk', 'furniture', 900, 5), (5, 'Chair', 'furniture', 650, 12), (6, 'Lamp', 'furniture', 120, 0), (7, 'Notebook Stand', 'accessories', 200, 15), (8, 'Mouse Pad', 'accessories', 40, 100);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES customers(id), product_id INTEGER NOT NULL REFERENCES products(id), quantity INTEGER NOT NULL, order_date TEXT NOT NULL);\nINSERT INTO orders VALUES (1, 1, 1, 1, '2024-03-01'), (2, 1, 2, 2, '2024-03-01'), (3, 2, 4, 1, '2024-03-05'), (4, 3, 2, 1, '2024-03-07'), (5, 3, 8, 3, '2024-03-07'), (6, 1, 5, 2, '2024-03-10'), (7, 5, 3, 1, '2024-03-12');\nINSERT INTO customers VALUES (6, 'Fabio', 'Natal', 'fabio@mail.com');\nINSERT INTO orders VALUES (8, 4, 7, 5, '2024-03-15'), (9, 5, 8, 1, '2024-03-16');",
+                  "tests": [
+                    {
+                      "stdin": "",
+                      "expected": "Ana|3|4960|vip\nDiego|1|1000|vip\nBruno|1|900|new\nCarla|2|200|frequent\nElisa|2|190|frequent"
+                    }
+                  ],
+                  "alternative": {
+                    "id": "sql-cte-with-e6-alt",
+                    "type": "fill_blank",
+                    "difficulty": 3,
+                    "competency": "sql-ctes",
+                    "prompt": {
+                      "pt-BR": "Complete o relatório de clientes.",
+                      "en": "Fill in the customer report."
+                    },
+                    "code": "___ customer_stats AS (\n  SELECT o.customer_id, COUNT(*) AS orders, SUM(o.quantity * p.price) AS spent\n  FROM orders o\n  JOIN products p ON p.id = o.product_id\n  GROUP BY o.customer_id\n)\nSELECT c.name, s.orders, s.spent,\n  ___\n    WHEN s.spent >= 1000 THEN 'vip'\n    WHEN s.orders >= 2 THEN 'frequent'\n    ELSE 'new'\n  END AS tier\nFROM customer_stats s\nJOIN customers c ON c.id = s.customer_id\nORDER BY s.spent DESC, c.name;",
+                    "language": "sql",
+                    "explanation": {
+                      "pt-BR": "`WITH` define a CTE com uma linha por cliente, e o `CASE` aplica as faixas na ordem certa: primeiro `vip`, depois `frequent`.",
+                      "en": "`WITH` defines the CTE with one row per customer, and `CASE` applies the tiers in the right order: `vip` first, then `frequent`."
+                    },
+                    "blanks": [
+                      {
+                        "accept": [
+                          "WITH"
+                        ]
+                      },
+                      {
+                        "accept": [
+                          "CASE"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "finalAssessment": {

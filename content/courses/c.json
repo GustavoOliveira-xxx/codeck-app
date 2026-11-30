@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "c",
-  "version": 1,
+  "version": 2,
   "languages": [
     "pt-BR",
     "en"
@@ -59,8 +59,8 @@
     }
   ],
   "changelog": {
-    "pt-BR": "Versão inicial com 6 módulos, desafios por módulo e avaliação final.",
-    "en": "Initial version with 6 modules, module challenges and a final assessment."
+    "pt-BR": "Versão 2: novo módulo Arquivos e fluxos, com três aulas sobre fopen e modos de abertura, leitura com fgets e fscanf, stdin, stdout e stderr, e um desafio prático de relatório de vendas.",
+    "en": "Version 2: new Files and streams module, with three lessons on fopen and opening modes, reading with fgets and fscanf, stdin, stdout and stderr, and a hands-on sales report challenge."
   },
   "levels": [
     {
@@ -147,6 +147,13 @@
       "title": {
         "pt-BR": "Estruturas (struct e typedef)",
         "en": "Structures (struct and typedef)"
+      }
+    },
+    {
+      "id": "c-comp-arquivos",
+      "title": {
+        "pt-BR": "Arquivos e fluxos de E/S",
+        "en": "Files and I/O streams"
       }
     }
   ],
@@ -6350,6 +6357,1253 @@
         ],
         "passScore": 0.7
       }
+    },
+    {
+      "id": "c-m7",
+      "level": "avancado",
+      "title": {
+        "pt-BR": "Arquivos e fluxos",
+        "en": "Files and streams"
+      },
+      "summary": {
+        "pt-BR": "fopen, modos de abertura, fprintf, fgets, fscanf, sscanf, o erro do feof e os fluxos stdin, stdout e stderr.",
+        "en": "fopen, opening modes, fprintf, fgets, fscanf, sscanf, the feof pitfall and the stdin, stdout and stderr streams."
+      },
+      "languages": [
+        "pt-BR",
+        "en"
+      ],
+      "status": "available",
+      "units": [
+        {
+          "id": "c-m7-u1",
+          "title": {
+            "pt-BR": "Lendo e gravando dados",
+            "en": "Reading and writing data"
+          },
+          "lessons": [
+            {
+              "id": "c-arquivos-abrir",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Abrir, gravar e fechar arquivos",
+                "en": "Opening, writing and closing files"
+              },
+              "objective": {
+                "pt-BR": "Abrir arquivos com fopen no modo certo, gravar com fprintf e fputs, tratar falhas e fechar com fclose.",
+                "en": "Open files with fopen in the right mode, write with fprintf and fputs, handle failures and close with fclose."
+              },
+              "minutes": 8,
+              "competencies": [
+                "c-comp-arquivos"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Até aqui, tudo o que o programa calculava sumia quando ele terminava. Para guardar dados, usamos arquivos. Em C, um arquivo aberto é representado por um ponteiro `FILE *`, declarado em `<stdio.h>`.\n\n`fopen(caminho, modo)` abre o arquivo e devolve esse ponteiro, ou `NULL` se não conseguir (arquivo inexistente, pasta sem permissão etc.). Os modos básicos são:\n\n- `\"r\"`: só leitura; o arquivo precisa existir;\n- `\"w\"`: escrita; cria o arquivo ou **apaga** o conteúdo anterior;\n- `\"a\"`: acréscimo; cria se preciso e grava sempre no fim.\n\nPara gravar, `fprintf(f, ...)` funciona como `printf`, `fputs(texto, f)` grava uma string e `fputc(c, f)` grava um caractere. Para ler caractere a caractere, `fgetc(f)` devolve o próximo caractere ou `EOF` no fim do arquivo.\n\nA gravação passa por um **buffer** na memória. `fclose(f)` descarrega esse buffer no disco e libera o arquivo; sem ele, dados podem se perder.",
+                    "en": "So far, everything the program computed vanished when it ended. To keep data, we use files. In C, an open file is represented by a `FILE *` pointer, declared in `<stdio.h>`.\n\n`fopen(path, mode)` opens the file and returns that pointer, or `NULL` if it cannot (missing file, folder without permission and so on). The basic modes are:\n\n- `\"r\"`: read only; the file must exist;\n- `\"w\"`: write; creates the file or **erases** its previous content;\n- `\"a\"`: append; creates it if needed and always writes at the end.\n\nTo write, `fprintf(f, ...)` works like `printf`, `fputs(text, f)` writes a string and `fputc(c, f)` writes one character. To read character by character, `fgetc(f)` returns the next character or `EOF` at the end of the file.\n\nWriting goes through a **buffer** in memory. `fclose(f)` flushes that buffer to disk and releases the file; without it, data can be lost."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "c",
+                  "code": "#include <stdio.h>\n\nint main(void) {\n    FILE *f = fopen(\"grades.txt\", \"w\");   // \"w\": create or erase, then write\n    if (f == NULL) {\n        perror(\"grades.txt\");             // prints why it failed\n        return 1;\n    }\n    fprintf(f, \"Ana %d\\n\", 9);\n    fprintf(f, \"Bruno %d\\n\", 7);\n    fclose(f);                            // flushes the buffer, releases the file\n\n    f = fopen(\"grades.txt\", \"a\");         // \"a\": add to the end\n    if (f == NULL) {\n        perror(\"grades.txt\");\n        return 1;\n    }\n    fputs(\"Carla 8\\n\", f);\n    fclose(f);\n    return 0;\n}",
+                  "caption": {
+                    "pt-BR": "No fim, grades.txt tem três linhas: Ana 9, Bruno 7 e Carla 8. Se o programa rodar de novo, o \"w\" apaga tudo e recomeça.",
+                    "en": "In the end, grades.txt has three lines: Ana 9, Bruno 7 and Carla 8. If the program runs again, \"w\" erases everything and starts over."
+                  }
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Pense em um caderno na estante. `fopen` pega o caderno: no modo \"r\" você só lê; no modo \"w\" arranca todas as folhas e começa do zero; no modo \"a\" abre direto na última página escrita. `fclose` devolve o caderno à estante: se você esquecer, o que anotou pode ter ficado só no rascunho.",
+                    "en": "Think of a notebook on a shelf. `fopen` takes the notebook: in \"r\" mode you only read; in \"w\" mode you tear out every page and start from scratch; in \"a\" mode you open it right at the last written page. `fclose` puts the notebook back: if you forget, what you wrote may still be only on scratch paper."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Teste o retorno de `fopen` logo na linha seguinte e use `perror` para mostrar o motivo da falha. Cada `fopen` bem-sucedido precisa de um `fclose`. E cuidado com o `\"w\"`: ele apaga o arquivo sem perguntar.",
+                    "en": "Check the return value of `fopen` right on the next line and use `perror` to show why it failed. Every successful `fopen` needs an `fclose`. And be careful with `\"w\"`: it erases the file without asking."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "c-ex-fopen-modo",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "c-comp-arquivos",
+                  "prompt": {
+                    "pt-BR": "Você quer acrescentar uma linha ao fim de `historico.txt` sem apagar o que já está lá. Qual modo usar em `fopen`?",
+                    "en": "You want to add a line to the end of `history.txt` without erasing what is already there. Which mode should you pass to `fopen`?"
+                  },
+                  "explanation": {
+                    "pt-BR": "O modo `\"a\"` (append) posiciona toda gravação no fim do arquivo e o cria se ele ainda não existir. O conteúdo anterior é preservado.",
+                    "en": "The `\"a\"` (append) mode places every write at the end of the file and creates it if it does not exist yet. The previous content is kept."
+                  },
+                  "variants": [
+                    {
+                      "id": "c-ex-fopen-modo-v1",
+                      "type": "true_false",
+                      "difficulty": 1,
+                      "competency": "c-comp-arquivos",
+                      "prompt": {
+                        "pt-BR": "Abrir um arquivo que já existe com o modo `\"w\"` preserva o conteúdo anterior e grava depois dele.",
+                        "en": "Opening an existing file with the `\"w\"` mode keeps its previous content and writes after it."
+                      },
+                      "explanation": {
+                        "pt-BR": "Falso. `\"w\"` trunca o arquivo: o conteúdo anterior é apagado e a gravação começa do zero. Para gravar no fim, use `\"a\"`.",
+                        "en": "False. `\"w\"` truncates the file: the previous content is erased and writing starts from scratch. To write at the end, use `\"a\"`."
+                      },
+                      "answer": false
+                    }
+                  ],
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "\"a\""
+                    },
+                    {
+                      "id": "b",
+                      "text": "\"w\"",
+                      "feedback": {
+                        "pt-BR": "`\"w\"` apaga o conteúdo existente antes de gravar.",
+                        "en": "`\"w\"` erases the existing content before writing."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "\"r\"",
+                      "feedback": {
+                        "pt-BR": "`\"r\"` abre só para leitura; as gravações falham.",
+                        "en": "`\"r\"` opens for reading only; writes fail."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "\"r+\"",
+                      "feedback": {
+                        "pt-BR": "`\"r+\"` permite ler e gravar, mas começa no início do arquivo (sobrescrevendo) e falha se ele não existir.",
+                        "en": "`\"r+\"` allows reading and writing, but starts at the beginning of the file (overwriting) and fails if it does not exist."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                },
+                {
+                  "id": "c-ex-arquivo-match",
+                  "type": "match",
+                  "difficulty": 1,
+                  "competency": "c-comp-arquivos",
+                  "prompt": {
+                    "pt-BR": "Associe cada chamada ao que ela faz.",
+                    "en": "Match each call to what it does."
+                  },
+                  "explanation": {
+                    "pt-BR": "`\"r\"` só lê e exige que o arquivo exista; `\"w\"` cria ou apaga antes de gravar; `\"a\"` grava no fim; `fclose` descarrega o buffer e libera o arquivo.",
+                    "en": "`\"r\"` only reads and requires the file to exist; `\"w\"` creates or erases before writing; `\"a\"` writes at the end; `fclose` flushes the buffer and releases the file."
+                  },
+                  "left": [
+                    {
+                      "id": "a",
+                      "text": "fopen(p, \"r\")"
+                    },
+                    {
+                      "id": "b",
+                      "text": "fopen(p, \"w\")"
+                    },
+                    {
+                      "id": "c",
+                      "text": "fopen(p, \"a\")"
+                    },
+                    {
+                      "id": "d",
+                      "text": "fclose(f)"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "x",
+                      "text": {
+                        "pt-BR": "Abre para leitura; devolve NULL se o arquivo não existir",
+                        "en": "Opens for reading; returns NULL if the file does not exist"
+                      }
+                    },
+                    {
+                      "id": "y",
+                      "text": {
+                        "pt-BR": "Cria o arquivo ou apaga o conteúdo e grava do início",
+                        "en": "Creates the file or erases its content and writes from the start"
+                      }
+                    },
+                    {
+                      "id": "z",
+                      "text": {
+                        "pt-BR": "Grava sempre no fim, preservando o conteúdo",
+                        "en": "Always writes at the end, keeping the content"
+                      }
+                    },
+                    {
+                      "id": "w",
+                      "text": {
+                        "pt-BR": "Descarrega o buffer no disco e libera o arquivo",
+                        "en": "Flushes the buffer to disk and releases the file"
+                      }
+                    }
+                  ],
+                  "answer": {
+                    "a": "x",
+                    "b": "y",
+                    "c": "z",
+                    "d": "w"
+                  }
+                },
+                {
+                  "id": "c-ex-fprintf-fill",
+                  "type": "fill_blank",
+                  "difficulty": 1,
+                  "competency": "c-comp-arquivos",
+                  "prompt": {
+                    "pt-BR": "Complete: trate a falha de abertura e grave o total no arquivo de forma formatada.",
+                    "en": "Complete it: handle the opening failure and write the total to the file with formatting."
+                  },
+                  "code": "FILE *f = fopen(\"log.txt\", \"w\");\nif (f == ___) {\n    perror(\"log.txt\");\n    return 1;\n}\n___(f, \"total: %d\\n\", total);\nfclose(f);",
+                  "language": "c",
+                  "hint": {
+                    "pt-BR": "A função de gravação formatada tem o mesmo nome de printf com um \"f\" na frente.",
+                    "en": "The formatted write function has the same name as printf with an \"f\" in front."
+                  },
+                  "explanation": {
+                    "pt-BR": "`fopen` devolve `NULL` quando falha, então é isso que comparamos. `fprintf` recebe o arquivo como primeiro argumento e depois funciona como `printf`.",
+                    "en": "`fopen` returns `NULL` when it fails, so that is what we compare against. `fprintf` takes the file as its first argument and then works like `printf`."
+                  },
+                  "variants": [
+                    {
+                      "id": "c-ex-fprintf-fill-v1",
+                      "type": "fill_blank",
+                      "difficulty": 1,
+                      "competency": "c-comp-arquivos",
+                      "prompt": {
+                        "pt-BR": "Complete a linha que grava o buffer no disco e libera o arquivo.",
+                        "en": "Complete the line that flushes the buffer to disk and releases the file."
+                      },
+                      "code": "FILE *f = fopen(\"out.txt\", \"w\");\nif (f == NULL) return 1;\nfputs(\"done\\n\", f);\n___(f);",
+                      "language": "c",
+                      "explanation": {
+                        "pt-BR": "`fclose(f)` descarrega o que ainda está no buffer e libera o arquivo. Esquecer o `fclose` pode deixar o arquivo incompleto.",
+                        "en": "`fclose(f)` flushes whatever is still in the buffer and releases the file. Forgetting `fclose` can leave the file incomplete."
+                      },
+                      "blanks": [
+                        {
+                          "accept": [
+                            "fclose"
+                          ],
+                          "caseSensitive": true
+                        }
+                      ]
+                    }
+                  ],
+                  "blanks": [
+                    {
+                      "accept": [
+                        "NULL",
+                        "0"
+                      ],
+                      "caseSensitive": true
+                    },
+                    {
+                      "accept": [
+                        "fprintf"
+                      ],
+                      "caseSensitive": true
+                    }
+                  ]
+                },
+                {
+                  "id": "c-ex-arquivo-output",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "c-comp-arquivos",
+                  "prompt": {
+                    "pt-BR": "O que este programa imprime? `count_lines` conta os caracteres `\\n` do arquivo.",
+                    "en": "What does this program print? `count_lines` counts the `\\n` characters in the file."
+                  },
+                  "code": "#include <stdio.h>\n\nint count_lines(const char *path) {\n    FILE *f = fopen(path, \"r\");\n    if (f == NULL) return -1;\n    int c, n = 0;\n    while ((c = fgetc(f)) != EOF) {\n        if (c == '\\n') n++;\n    }\n    fclose(f);\n    return n;\n}\n\nint main(void) {\n    FILE *f = fopen(\"log.txt\", \"w\");\n    fputs(\"a\\nb\\nc\\n\", f);\n    fclose(f);\n\n    f = fopen(\"log.txt\", \"a\");\n    fputs(\"d\\n\", f);\n    fclose(f);\n    printf(\"%d\\n\", count_lines(\"log.txt\"));\n\n    f = fopen(\"log.txt\", \"w\");\n    fputs(\"e\\n\", f);\n    fclose(f);\n    printf(\"%d\\n\", count_lines(\"log.txt\"));\n    return 0;\n}",
+                  "language": "c",
+                  "hint": {
+                    "pt-BR": "Acompanhe o conteúdo do arquivo depois de cada fclose.",
+                    "en": "Track the file content after each fclose."
+                  },
+                  "explanation": {
+                    "pt-BR": "O primeiro `\"w\"` grava 3 linhas e o `\"a\"` acrescenta mais uma: 4. Depois, o segundo `\"w\"` apaga tudo e grava só `e`: 1.",
+                    "en": "The first `\"w\"` writes 3 lines and `\"a\"` appends one more: 4. Then the second `\"w\"` erases everything and writes only `e`: 1."
+                  },
+                  "variants": [
+                    {
+                      "id": "c-ex-arquivo-output-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "c-comp-arquivos",
+                      "prompt": {
+                        "pt-BR": "O que este programa imprime? `count_lines` conta os caracteres `\\n` do arquivo.",
+                        "en": "What does this program print? `count_lines` counts the `\\n` characters in the file."
+                      },
+                      "code": "#include <stdio.h>\n\nint count_lines(const char *path) {\n    FILE *f = fopen(path, \"r\");\n    if (f == NULL) return -1;\n    int c, n = 0;\n    while ((c = fgetc(f)) != EOF) {\n        if (c == '\\n') n++;\n    }\n    fclose(f);\n    return n;\n}\n\nint main(void) {\n    FILE *f = fopen(\"list.txt\", \"w\");\n    fputs(\"x\\n\", f);\n    fclose(f);\n\n    f = fopen(\"list.txt\", \"w\");\n    fputs(\"y\\nz\\n\", f);\n    fclose(f);\n\n    f = fopen(\"list.txt\", \"a\");\n    fputs(\"w\\n\", f);\n    fclose(f);\n    printf(\"%d\\n\", count_lines(\"list.txt\"));\n    return 0;\n}",
+                      "language": "c",
+                      "explanation": {
+                        "pt-BR": "O segundo `\"w\"` apaga a linha `x` e grava `y` e `z`. O `\"a\"` acrescenta `w`. Sobram 3 linhas.",
+                        "en": "The second `\"w\"` erases the `x` line and writes `y` and `z`. The `\"a\"` appends `w`. That leaves 3 lines."
+                      },
+                      "accept": [
+                        "3"
+                      ]
+                    }
+                  ],
+                  "accept": [
+                    "4\n1"
+                  ]
+                },
+                {
+                  "id": "c-ex-fopen-debug",
+                  "type": "debug",
+                  "difficulty": 2,
+                  "competency": "c-comp-arquivos",
+                  "prompt": {
+                    "pt-BR": "O programa deveria criar `out.txt` e gravar 42, mas quando o arquivo ainda não existe nada é gravado e ele retorna 1. Encontre a linha com o erro.",
+                    "en": "The program should create `out.txt` and write 42, but when the file does not exist yet nothing is written and it returns 1. Find the line with the error."
+                  },
+                  "code": "FILE *f = fopen(\"out.txt\", \"r\");\nif (f == NULL) {\n    return 1;\n}\nfprintf(f, \"%d\\n\", 42);\nfclose(f);",
+                  "language": "c",
+                  "explanation": {
+                    "pt-BR": "O modo `\"r\"` só abre arquivos existentes e apenas para leitura. Para criar e gravar, o modo é `\"w\"` (ou `\"a\"`, se quiser preservar o conteúdo).",
+                    "en": "The `\"r\"` mode only opens existing files, and only for reading. To create and write, the mode is `\"w\"` (or `\"a\"`, to keep the content)."
+                  },
+                  "bugLine": 1,
+                  "variants": [
+                    {
+                      "id": "c-ex-fopen-debug-v1",
+                      "type": "debug",
+                      "difficulty": 2,
+                      "competency": "c-comp-arquivos",
+                      "prompt": {
+                        "pt-BR": "Este trecho nunca grava nada em `log.txt`, mesmo quando fopen funciona. Encontre a linha com o erro.",
+                        "en": "This snippet never writes anything to `log.txt`, even when fopen works. Find the line with the error."
+                      },
+                      "code": "FILE *f = fopen(\"log.txt\", \"a\");\nif (f = NULL) {\n    perror(\"log.txt\");\n    return 1;\n}\nfputs(\"start\\n\", f);\nfclose(f);",
+                      "language": "c",
+                      "explanation": {
+                        "pt-BR": "`f = NULL` é uma atribuição: ela apaga o ponteiro e vale 0 (falso). O `if` nunca entra e o programa segue para `fputs` com um ponteiro nulo. A comparação é `==`.",
+                        "en": "`f = NULL` is an assignment: it wipes the pointer and evaluates to 0 (false). The `if` never runs and the program goes on to `fputs` with a null pointer. The comparison is `==`."
+                      },
+                      "bugLine": 2,
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "if (f == NULL) {"
+                        },
+                        {
+                          "id": "b",
+                          "text": "if (f != NULL) {",
+                          "feedback": {
+                            "pt-BR": "Assim o programa sairia justamente quando o arquivo abriu com sucesso.",
+                            "en": "Then the program would exit exactly when the file opened successfully."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "if (*f == NULL) {",
+                          "feedback": {
+                            "pt-BR": "`*f` é a estrutura FILE em si, não o ponteiro; não faz sentido compará-la com NULL.",
+                            "en": "`*f` is the FILE structure itself, not the pointer; comparing it with NULL makes no sense."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ],
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "FILE *f = fopen(\"out.txt\", \"w\");"
+                    },
+                    {
+                      "id": "b",
+                      "text": "FILE *f = fopen(\"out.txt\", \"rw\");",
+                      "feedback": {
+                        "pt-BR": "`\"rw\"` não é um modo válido do C padrão. Para ler e gravar existem `\"r+\"`, `\"w+\"` e `\"a+\"`.",
+                        "en": "`\"rw\"` is not a valid standard C mode. For reading and writing there are `\"r+\"`, `\"w+\"` and `\"a+\"`."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "FILE f = fopen(\"out.txt\", \"r\");",
+                      "feedback": {
+                        "pt-BR": "`fopen` devolve um ponteiro `FILE *`, e o modo continuaria errado.",
+                        "en": "`fopen` returns a `FILE *` pointer, and the mode would still be wrong."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                }
+              ]
+            },
+            {
+              "id": "c-arquivos-ler",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Ler arquivos linha a linha",
+                "en": "Reading files line by line"
+              },
+              "objective": {
+                "pt-BR": "Ler arquivos com fgets e fscanf, parar no fim do arquivo pelo valor de retorno e evitar o erro clássico do feof.",
+                "en": "Read files with fgets and fscanf, stop at the end of the file using the return value and avoid the classic feof mistake."
+              },
+              "minutes": 9,
+              "competencies": [
+                "c-comp-arquivos",
+                "c-comp-strings"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "`fgets(buf, tamanho, f)` lê uma linha inteira: no máximo `tamanho - 1` caracteres, parando depois do `\\n` (que fica no buffer) e sempre terminando a string com `\\0`. No fim do arquivo, devolve `NULL`. Por isso o laço padrão é `while (fgets(linha, sizeof linha, f) != NULL)`.\n\n`fscanf(f, formato, ...)` funciona como `scanf`, lendo do arquivo. Ele devolve **quantos itens converteu**, ou `EOF` se o arquivo acabou antes de converter qualquer coisa. Laço seguro: `while (fscanf(f, \"%d\", &x) == 1)`.\n\nUma combinação robusta é ler a linha com `fgets` e depois separar os campos com `sscanf(linha, ...)`, conferindo o retorno. Para tirar o `\\n` do fim da linha: `linha[strcspn(linha, \"\\n\")] = '\\0';`.\n\nEvite `while (!feof(f))`: `feof` só fica verdadeiro **depois** que uma leitura falha, então o corpo do laço roda uma vez a mais com dados velhos.",
+                    "en": "`fgets(buf, size, f)` reads a whole line: at most `size - 1` characters, stopping after the `\\n` (which stays in the buffer) and always ending the string with `\\0`. At the end of the file, it returns `NULL`. That is why the standard loop is `while (fgets(line, sizeof line, f) != NULL)`.\n\n`fscanf(f, format, ...)` works like `scanf`, reading from the file. It returns **how many items it converted**, or `EOF` if the file ended before anything was converted. A safe loop: `while (fscanf(f, \"%d\", &x) == 1)`.\n\nA robust combination is to read the line with `fgets` and then split the fields with `sscanf(line, ...)`, checking the return value. To remove the trailing `\\n`: `line[strcspn(line, \"\\n\")] = '\\0';`.\n\nAvoid `while (!feof(f))`: `feof` only becomes true **after** a read fails, so the loop body runs one extra time with stale data."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "c",
+                  "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n    FILE *f = fopen(\"grades.txt\", \"w\");\n    if (f == NULL) return 1;\n    fputs(\"Ana 9\\nBruno 7\\nCarla 8\\n\", f);\n    fclose(f);\n\n    f = fopen(\"grades.txt\", \"r\");\n    if (f == NULL) {\n        perror(\"grades.txt\");\n        return 1;\n    }\n    char line[64], name[32];\n    int grade, sum = 0, count = 0;\n    while (fgets(line, sizeof line, f) != NULL) {     // NULL: end of file\n        line[strcspn(line, \"\\n\")] = '\\0';             // drop the newline\n        if (sscanf(line, \"%31s %d\", name, &grade) == 2) {\n            printf(\"[%s] %d\\n\", name, grade);\n            sum += grade;\n            count++;\n        }\n    }\n    fclose(f);\n    printf(\"average: %.1f\\n\", (double) sum / count);\n    return 0;\n}",
+                  "caption": {
+                    "pt-BR": "Saída: [Ana] 9, [Bruno] 7, [Carla] 8 e average: 8.0. O `%31s` limita o nome ao tamanho do array.",
+                    "en": "Output: [Ana] 9, [Bruno] 7, [Carla] 8 and average: 8.0. The `%31s` limits the name to the array size."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "O valor de retorno da leitura decide se o laço continua; o arquivo é fechado no fim.",
+                    "en": "The return value of the read decides whether the loop continues; the file is closed at the end."
+                  },
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "kind": "start",
+                      "label": {
+                        "pt-BR": "Início",
+                        "en": "Start"
+                      }
+                    },
+                    {
+                      "id": "n2",
+                      "kind": "process",
+                      "label": "f = fopen(caminho, \"r\")"
+                    },
+                    {
+                      "id": "n3",
+                      "kind": "decision",
+                      "label": "f == NULL?"
+                    },
+                    {
+                      "id": "n4",
+                      "kind": "io",
+                      "label": {
+                        "pt-BR": "perror e encerra",
+                        "en": "perror and exit"
+                      }
+                    },
+                    {
+                      "id": "n5",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "fgets leu uma linha?",
+                        "en": "did fgets read a line?"
+                      }
+                    },
+                    {
+                      "id": "n6",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Processa a linha",
+                        "en": "Process the line"
+                      }
+                    },
+                    {
+                      "id": "n7",
+                      "kind": "process",
+                      "label": "fclose(f)"
+                    },
+                    {
+                      "id": "n8",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Fim",
+                        "en": "End"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "n1",
+                      "to": "n2"
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n3"
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n4",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n8"
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n5",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n5",
+                      "to": "n6",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n6",
+                      "to": "n5"
+                    },
+                    {
+                      "from": "n5",
+                      "to": "n7",
+                      "label": {
+                        "pt-BR": "não (NULL)",
+                        "en": "no (NULL)"
+                      }
+                    },
+                    {
+                      "from": "n7",
+                      "to": "n8"
+                    }
+                  ]
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Passe `sizeof linha` para o `fgets` em vez de repetir o número: se o array mudar de tamanho, o limite acompanha. E confira se o `sscanf` devolveu exatamente a quantidade de campos esperada antes de usar as variáveis.",
+                    "en": "Pass `sizeof line` to `fgets` instead of repeating the number: if the array size changes, the limit follows. And check that `sscanf` returned exactly the expected number of fields before using the variables."
+                  }
+                },
+                {
+                  "type": "alternative",
+                  "body": {
+                    "pt-BR": "Imagine alguém lendo uma lista em voz alta. A cada pedido (\"próxima linha!\"), a pessoa lê uma linha ou responde \"acabou\" (NULL). O jeito certo é pedir e então conferir a resposta. Perguntar \"já acabou?\" antes de pedir (o `feof`) não funciona: ela só sabe que acabou depois de tentar ler e não encontrar nada.",
+                    "en": "Picture someone reading a list out loud. On each request (\"next line!\"), they read a line or answer \"that's all\" (NULL). The right way is to ask and then check the answer. Asking \"is it over yet?\" before asking (the `feof` approach) does not work: they only know it is over after trying to read and finding nothing."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "c-ex-fgets-retorno",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "c-comp-arquivos",
+                  "prompt": {
+                    "pt-BR": "O que `fgets` devolve quando não há mais linhas para ler?",
+                    "en": "What does `fgets` return when there are no more lines to read?"
+                  },
+                  "explanation": {
+                    "pt-BR": "`fgets` devolve o próprio buffer quando lê algo e `NULL` no fim do arquivo ou em caso de erro. Por isso o laço compara com `NULL`.",
+                    "en": "`fgets` returns the buffer itself when it reads something and `NULL` at the end of the file or on error. That is why the loop compares with `NULL`."
+                  },
+                  "variants": [
+                    {
+                      "id": "c-ex-fgets-retorno-v1",
+                      "type": "true_false",
+                      "difficulty": 1,
+                      "competency": "c-comp-arquivos",
+                      "prompt": {
+                        "pt-BR": "Quando a linha cabe inteira no buffer, `fgets` mantém o caractere `\\n` no fim da string lida.",
+                        "en": "When the line fits entirely in the buffer, `fgets` keeps the `\\n` character at the end of the string it read."
+                      },
+                      "explanation": {
+                        "pt-BR": "Verdadeiro. O `\\n` fica no buffer, antes do `\\0`. Por isso é comum removê-lo com `linha[strcspn(linha, \"\\n\")] = '\\0';`.",
+                        "en": "True. The `\\n` stays in the buffer, before the `\\0`. That is why it is common to remove it with `line[strcspn(line, \"\\n\")] = '\\0';`."
+                      },
+                      "answer": true
+                    }
+                  ],
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "NULL"
+                    },
+                    {
+                      "id": "b",
+                      "text": "EOF",
+                      "feedback": {
+                        "pt-BR": "`EOF` é o retorno de `fgetc` e `fscanf` no fim do arquivo. `fgets` devolve um ponteiro.",
+                        "en": "`EOF` is what `fgetc` and `fscanf` return at the end of the file. `fgets` returns a pointer."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "Uma string vazia \"\"",
+                        "en": "An empty string \"\""
+                      },
+                      "feedback": {
+                        "pt-BR": "Uma linha em branco vem como `\"\\n\"`; no fim do arquivo não há string nenhuma, e sim `NULL`.",
+                        "en": "A blank line comes as `\"\\n\"`; at the end of the file there is no string at all, but `NULL`."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": {
+                        "pt-BR": "O número de caracteres lidos",
+                        "en": "The number of characters read"
+                      },
+                      "feedback": {
+                        "pt-BR": "`fgets` não devolve contagens; quem devolve quantos itens leu é `fscanf`.",
+                        "en": "`fgets` does not return counts; `fscanf` is the one that returns how many items it read."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                },
+                {
+                  "id": "c-ex-fscanf-loop",
+                  "type": "fill_blank",
+                  "difficulty": 1,
+                  "competency": "c-comp-arquivos",
+                  "prompt": {
+                    "pt-BR": "Complete a condição para somar inteiros do arquivo até não conseguir mais converter nenhum.",
+                    "en": "Complete the condition to add up integers from the file until no more can be converted."
+                  },
+                  "code": "int x, sum = 0;\nwhile (fscanf(f, \"%d\", &x) == ___) {\n    sum += x;\n}",
+                  "language": "c",
+                  "hint": {
+                    "pt-BR": "`fscanf` devolve quantos itens converteu. Quantos `%` há no formato?",
+                    "en": "`fscanf` returns how many items it converted. How many `%` are in the format?"
+                  },
+                  "explanation": {
+                    "pt-BR": "Com um único `%d`, uma leitura bem-sucedida devolve 1. No fim do arquivo vem `EOF` e, diante de algo que não é número, vem 0; em ambos os casos o laço para.",
+                    "en": "With a single `%d`, a successful read returns 1. At the end of the file it returns `EOF` and, when facing something that is not a number, 0; in both cases the loop stops."
+                  },
+                  "variants": [
+                    {
+                      "id": "c-ex-fscanf-loop-v1",
+                      "type": "fill_blank",
+                      "difficulty": 1,
+                      "competency": "c-comp-arquivos",
+                      "prompt": {
+                        "pt-BR": "Complete o laço que imprime cada linha do arquivo.",
+                        "en": "Complete the loop that prints every line of the file."
+                      },
+                      "code": "char line[100];\nwhile (fgets(line, sizeof line, f) != ___) {\n    printf(\"%s\", line);\n}",
+                      "language": "c",
+                      "explanation": {
+                        "pt-BR": "`fgets` devolve `NULL` no fim do arquivo, encerrando o laço. Cada linha já traz seu `\\n`, por isso o `printf` usa só `%s`.",
+                        "en": "`fgets` returns `NULL` at the end of the file, ending the loop. Each line already carries its `\\n`, so `printf` uses just `%s`."
+                      },
+                      "blanks": [
+                        {
+                          "accept": [
+                            "NULL"
+                          ],
+                          "caseSensitive": true
+                        }
+                      ]
+                    }
+                  ],
+                  "blanks": [
+                    {
+                      "accept": [
+                        "1"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "c-ex-ler-ordem",
+                  "type": "order",
+                  "difficulty": 2,
+                  "competency": "c-comp-arquivos",
+                  "prompt": {
+                    "pt-BR": "Ordene as linhas para somar os números de `nums.txt`. As variáveis `x` e `sum` já foram declaradas.",
+                    "en": "Order the lines to add up the numbers in `nums.txt`. The variables `x` and `sum` are already declared."
+                  },
+                  "explanation": {
+                    "pt-BR": "Primeiro abrimos e verificamos o ponteiro; só então lemos em laço enquanto `fscanf` converter um número; por fim, fechamos o arquivo.",
+                    "en": "First we open the file and check the pointer; only then do we read in a loop while `fscanf` converts a number; finally, we close the file."
+                  },
+                  "items": [
+                    {
+                      "id": "l1",
+                      "text": "FILE *f = fopen(\"nums.txt\", \"r\");"
+                    },
+                    {
+                      "id": "l2",
+                      "text": "if (f == NULL) return 1;"
+                    },
+                    {
+                      "id": "l3",
+                      "text": "while (fscanf(f, \"%d\", &x) == 1) {"
+                    },
+                    {
+                      "id": "l4",
+                      "text": "    sum += x;"
+                    },
+                    {
+                      "id": "l5",
+                      "text": "}"
+                    },
+                    {
+                      "id": "l6",
+                      "text": "fclose(f);"
+                    }
+                  ],
+                  "answer": [
+                    "l1",
+                    "l2",
+                    "l3",
+                    "l4",
+                    "l5",
+                    "l6"
+                  ]
+                },
+                {
+                  "id": "c-ex-feof-output",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "c-comp-arquivos",
+                  "prompt": {
+                    "pt-BR": "O que este programa imprime?",
+                    "en": "What does this program print?"
+                  },
+                  "code": "#include <stdio.h>\n\nint main(void) {\n    FILE *f = fopen(\"nums.txt\", \"w\");\n    fputs(\"10\\n20\\n30\\n\", f);\n    fclose(f);\n\n    f = fopen(\"nums.txt\", \"r\");\n    int x = 0, sum = 0;\n    while (!feof(f)) {\n        fscanf(f, \"%d\", &x);\n        sum += x;\n    }\n    fclose(f);\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+                  "language": "c",
+                  "hint": {
+                    "pt-BR": "Depois de ler o 30, ainda resta o `\\n` no arquivo. O feof já é verdadeiro nesse momento?",
+                    "en": "After reading 30, the `\\n` is still left in the file. Is feof already true at that point?"
+                  },
+                  "explanation": {
+                    "pt-BR": "Depois de ler 30, sobra o `\\n` final, então `feof` ainda é falso. Na volta extra, `fscanf` falha (devolve `EOF`), `x` continua 30 e é somado de novo: 10 + 20 + 30 + 30 = 90. O laço correto testa o retorno: `while (fscanf(f, \"%d\", &x) == 1)`.",
+                    "en": "After reading 30, the final `\\n` is left, so `feof` is still false. On the extra pass, `fscanf` fails (returns `EOF`), `x` is still 30 and gets added again: 10 + 20 + 30 + 30 = 90. The correct loop tests the return value: `while (fscanf(f, \"%d\", &x) == 1)`."
+                  },
+                  "variants": [
+                    {
+                      "id": "c-ex-feof-output-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "c-comp-arquivos",
+                      "prompt": {
+                        "pt-BR": "O que este programa imprime?",
+                        "en": "What does this program print?"
+                      },
+                      "code": "#include <stdio.h>\n\nint main(void) {\n    FILE *f = fopen(\"nums.txt\", \"w\");\n    fputs(\"5 7 x 9\\n\", f);\n    fclose(f);\n\n    f = fopen(\"nums.txt\", \"r\");\n    int x, sum = 0;\n    while (fscanf(f, \"%d\", &x) == 1) {\n        sum += x;\n    }\n    fclose(f);\n    printf(\"%d\\n\", sum);\n    return 0;\n}",
+                      "language": "c",
+                      "explanation": {
+                        "pt-BR": "`fscanf` converte 5 e 7. Diante do `x`, não consegue converter um inteiro e devolve 0, encerrando o laço. O 9 nunca é lido: 5 + 7 = 12.",
+                        "en": "`fscanf` converts 5 and 7. When it reaches `x`, it cannot convert an integer and returns 0, ending the loop. The 9 is never read: 5 + 7 = 12."
+                      },
+                      "accept": [
+                        "12"
+                      ]
+                    }
+                  ],
+                  "accept": [
+                    "90"
+                  ]
+                },
+                {
+                  "id": "c-ex-fgets-debug",
+                  "type": "debug",
+                  "difficulty": 3,
+                  "competency": "c-comp-arquivos",
+                  "prompt": {
+                    "pt-BR": "Este trecho pode escrever além do fim do array `line` quando uma linha do arquivo é longa. Encontre a linha com o erro.",
+                    "en": "This snippet can write past the end of the `line` array when a line in the file is long. Find the line with the error."
+                  },
+                  "code": "char line[16];\nFILE *f = fopen(\"names.txt\", \"r\");\nif (f == NULL) return 1;\nwhile (fgets(line, 100, f) != NULL) {\n    printf(\"> %s\", line);\n}\nfclose(f);",
+                  "language": "c",
+                  "explanation": {
+                    "pt-BR": "O segundo argumento de `fgets` diz quantos bytes cabem no buffer. Com 100 para um array de 16, uma linha longa estoura a memória. Com `sizeof line`, linhas longas apenas chegam em pedaços.",
+                    "en": "The second argument of `fgets` says how many bytes fit in the buffer. With 100 for an array of 16, a long line overflows memory. With `sizeof line`, long lines simply arrive in pieces."
+                  },
+                  "bugLine": 4,
+                  "variants": [
+                    {
+                      "id": "c-ex-fgets-debug-v1",
+                      "type": "debug",
+                      "difficulty": 3,
+                      "competency": "c-comp-arquivos",
+                      "prompt": {
+                        "pt-BR": "O usuário digita `quit` e aperta Enter, mas `bye` nunca aparece. Encontre a linha com o erro.",
+                        "en": "The user types `quit` and presses Enter, but `bye` never shows up. Find the line with the error."
+                      },
+                      "code": "char cmd[32];\nif (fgets(cmd, sizeof cmd, stdin) == NULL) return 1;\ncmd[strlen(cmd)] = '\\0';\nif (strcmp(cmd, \"quit\") == 0) {\n    puts(\"bye\");\n}",
+                      "language": "c",
+                      "explanation": {
+                        "pt-BR": "`fgets` guarda `\"quit\\n\"`. A linha 3 escreve `\\0` exatamente onde já existe um `\\0`, ou seja, não muda nada. `strcspn(cmd, \"\\n\")` devolve a posição do `\\n`, e é ali que o terminador deve entrar.",
+                        "en": "`fgets` stores `\"quit\\n\"`. Line 3 writes `\\0` exactly where a `\\0` already is, so it changes nothing. `strcspn(cmd, \"\\n\")` returns the position of the `\\n`, and that is where the terminator should go."
+                      },
+                      "bugLine": 3,
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "cmd[strcspn(cmd, \"\\n\")] = '\\0';"
+                        },
+                        {
+                          "id": "b",
+                          "text": "cmd[0] = '\\0';",
+                          "feedback": {
+                            "pt-BR": "Isso apaga a string inteira; ela nunca seria igual a \"quit\".",
+                            "en": "This erases the whole string; it would never equal \"quit\"."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "cmd[strlen(cmd) + 1] = '\\0';",
+                          "feedback": {
+                            "pt-BR": "Escreve depois do terminador, então o `\\n` continua na string.",
+                            "en": "It writes after the terminator, so the `\\n` is still in the string."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ],
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "while (fgets(line, sizeof line, f) != NULL) {"
+                    },
+                    {
+                      "id": "b",
+                      "text": "while (fgets(line, 100, f) != EOF) {",
+                      "feedback": {
+                        "pt-BR": "`fgets` devolve um ponteiro, não `EOF`, e o limite de 100 continuaria maior que o array.",
+                        "en": "`fgets` returns a pointer, not `EOF`, and the limit of 100 would still be larger than the array."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "while (fscanf(f, \"%s\", line) == 1) {",
+                      "feedback": {
+                        "pt-BR": "`%s` sem largura também não tem limite e ainda lê palavra por palavra, não linhas.",
+                        "en": "`%s` without a width has no limit either, and it reads word by word, not lines."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                }
+              ]
+            },
+            {
+              "id": "c-arquivos-fluxos",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "stdin, stdout e stderr na prática",
+                "en": "stdin, stdout and stderr in practice"
+              },
+              "objective": {
+                "pt-BR": "Usar os fluxos padrão como arquivos, separar dados de mensagens de erro e processar entradas linha a linha sem quebrar com dados inválidos.",
+                "en": "Use the standard streams as files, keep data apart from error messages and process input line by line without breaking on invalid data."
+              },
+              "minutes": 10,
+              "competencies": [
+                "c-comp-arquivos",
+                "c-comp-strings"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Todo programa em C começa com três fluxos já abertos, todos do tipo `FILE *`:\n\n- `stdin`: entrada padrão (teclado, ou um arquivo redirecionado com `<`);\n- `stdout`: saída normal (`printf(...)` é o mesmo que `fprintf(stdout, ...)`);\n- `stderr`: mensagens de erro e diagnóstico.\n\nAo rodar `./relatorio < vendas.txt > resumo.txt`, os dados vêm do arquivo e o resultado vai para outro arquivo, mas o que for escrito em `stderr` continua aparecendo no terminal. Assim, avisos não se misturam com os dados.\n\nComo `stdin` é um `FILE *`, tudo o que você aprendeu vale para ele: `while (fgets(linha, sizeof linha, stdin) != NULL)` lê até o fim da entrada (no teclado, Ctrl+D no Linux e no macOS, Ctrl+Z e Enter no Windows). Ler a linha inteira e depois usar `sscanf` permite contar e pular linhas inválidas em vez de encerrar o programa.\n\nPor fim, o valor de `return` em `main` informa o resultado: 0 (`EXIT_SUCCESS`) para sucesso e outro valor (`EXIT_FAILURE`) para falha.",
+                    "en": "Every C program starts with three streams already open, all of type `FILE *`:\n\n- `stdin`: standard input (the keyboard, or a file redirected with `<`);\n- `stdout`: normal output (`printf(...)` is the same as `fprintf(stdout, ...)`);\n- `stderr`: error and diagnostic messages.\n\nWhen you run `./report < sales.txt > summary.txt`, the data comes from one file and the result goes to another, but whatever is written to `stderr` still shows up in the terminal. That way, warnings do not get mixed with the data.\n\nSince `stdin` is a `FILE *`, everything you learned applies to it: `while (fgets(line, sizeof line, stdin) != NULL)` reads until the end of the input (at the keyboard, Ctrl+D on Linux and macOS, Ctrl+Z and Enter on Windows). Reading the whole line and then using `sscanf` lets you count and skip invalid lines instead of ending the program.\n\nFinally, the `return` value of `main` reports the result: 0 (`EXIT_SUCCESS`) for success and another value (`EXIT_FAILURE`) for failure."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "c",
+                  "code": "#include <stdio.h>\n\nint main(void) {\n    char line[128], name[32];\n    int grade, line_no = 0, passed = 0;\n    while (fgets(line, sizeof line, stdin) != NULL) {\n        line_no++;\n        if (sscanf(line, \"%31s %d\", name, &grade) != 2) {\n            fprintf(stderr, \"line %d ignored\\n\", line_no);   // warning, not data\n            continue;\n        }\n        if (grade >= 7) {\n            printf(\"%s\\n\", name);                            // data\n            passed++;\n        }\n    }\n    fprintf(stderr, \"%d passed\\n\", passed);\n    return 0;\n}",
+                  "caption": {
+                    "pt-BR": "Com a entrada \"Ana 9\", \"Bruno x\", \"Carla 6\" e \"Davi 7\", stdout recebe só Ana e Davi; o aviso sobre a linha 2 e a contagem vão para stderr.",
+                    "en": "With the input \"Ana 9\", \"Bruno x\", \"Carla 6\" and \"Davi 7\", stdout gets only Ana and Davi; the warning about line 2 and the count go to stderr."
+                  }
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Um programa é como uma estação de tratamento de água: `stdin` é o cano que traz a água, `stdout` é o cano que leva a água tratada e `stderr` é o alarme na sala de controle. Redirecionar com `>` muda o destino do cano de saída, mas o alarme continua tocando na sala.",
+                    "en": "A program is like a water treatment plant: `stdin` is the pipe bringing water in, `stdout` is the pipe carrying treated water out and `stderr` is the alarm in the control room. Redirecting with `>` changes where the output pipe goes, but the alarm still rings in the room."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Escreva funções que recebem um `FILE *`, como `void processar(FILE *in, FILE *out)`. A mesma função serve para `stdin` e `stdout` e para arquivos abertos com `fopen`, o que também facilita testar.",
+                    "en": "Write functions that take a `FILE *`, such as `void process(FILE *in, FILE *out)`. The same function works with `stdin` and `stdout` and with files opened with `fopen`, which also makes testing easier."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "c-ex-streams-match",
+                  "type": "match",
+                  "difficulty": 1,
+                  "competency": "c-comp-arquivos",
+                  "prompt": {
+                    "pt-BR": "Associe cada fluxo padrão ao seu papel.",
+                    "en": "Match each standard stream to its role."
+                  },
+                  "explanation": {
+                    "pt-BR": "`stdin` é a entrada, `stdout` recebe os dados de saída e `stderr` recebe avisos e erros, que continuam no terminal mesmo quando a saída é redirecionada.",
+                    "en": "`stdin` is the input, `stdout` receives the output data and `stderr` receives warnings and errors, which stay in the terminal even when the output is redirected."
+                  },
+                  "left": [
+                    {
+                      "id": "a",
+                      "text": "stdin"
+                    },
+                    {
+                      "id": "b",
+                      "text": "stdout"
+                    },
+                    {
+                      "id": "c",
+                      "text": "stderr"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "x",
+                      "text": {
+                        "pt-BR": "Entrada padrão: teclado ou arquivo redirecionado com <",
+                        "en": "Standard input: keyboard or a file redirected with <"
+                      }
+                    },
+                    {
+                      "id": "y",
+                      "text": {
+                        "pt-BR": "Saída dos dados; é o destino de printf",
+                        "en": "Data output; it is where printf writes"
+                      }
+                    },
+                    {
+                      "id": "z",
+                      "text": {
+                        "pt-BR": "Mensagens de erro; continuam no terminal com >",
+                        "en": "Error messages; they stay in the terminal with >"
+                      }
+                    }
+                  ],
+                  "answer": {
+                    "a": "x",
+                    "b": "y",
+                    "c": "z"
+                  }
+                },
+                {
+                  "id": "c-ex-stdout-tf",
+                  "type": "true_false",
+                  "difficulty": 1,
+                  "competency": "c-comp-arquivos",
+                  "prompt": {
+                    "pt-BR": "`printf(\"x\\n\")` tem o mesmo efeito que `fprintf(stdout, \"x\\n\")`.",
+                    "en": "`printf(\"x\\n\")` has the same effect as `fprintf(stdout, \"x\\n\")`."
+                  },
+                  "explanation": {
+                    "pt-BR": "Verdadeiro. `printf` é um atalho para gravar em `stdout`. Para mensagens de erro, use `fprintf(stderr, ...)`.",
+                    "en": "True. `printf` is a shortcut for writing to `stdout`. For error messages, use `fprintf(stderr, ...)`."
+                  },
+                  "variants": [
+                    {
+                      "id": "c-ex-stdout-tf-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 1,
+                      "competency": "c-comp-arquivos",
+                      "prompt": {
+                        "pt-BR": "Ao executar `./relatorio > saida.txt`, para onde vai o texto de `fprintf(stderr, \"aviso\\n\")`?",
+                        "en": "When you run `./report > out.txt`, where does the text from `fprintf(stderr, \"warning\\n\")` go?"
+                      },
+                      "explanation": {
+                        "pt-BR": "O `>` redireciona apenas `stdout`. O `stderr` continua ligado ao terminal, por isso os avisos aparecem na tela e não poluem o arquivo de dados.",
+                        "en": "`>` redirects only `stdout`. `stderr` stays attached to the terminal, so warnings show up on screen and do not pollute the data file."
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": {
+                            "pt-BR": "Para o terminal",
+                            "en": "To the terminal"
+                          }
+                        },
+                        {
+                          "id": "b",
+                          "text": {
+                            "pt-BR": "Para saida.txt, junto com os dados",
+                            "en": "To out.txt, together with the data"
+                          },
+                          "feedback": {
+                            "pt-BR": "Só `stdout` foi redirecionado. Para mandar `stderr` a um arquivo seria preciso `2>`.",
+                            "en": "Only `stdout` was redirected. Sending `stderr` to a file would require `2>`."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": {
+                            "pt-BR": "Para lugar nenhum: o texto se perde",
+                            "en": "Nowhere: the text is lost"
+                          },
+                          "feedback": {
+                            "pt-BR": "`stderr` continua aberto e ligado ao terminal.",
+                            "en": "`stderr` is still open and attached to the terminal."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ],
+                  "answer": true
+                },
+                {
+                  "id": "c-ex-sscanf-output",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "c-comp-arquivos",
+                  "prompt": {
+                    "pt-BR": "O que este programa imprime? Lembre que `sscanf` devolve quantos itens converteu.",
+                    "en": "What does this program print? Remember that `sscanf` returns how many items it converted."
+                  },
+                  "code": "#include <stdio.h>\n\nint main(void) {\n    const char *lines[] = {\"pen 3\", \"pencil\", \"notebook 2 extra\", \"12 eraser\"};\n    char name[16];\n    int qty;\n    for (int i = 0; i < 4; i++) {\n        int r = sscanf(lines[i], \"%15s %d\", name, &qty);\n        printf(\"%d \", r);\n    }\n    printf(\"\\n\");\n    return 0;\n}",
+                  "language": "c",
+                  "hint": {
+                    "pt-BR": "`%s` aceita qualquer palavra, inclusive \"12\". O que acontece com o `%d` diante de \"eraser\"?",
+                    "en": "`%s` accepts any word, including \"12\". What happens to `%d` when it meets \"eraser\"?"
+                  },
+                  "explanation": {
+                    "pt-BR": "\"pen 3\" converte os dois campos (2). \"pencil\" só tem o nome (1). Em \"notebook 2 extra\" o texto que sobra é ignorado (2). Em \"12 eraser\", `%s` pega \"12\" e `%d` falha em \"eraser\" (1).",
+                    "en": "\"pen 3\" converts both fields (2). \"pencil\" has only the name (1). In \"notebook 2 extra\" the leftover text is ignored (2). In \"12 eraser\", `%s` takes \"12\" and `%d` fails on \"eraser\" (1)."
+                  },
+                  "variants": [
+                    {
+                      "id": "c-ex-sscanf-output-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "c-comp-arquivos",
+                      "prompt": {
+                        "pt-BR": "O que este programa imprime?",
+                        "en": "What does this program print?"
+                      },
+                      "code": "#include <stdio.h>\n\nint main(void) {\n    const char *lines[] = {\"pen 3\", \"pencil\", \"ruler 4\", \"glue -\", \"clip 10\"};\n    char name[16];\n    int qty, total = 0, bad = 0;\n    for (int i = 0; i < 5; i++) {\n        if (sscanf(lines[i], \"%15s %d\", name, &qty) == 2) {\n            total += qty;\n        } else {\n            bad++;\n        }\n    }\n    printf(\"%d %d\\n\", total, bad);\n    return 0;\n}",
+                      "language": "c",
+                      "explanation": {
+                        "pt-BR": "Só \"pen 3\", \"ruler 4\" e \"clip 10\" convertem os dois campos: 3 + 4 + 10 = 17. \"pencil\" não tem número e \"glue -\" tem um sinal sem dígitos, então são 2 linhas ruins.",
+                        "en": "Only \"pen 3\", \"ruler 4\" and \"clip 10\" convert both fields: 3 + 4 + 10 = 17. \"pencil\" has no number and \"glue -\" has a sign with no digits, so there are 2 bad lines."
+                      },
+                      "accept": [
+                        "17 2"
+                      ]
+                    }
+                  ],
+                  "accept": [
+                    "2 1 2 1"
+                  ]
+                },
+                {
+                  "id": "c-ex-fluxo-fill",
+                  "type": "fill_blank",
+                  "difficulty": 2,
+                  "competency": "c-comp-arquivos",
+                  "prompt": {
+                    "pt-BR": "Complete a função que conta as linhas de qualquer fluxo, seja `stdin` ou um arquivo aberto com `fopen`.",
+                    "en": "Complete the function that counts the lines of any stream, whether `stdin` or a file opened with `fopen`."
+                  },
+                  "code": "long count_lines(___ *in) {\n    long n = 0;\n    int c;\n    while ((c = fgetc(in)) != ___) {\n        if (c == '\\n') n++;\n    }\n    return n;\n}",
+                  "language": "c",
+                  "explanation": {
+                    "pt-BR": "Todo fluxo é um `FILE *`, então a mesma função atende `count_lines(stdin)` e `count_lines(f)`. `fgetc` devolve `EOF` quando os dados acabam.",
+                    "en": "Every stream is a `FILE *`, so the same function serves `count_lines(stdin)` and `count_lines(f)`. `fgetc` returns `EOF` when the data runs out."
+                  },
+                  "blanks": [
+                    {
+                      "accept": [
+                        "FILE"
+                      ],
+                      "caseSensitive": true
+                    },
+                    {
+                      "accept": [
+                        "EOF"
+                      ],
+                      "caseSensitive": true
+                    }
+                  ]
+                },
+                {
+                  "id": "c-ex-fgetc-int",
+                  "type": "multiple_choice",
+                  "difficulty": 2,
+                  "competency": "c-comp-arquivos",
+                  "prompt": {
+                    "pt-BR": "Por que `c` deve ser declarado como `int`, e não como `char`, em `while ((c = fgetc(in)) != EOF)`?",
+                    "en": "Why should `c` be declared as `int`, not `char`, in `while ((c = fgetc(in)) != EOF)`?"
+                  },
+                  "explanation": {
+                    "pt-BR": "`fgetc` devolve `int` justamente para caber todos os valores de caractere (0 a 255) e mais o `EOF`, que é negativo. Guardando em `char`, um caractere válido pode ser confundido com `EOF` ou o `EOF` pode nunca ser reconhecido.",
+                    "en": "`fgetc` returns `int` precisely so it can hold every character value (0 to 255) plus `EOF`, which is negative. Storing it in a `char`, a valid character may be mistaken for `EOF`, or `EOF` may never be recognized."
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": {
+                        "pt-BR": "Porque fgetc devolve int, e só assim EOF fica diferente de todos os caracteres válidos",
+                        "en": "Because fgetc returns int, and only then is EOF different from every valid character"
+                      }
+                    },
+                    {
+                      "id": "b",
+                      "text": {
+                        "pt-BR": "Porque int é mais rápido que char",
+                        "en": "Because int is faster than char"
+                      },
+                      "feedback": {
+                        "pt-BR": "A diferença não é de velocidade, e sim de faixa de valores: `char` não comporta todos os bytes mais o `EOF`.",
+                        "en": "The difference is not speed but range: `char` cannot hold every byte plus `EOF`."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "Porque char não consegue guardar o caractere \\n",
+                        "en": "Because char cannot store the \\n character"
+                      },
+                      "feedback": {
+                        "pt-BR": "`\\n` cabe perfeitamente em um `char`; o problema é o `EOF`.",
+                        "en": "`\\n` fits perfectly in a `char`; the problem is `EOF`."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": {
+                        "pt-BR": "Porque fgetc devolve quantas linhas já foram lidas",
+                        "en": "Because fgetc returns how many lines have been read"
+                      },
+                      "feedback": {
+                        "pt-BR": "`fgetc` devolve o próximo caractere (ou `EOF`), não uma contagem.",
+                        "en": "`fgetc` returns the next character (or `EOF`), not a count."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                },
+                {
+                  "id": "c-ex-relatorio-vendas",
+                  "type": "code",
+                  "difficulty": 3,
+                  "competency": "c-comp-arquivos",
+                  "prompt": {
+                    "pt-BR": "**Desafio: relatório de vendas.** O caixa de uma papelaria exporta as vendas do dia em texto, uma por linha, no formato `produto quantidade preco_em_centavos` (por exemplo, `caneta 2 150` são duas canetas de R$ 1,50). Às vezes o arquivo vem com linhas quebradas.\n\nLeia as linhas da entrada padrão até o fim. Uma linha é **válida** quando traz um nome, uma quantidade e um preço inteiros, com quantidade maior que zero e preço maior ou igual a zero. Qualquer outra linha é **inválida** e não entra nas somas.\n\nImprima três linhas: o total de itens vendidos, o valor total no formato `reais.centavos` (dois dígitos nos centavos) e a quantidade de linhas inválidas.\n\nExemplo de entrada:\n\n- `caneta 2 150`\n- `caderno 1 2290`\n- `lapis 3 75`\n\nSaída: `6`, `28.15` e `0` (300 + 2290 + 225 = 2815 centavos).",
+                    "en": "**Challenge: sales report.** A stationery shop's register exports the day's sales as text, one per line, in the format `product quantity price_in_cents` (for example, `pen 2 150` means two pens at 1.50 each). Sometimes the file comes with broken lines.\n\nRead the lines from standard input until the end. A line is **valid** when it has a name, an integer quantity and an integer price, with quantity greater than zero and price greater than or equal to zero. Any other line is **invalid** and does not count toward the totals.\n\nPrint three lines: the total number of items sold, the total value in the format `units.cents` (two digits for the cents) and the number of invalid lines.\n\nSample input:\n\n- `caneta 2 150`\n- `caderno 1 2290`\n- `lapis 3 75`\n\nOutput: `6`, `28.15` and `0` (300 + 2290 + 225 = 2815 cents)."
+                  },
+                  "hint": {
+                    "pt-BR": "Leia cada linha com `fgets` e separe os campos com `sscanf(line, \"%31s %ld %ld\", ...)`. A linha só é válida se o retorno for 3 e os valores passarem nas regras.",
+                    "en": "Read each line with `fgets` and split the fields with `sscanf(line, \"%31s %ld %ld\", ...)`. The line is only valid if the return value is 3 and the values pass the rules."
+                  },
+                  "explanation": {
+                    "pt-BR": "Ler a linha inteira com `fgets` e só depois interpretá-la com `sscanf` impede que uma linha quebrada desalinhe as seguintes, o que aconteceria com `scanf` direto. Somar em centavos, como inteiros, evita erros de arredondamento de `double`; na impressão, `cents / 100` dá os reais e `cents % 100` com `%02ld` dá os centavos com dois dígitos.",
+                    "en": "Reading the whole line with `fgets` and only then interpreting it with `sscanf` keeps a broken line from misaligning the following ones, which would happen with plain `scanf`. Adding up cents as integers avoids `double` rounding errors; when printing, `cents / 100` gives the units and `cents % 100` with `%02ld` gives the cents with two digits."
+                  },
+                  "language": "c",
+                  "starter": "#include <stdio.h>\n\nint main(void) {\n    char line[128];\n    long items = 0, cents = 0;\n    int invalid = 0;\n    while (fgets(line, sizeof line, stdin) != NULL) {\n        // seu código aqui (your code here)\n    }\n    printf(\"%ld\\n%ld.%02ld\\n%d\\n\", items, cents / 100, cents % 100, invalid);\n    return 0;\n}",
+                  "tests": [
+                    {
+                      "stdin": "caneta 2 150\ncaderno 1 2290\nlapis 3 75\n",
+                      "expected": "6\n28.15\n0"
+                    },
+                    {
+                      "stdin": "caneta 2 150\nborracha x 50\ncaderno 1 2290\nregua 2\n",
+                      "expected": "3\n25.90\n2"
+                    },
+                    {
+                      "stdin": "mochila 1 15999\nestojo -1 900\nlivro 2 0\n",
+                      "expected": "3\n159.99\n1"
+                    },
+                    {
+                      "stdin": "cola 1 -50\ngiz 10 35\n",
+                      "expected": "10\n3.50\n1"
+                    },
+                    {
+                      "stdin": "",
+                      "expected": "0\n0.00\n0"
+                    }
+                  ],
+                  "alternative": {
+                    "id": "c-ex-relatorio-vendas-alt",
+                    "type": "multiple_choice",
+                    "difficulty": 3,
+                    "competency": "c-comp-arquivos",
+                    "prompt": {
+                      "pt-BR": "Dentro do laço `while (fgets(line, sizeof line, stdin) != NULL)`, qual teste identifica corretamente uma linha válida do relatório de vendas (nome, quantidade maior que zero e preço maior ou igual a zero)?",
+                      "en": "Inside the loop `while (fgets(line, sizeof line, stdin) != NULL)`, which test correctly identifies a valid line of the sales report (name, quantity greater than zero and price greater than or equal to zero)?"
+                    },
+                    "explanation": {
+                      "pt-BR": "`sscanf` precisa converter os 3 campos (retorno 3) e, só então, as regras de quantidade e preço são conferidas. Como a linha já foi lida inteira, uma linha inválida não afeta as próximas.",
+                      "en": "`sscanf` must convert all 3 fields (return value 3), and only then are the quantity and price rules checked. Since the line was already read in full, an invalid line does not affect the next ones."
+                    },
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "if (sscanf(line, \"%31s %ld %ld\", name, &qty, &price) == 3 && qty > 0 && price >= 0)"
+                      },
+                      {
+                        "id": "b",
+                        "text": "if (sscanf(line, \"%31s %ld %ld\", name, &qty, &price) != EOF && qty > 0)",
+                        "feedback": {
+                          "pt-BR": "Uma linha como \"regua 2\" devolve 2, que é diferente de `EOF`, e `price` ficaria com lixo. Além disso, o preço não é verificado.",
+                          "en": "A line like \"ruler 2\" returns 2, which is not `EOF`, and `price` would hold garbage. Besides, the price is not checked."
+                        }
+                      },
+                      {
+                        "id": "c",
+                        "text": "if (scanf(\"%31s %ld %ld\", name, &qty, &price) == 3 && qty > 0 && price >= 0)",
+                        "feedback": {
+                          "pt-BR": "`scanf` lê de novo do teclado, ignorando a linha já guardada em `line`, e uma linha quebrada desalinharia as seguintes.",
+                          "en": "`scanf` reads from the input again, ignoring the line already stored in `line`, and a broken line would misalign the following ones."
+                        }
+                      },
+                      {
+                        "id": "d",
+                        "text": "if (sscanf(line, \"%31s %ld %ld\", name, &qty, &price) == 3)",
+                        "feedback": {
+                          "pt-BR": "Falta conferir as regras: quantidade -1 ou preço negativo passariam como válidos.",
+                          "en": "The rules are not checked: quantity -1 or a negative price would pass as valid."
+                        }
+                      }
+                    ],
+                    "answer": "a"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "finalAssessment": {

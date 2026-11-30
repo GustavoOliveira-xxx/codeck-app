@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "python",
-  "version": 1,
+  "version": 2,
   "languages": [
     "pt-BR",
     "en"
@@ -11,8 +11,8 @@
     "en": "Python"
   },
   "description": {
-    "pt-BR": "Aprenda Python do zero em sessões curtas: variáveis, decisões, laços, funções, estruturas de dados, orientação a objetos, arquivos e módulos, com exemplos que você pode rodar e exercícios com feedback.",
-    "en": "Learn Python from scratch in short sessions: variables, decisions, loops, functions, data structures, object-oriented programming, files and modules, with runnable examples and exercises with feedback."
+    "pt-BR": "Aprenda Python do zero em sessões curtas: variáveis, decisões, laços, funções, estruturas de dados, orientação a objetos, arquivos, módulos e tratamento de exceções, com exemplos que você pode rodar e exercícios com feedback.",
+    "en": "Learn Python from scratch in short sessions: variables, decisions, loops, functions, data structures, object-oriented programming, files, modules and exception handling, with runnable examples and exercises with feedback."
   },
   "completeness": "complete",
   "standard": {
@@ -46,6 +46,10 @@
     {
       "pt-BR": "Ler e gravar arquivos com segurança e usar módulos e pacotes.",
       "en": "Read and write files safely and use modules and packages."
+    },
+    {
+      "pt-BR": "Tratar erros com try, except, else e finally e lançar exceções próprias com raise.",
+      "en": "Handle errors with try, except, else and finally and raise custom exceptions with raise."
     }
   ],
   "prerequisites": [
@@ -55,8 +59,8 @@
     }
   ],
   "changelog": {
-    "pt-BR": "Versão inicial do curso, com 5 módulos, desafios por módulo e avaliação final.",
-    "en": "Initial version of the course, with 5 modules, a challenge per module and a final assessment."
+    "pt-BR": "Versão 2: novo módulo Erros e exceções, com três aulas (try e except; vários except, else e finally; raise e exceções próprias) e um desafio prático de leituras de sensor. Versão 1: versão inicial do curso, com 5 módulos, desafios por módulo e avaliação final.",
+    "en": "Version 2: new Errors and exceptions module, with three lessons (try and except; multiple excepts, else and finally; raise and custom exceptions) and a hands-on sensor readings challenge. Version 1: initial version of the course, with 5 modules, a challenge per module and a final assessment."
   },
   "levels": [
     {
@@ -164,6 +168,13 @@
       "title": {
         "pt-BR": "Módulos e pacotes",
         "en": "Modules and packages"
+      }
+    },
+    {
+      "id": "python-excecoes",
+      "title": {
+        "pt-BR": "Exceções e tratamento de erros",
+        "en": "Exceptions and error handling"
       }
     }
   ],
@@ -5754,6 +5765,1655 @@
         ],
         "passScore": 0.7
       }
+    },
+    {
+      "id": "python-m6",
+      "level": "intermediario",
+      "title": {
+        "pt-BR": "Erros e exceções",
+        "en": "Errors and exceptions"
+      },
+      "summary": {
+        "pt-BR": "Leia tracebacks, trate erros com try/except, else e finally, lance exceções com raise e crie as suas para programas que não quebram diante de dados ruins.",
+        "en": "Read tracebacks, handle errors with try/except, else and finally, raise exceptions with raise and create your own, for programs that don't crash on bad data."
+      },
+      "languages": [
+        "pt-BR",
+        "en"
+      ],
+      "status": "available",
+      "units": [
+        {
+          "id": "python-m6-u1",
+          "title": {
+            "pt-BR": "Programas que não quebram",
+            "en": "Programs that don't crash"
+          },
+          "lessons": [
+            {
+              "id": "python-excecoes-try-except",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Capturando erros com try e except",
+                "en": "Catching errors with try and except"
+              },
+              "objective": {
+                "pt-BR": "Reconhecer as exceções mais comuns, ler a última linha de um traceback e tratar erros específicos com try/except.",
+                "en": "Recognize the most common exceptions, read the last line of a traceback and handle specific errors with try/except."
+              },
+              "minutes": 8,
+              "competencies": [
+                "python-excecoes"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Quando algo dá errado durante a execução, o Python lança uma **exceção**: converter `\"abc\"` com `int()` gera `ValueError`, dividir por zero gera `ZeroDivisionError`, buscar uma chave inexistente gera `KeyError`. Se ninguém tratar a exceção, o programa para e mostra um **traceback**. A última linha do traceback diz o tipo do erro e a mensagem, e é por ela que você começa a investigar.",
+                    "en": "When something goes wrong at runtime, Python raises an **exception**: converting `\"abc\"` with `int()` raises `ValueError`, dividing by zero raises `ZeroDivisionError`, looking up a missing key raises `KeyError`. If nobody handles the exception, the program stops and prints a **traceback**. The last line of the traceback shows the error type and the message, and that's where you start investigating."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Com `try`/`except` você trata o erro e o programa continua. O código arriscado fica no bloco `try`. Se uma exceção acontecer ali, o Python pula o resto do `try` e executa o `except` que corresponde ao tipo do erro.",
+                    "en": "With `try`/`except` you handle the error and the program keeps going. The risky code goes in the `try` block. If an exception happens there, Python skips the rest of `try` and runs the `except` that matches the error type."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "python",
+                  "code": "text = \"12a\"\n\ntry:\n    n = int(text)          # raises ValueError\n    print(\"Number:\", n)   # skipped\nexcept ValueError:\n    print(\"Invalid number:\", text)\n\nprint(\"The program goes on\")",
+                  "caption": {
+                    "pt-BR": "Saída: `Invalid number: 12a` e depois `The program goes on`. A linha `print(\"Number:\", n)` nunca roda.",
+                    "en": "Output: `Invalid number: 12a` and then `The program goes on`. The line `print(\"Number:\", n)` never runs."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "python",
+                  "code": "try:\n    print(10 / 0)\nexcept ZeroDivisionError as e:\n    print(\"Error:\", e)",
+                  "caption": {
+                    "pt-BR": "Com `as e` você recebe o objeto da exceção; imprimir `e` mostra a mensagem: `Error: division by zero`.",
+                    "en": "With `as e` you get the exception object; printing `e` shows the message: `Error: division by zero`."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "Como o Python executa um try/except",
+                    "en": "How Python runs a try/except"
+                  },
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "kind": "start",
+                      "label": {
+                        "pt-BR": "Início",
+                        "en": "Start"
+                      }
+                    },
+                    {
+                      "id": "n2",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Executa o bloco try",
+                        "en": "Run the try block"
+                      }
+                    },
+                    {
+                      "id": "n3",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "Aconteceu uma exceção?",
+                        "en": "Did an exception happen?"
+                      }
+                    },
+                    {
+                      "id": "n4",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Pula o resto do try e executa o except do tipo certo",
+                        "en": "Skip the rest of try and run the matching except"
+                      }
+                    },
+                    {
+                      "id": "n5",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Continua depois do try/except",
+                        "en": "Continue after the try/except"
+                      }
+                    },
+                    {
+                      "id": "n6",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Fim",
+                        "en": "End"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "n1",
+                      "to": "n2"
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n3"
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n4",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n5",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n5"
+                    },
+                    {
+                      "from": "n5",
+                      "to": "n6"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "O `try`/`except` funciona como a rede de proteção do trapezista: o número continua normalmente, mas, se houver uma queda, a rede segura e o espetáculo segue.",
+                    "en": "`try`/`except` works like a trapeze artist's safety net: the act goes on as usual, but if there's a fall, the net catches it and the show continues."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Capture só os tipos de erro que você sabe tratar, como `except ValueError:`. Um `except:` sozinho captura tudo, inclusive erros de digitação no seu código e até o Ctrl+C, e esconde bugs. Mantenha também o bloco `try` pequeno, só com a linha que pode falhar.",
+                    "en": "Catch only the error types you know how to handle, such as `except ValueError:`. A bare `except:` catches everything, including typos in your own code and even Ctrl+C, and hides bugs. Also keep the `try` block small, with just the line that can fail."
+                  }
+                },
+                {
+                  "type": "alternative",
+                  "body": {
+                    "pt-BR": "Pense no `try` como \"tente fazer isto\" e no `except ValueError` como \"se der esse problema específico, faça aquilo\". Erros de outros tipos não são capturados e continuam aparecendo normalmente.",
+                    "en": "Think of `try` as \"try doing this\" and of `except ValueError` as \"if this specific problem happens, do that instead\". Errors of other types are not caught and still show up as usual."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "python-excecoes-try-except-e1",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "python-excecoes",
+                  "prompt": {
+                    "pt-BR": "Qual exceção o Python lança ao executar `int(\"abc\")`?",
+                    "en": "Which exception does Python raise when running `int(\"abc\")`?"
+                  },
+                  "explanation": {
+                    "pt-BR": "`int()` aceita texto, mas `\"abc\"` não representa um número inteiro. Tipo certo com valor inválido gera `ValueError`.",
+                    "en": "`int()` accepts text, but `\"abc\"` doesn't represent an integer. Right type with an invalid value raises `ValueError`."
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "ValueError"
+                    },
+                    {
+                      "id": "b",
+                      "text": "TypeError",
+                      "feedback": {
+                        "pt-BR": "`TypeError` aparece quando o **tipo** é inadequado, como em `\"1\" + 1`. Aqui o tipo é o certo (texto), mas o **valor** não representa um número.",
+                        "en": "`TypeError` appears when the **type** is wrong, as in `\"1\" + 1`. Here the type is fine (text), but the **value** doesn't represent a number."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "SyntaxError",
+                      "feedback": {
+                        "pt-BR": "`SyntaxError` acontece antes da execução, quando o código está mal escrito. `int(\"abc\")` é sintaxe válida; o problema surge só ao rodar.",
+                        "en": "`SyntaxError` happens before running, when the code is badly written. `int(\"abc\")` is valid syntax; the problem only shows up at runtime."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "NameError",
+                      "feedback": {
+                        "pt-BR": "`NameError` é para nomes não definidos. `int` existe; o erro está no valor passado a ele.",
+                        "en": "`NameError` is for undefined names. `int` exists; the error is in the value passed to it."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "python-excecoes-try-except-e1-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 1,
+                      "competency": "python-excecoes",
+                      "prompt": {
+                        "pt-BR": "Qual exceção o Python lança ao executar `print(5 / 0)`?",
+                        "en": "Which exception does Python raise when running `print(5 / 0)`?"
+                      },
+                      "explanation": {
+                        "pt-BR": "Dividir qualquer número por zero com `/`, `//` ou `%` lança `ZeroDivisionError: division by zero`.",
+                        "en": "Dividing any number by zero with `/`, `//` or `%` raises `ZeroDivisionError: division by zero`."
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "ZeroDivisionError"
+                        },
+                        {
+                          "id": "b",
+                          "text": "ValueError",
+                          "feedback": {
+                            "pt-BR": "O valor 5 é válido; o problema específico é o divisor zero, que tem uma exceção própria.",
+                            "en": "The value 5 is fine; the specific problem is the zero divisor, which has its own exception."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": {
+                            "pt-BR": "Nenhuma: imprime `inf`",
+                            "en": "None: it prints `inf`"
+                          },
+                          "feedback": {
+                            "pt-BR": "Em Python, dividir por zero não dá infinito: o programa para com uma exceção.",
+                            "en": "In Python, dividing by zero doesn't give infinity: the program stops with an exception."
+                          }
+                        },
+                        {
+                          "id": "d",
+                          "text": "IndexError",
+                          "feedback": {
+                            "pt-BR": "`IndexError` é para posições inexistentes em listas e textos, como `[1, 2][5]`.",
+                            "en": "`IndexError` is for positions that don't exist in lists and strings, such as `[1, 2][5]`."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ]
+                },
+                {
+                  "id": "python-excecoes-try-except-e2",
+                  "type": "match",
+                  "difficulty": 1,
+                  "competency": "python-excecoes",
+                  "prompt": {
+                    "pt-BR": "Ligue cada linha de código à exceção que ela lança.",
+                    "en": "Match each line of code to the exception it raises."
+                  },
+                  "explanation": {
+                    "pt-BR": "`int(\"3.5\")` tem valor inválido para inteiro (`ValueError`); a lista só tem as posições 0 e 1 (`IndexError`); a chave `\"b\"` não existe (`KeyError`); texto mais número mistura tipos (`TypeError`); e o resto da divisão por zero também é proibido (`ZeroDivisionError`).",
+                    "en": "`int(\"3.5\")` is an invalid value for an integer (`ValueError`); the list only has positions 0 and 1 (`IndexError`); key `\"b\"` doesn't exist (`KeyError`); text plus a number mixes types (`TypeError`); and the remainder of a division by zero is forbidden too (`ZeroDivisionError`)."
+                  },
+                  "left": [
+                    {
+                      "id": "a",
+                      "text": "int(\"3.5\")"
+                    },
+                    {
+                      "id": "b",
+                      "text": "[10, 20][2]"
+                    },
+                    {
+                      "id": "c",
+                      "text": "{\"a\": 1}[\"b\"]"
+                    },
+                    {
+                      "id": "d",
+                      "text": "\"total: \" + 5"
+                    },
+                    {
+                      "id": "e",
+                      "text": "7 % 0"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "v",
+                      "text": "KeyError"
+                    },
+                    {
+                      "id": "w",
+                      "text": "ZeroDivisionError"
+                    },
+                    {
+                      "id": "x",
+                      "text": "ValueError"
+                    },
+                    {
+                      "id": "y",
+                      "text": "TypeError"
+                    },
+                    {
+                      "id": "z",
+                      "text": "IndexError"
+                    }
+                  ],
+                  "answer": {
+                    "a": "x",
+                    "b": "z",
+                    "c": "v",
+                    "d": "y",
+                    "e": "w"
+                  }
+                },
+                {
+                  "id": "python-excecoes-try-except-e3",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "python-excecoes",
+                  "prompt": {
+                    "pt-BR": "O que este programa imprime?",
+                    "en": "What does this program print?"
+                  },
+                  "code": "values = [\"3\", \"x\", \"5\"]\ntotal = 0\nfor v in values:\n    try:\n        total += int(v)\n    except ValueError:\n        print(\"skipping\", v)\nprint(total)",
+                  "language": "python",
+                  "hint": {
+                    "pt-BR": "O erro em `\"x\"` não interrompe o laço inteiro.",
+                    "en": "The error on `\"x\"` doesn't stop the whole loop."
+                  },
+                  "explanation": {
+                    "pt-BR": "O `try` fica dentro do laço, então cada valor é tratado separadamente: `\"x\"` gera `ValueError`, imprime a mensagem e o laço continua. A soma fica 3 + 5 = 8.",
+                    "en": "The `try` is inside the loop, so each value is handled separately: `\"x\"` raises `ValueError`, prints the message and the loop goes on. The sum is 3 + 5 = 8."
+                  },
+                  "accept": [
+                    "skipping x\n8"
+                  ],
+                  "variants": [
+                    {
+                      "id": "python-excecoes-try-except-e3-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "python-excecoes",
+                      "prompt": {
+                        "pt-BR": "O que este programa imprime?",
+                        "en": "What does this program print?"
+                      },
+                      "code": "scores = {\"ana\": 8}\ntry:\n    print(scores[\"bia\"])\n    print(\"found\")\nexcept KeyError:\n    print(\"not found\")\nprint(\"done\")",
+                      "language": "python",
+                      "explanation": {
+                        "pt-BR": "A chave `\"bia\"` não existe, então `scores[\"bia\"]` lança `KeyError`. O `print(\"found\")` é pulado, o `except` imprime `not found` e o programa segue para `done`.",
+                        "en": "Key `\"bia\"` doesn't exist, so `scores[\"bia\"]` raises `KeyError`. `print(\"found\")` is skipped, the `except` prints `not found` and the program moves on to `done`."
+                      },
+                      "accept": [
+                        "not found\ndone"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "python-excecoes-try-except-e4",
+                  "type": "true_false",
+                  "difficulty": 2,
+                  "competency": "python-excecoes",
+                  "prompt": {
+                    "pt-BR": "Quando uma exceção acontece no meio do bloco `try`, as linhas seguintes do `try` ainda são executadas antes do `except`.",
+                    "en": "When an exception happens in the middle of the `try` block, the remaining lines of `try` still run before the `except`."
+                  },
+                  "explanation": {
+                    "pt-BR": "Falso. No momento da exceção, o Python abandona o resto do `try` e salta direto para o `except` correspondente.",
+                    "en": "False. The moment the exception happens, Python abandons the rest of `try` and jumps straight to the matching `except`."
+                  },
+                  "answer": false,
+                  "variants": [
+                    {
+                      "id": "python-excecoes-try-except-e4-v1",
+                      "type": "true_false",
+                      "difficulty": 2,
+                      "competency": "python-excecoes",
+                      "prompt": {
+                        "pt-BR": "Um bloco `except ValueError:` também captura um `ZeroDivisionError` que aconteça no `try`.",
+                        "en": "An `except ValueError:` block also catches a `ZeroDivisionError` raised in the `try`."
+                      },
+                      "explanation": {
+                        "pt-BR": "Falso. O `except` só captura o tipo indicado (e suas subclasses). Um `ZeroDivisionError` não é um `ValueError`, então continua sem tratamento e interrompe o programa.",
+                        "en": "False. `except` only catches the given type (and its subclasses). A `ZeroDivisionError` isn't a `ValueError`, so it stays unhandled and stops the program."
+                      },
+                      "answer": false
+                    }
+                  ]
+                },
+                {
+                  "id": "python-excecoes-try-except-e5",
+                  "type": "debug",
+                  "difficulty": 2,
+                  "competency": "python-excecoes",
+                  "prompt": {
+                    "pt-BR": "Ao digitar `abc`, o programa para com `ValueError` em vez de mostrar a mensagem amigável. Encontre a linha com erro e escolha a correção.",
+                    "en": "When you type `abc`, the program stops with `ValueError` instead of showing the friendly message. Find the faulty line and choose the fix."
+                  },
+                  "code": "age_text = input()\ntry:\n    age = int(age_text)\nexcept TypeError:\n    print(\"Type a whole number\")",
+                  "language": "python",
+                  "explanation": {
+                    "pt-BR": "`int(\"abc\")` lança `ValueError`, mas o `except` espera `TypeError`, então nada é capturado. Trocar para `except ValueError:` faz a mensagem aparecer.",
+                    "en": "`int(\"abc\")` raises `ValueError`, but the `except` expects `TypeError`, so nothing is caught. Changing it to `except ValueError:` makes the message appear."
+                  },
+                  "bugLine": 4,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "except ValueError:"
+                    },
+                    {
+                      "id": "b",
+                      "text": "catch ValueError:",
+                      "feedback": {
+                        "pt-BR": "`catch` é usado em Java e JavaScript. Em Python a palavra é `except`, e `catch` gera `SyntaxError`.",
+                        "en": "`catch` is used in Java and JavaScript. In Python the keyword is `except`, and `catch` causes a `SyntaxError`."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "except int:",
+                      "feedback": {
+                        "pt-BR": "`int` não é uma classe de exceção. Quando o erro acontecer, o Python lança `TypeError: catching classes that do not inherit from BaseException is not allowed`.",
+                        "en": "`int` isn't an exception class. When the error happens, Python raises `TypeError: catching classes that do not inherit from BaseException is not allowed`."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "python-excecoes-try-except-e5-v1",
+                      "type": "debug",
+                      "difficulty": 2,
+                      "competency": "python-excecoes",
+                      "prompt": {
+                        "pt-BR": "O programa nem começa a rodar: o Python acusa `SyntaxError`. Encontre a linha com erro e escolha a correção.",
+                        "en": "The program doesn't even start: Python reports a `SyntaxError`. Find the faulty line and choose the fix."
+                      },
+                      "code": "prices = {\"apple\": 3}\ntry:\n    print(prices[\"pear\"])\nexcept KeyError\n    print(\"no price for pear\")",
+                      "language": "python",
+                      "explanation": {
+                        "pt-BR": "Como `if`, `for` e `def`, a linha do `except` termina com dois-pontos antes do bloco indentado.",
+                        "en": "Like `if`, `for` and `def`, the `except` line ends with a colon before the indented block."
+                      },
+                      "bugLine": 4,
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "except KeyError:"
+                        },
+                        {
+                          "id": "b",
+                          "text": "except KeyError();",
+                          "feedback": {
+                            "pt-BR": "Ponto e vírgula não abre bloco em Python, e os parênteses criariam uma instância em vez de indicar a classe.",
+                            "en": "A semicolon doesn't open a block in Python, and the parentheses would create an instance instead of naming the class."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "except: KeyError",
+                          "feedback": {
+                            "pt-BR": "Assim o `except` fica sem tipo e `KeyError` vira o corpo dele na mesma linha. A linha indentada seguinte passa a ser inesperada e o Python acusa `IndentationError`. Mesmo corrigido, um `except` sem tipo esconderia outros erros.",
+                            "en": "This leaves `except` without a type and makes `KeyError` its body on the same line. The next indented line becomes unexpected and Python reports `IndentationError`. Even if fixed, an untyped `except` would hide other errors."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ]
+                },
+                {
+                  "id": "python-excecoes-try-except-e6",
+                  "type": "code",
+                  "difficulty": 3,
+                  "competency": "python-excecoes",
+                  "prompt": {
+                    "pt-BR": "Leia uma linha de texto. Se ela representar um número inteiro, imprima o dobro dele; se não representar, imprima `invalid input`. Use `try`/`except` em vez de testar os caracteres um por um.\n\nExemplos: entrada `21` imprime `42`; entrada `abc` imprime `invalid input`.",
+                    "en": "Read one line of text. If it represents an integer, print its double; if it doesn't, print `invalid input`. Use `try`/`except` instead of checking the characters one by one.\n\nExamples: input `21` prints `42`; input `abc` prints `invalid input`."
+                  },
+                  "language": "python",
+                  "hint": {
+                    "pt-BR": "`int(\"4.5\")` também lança `ValueError`.",
+                    "en": "`int(\"4.5\")` also raises `ValueError`."
+                  },
+                  "explanation": {
+                    "pt-BR": "Coloque `int(text)` dentro do `try`. Se a conversão falhar, o Python lança `ValueError` e o `except` imprime a mensagem. Repare que `4.5` também é inválido para `int()`.",
+                    "en": "Put `int(text)` inside `try`. If the conversion fails, Python raises `ValueError` and the `except` prints the message. Note that `4.5` is also invalid for `int()`."
+                  },
+                  "starter": "text = input()\n",
+                  "tests": [
+                    {
+                      "stdin": "21",
+                      "expected": "42"
+                    },
+                    {
+                      "stdin": "abc",
+                      "expected": "invalid input"
+                    },
+                    {
+                      "stdin": "-3",
+                      "expected": "-6"
+                    },
+                    {
+                      "stdin": "4.5",
+                      "expected": "invalid input"
+                    },
+                    {
+                      "stdin": "0",
+                      "expected": "0"
+                    }
+                  ],
+                  "alternative": {
+                    "id": "python-excecoes-try-except-e6-alt",
+                    "type": "fill_blank",
+                    "difficulty": 3,
+                    "competency": "python-excecoes",
+                    "prompt": {
+                      "pt-BR": "Complete para imprimir o dobro do número ou `invalid input`.",
+                      "en": "Fill in the blanks to print the double of the number or `invalid input`."
+                    },
+                    "code": "text = input()\n___:\n    print(int(text) * 2)\nexcept ___:\n    print(\"invalid input\")",
+                    "language": "python",
+                    "explanation": {
+                      "pt-BR": "O código arriscado (`int(text)`) vai no bloco `try`, e o `except ValueError` trata textos que não são inteiros.",
+                      "en": "The risky code (`int(text)`) goes in the `try` block, and `except ValueError` handles text that isn't an integer."
+                    },
+                    "blanks": [
+                      {
+                        "accept": [
+                          "try"
+                        ],
+                        "caseSensitive": true
+                      },
+                      {
+                        "accept": [
+                          "ValueError"
+                        ],
+                        "caseSensitive": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "python-excecoes-else-finally",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Vários except, else e finally",
+                "en": "Multiple excepts, else and finally"
+              },
+              "objective": {
+                "pt-BR": "Tratar tipos diferentes de erro na ordem certa e usar else para o caminho de sucesso e finally para o que precisa rodar sempre.",
+                "en": "Handle different error types in the right order and use else for the success path and finally for what must always run."
+              },
+              "minutes": 9,
+              "competencies": [
+                "python-excecoes"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Um mesmo `try` pode ter **vários `except`**, um para cada tipo de erro, ou um `except` com uma tupla: `except (ValueError, TypeError):`. O Python testa os blocos de cima para baixo e usa o primeiro que combinar, por isso o mais específico vem antes do mais genérico (`except Exception:` por último).",
+                    "en": "A single `try` can have **several `except` blocks**, one per error type, or one `except` with a tuple: `except (ValueError, TypeError):`. Python checks the blocks from top to bottom and uses the first one that matches, so the most specific comes before the most general (`except Exception:` last)."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Há mais dois blocos opcionais:\n\n- `else`: roda **só se nenhuma exceção** aconteceu no `try`. Bom lugar para o código que depende do sucesso.\n- `finally`: roda **sempre**, com ou sem erro, mesmo se houver `return`. Bom lugar para liberar recursos e registrar o fim de uma tarefa.",
+                    "en": "There are two more optional blocks:\n\n- `else`: runs **only if no exception** happened in `try`. A good place for code that depends on success.\n- `finally`: runs **always**, with or without an error, even when there's a `return`. A good place to release resources and log the end of a task."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "python",
+                  "code": "def safe_divide(a, b):\n    try:\n        result = a / b\n    except ZeroDivisionError:\n        print(\"cannot divide by zero\")\n        return None\n    except TypeError:\n        print(\"numbers only\")\n        return None\n    else:\n        print(\"ok\")\n        return result\n    finally:\n        print(\"finished\")\n\nprint(safe_divide(10, 2))\nprint(safe_divide(1, 0))",
+                  "caption": {
+                    "pt-BR": "Saída: `ok`, `finished`, `5.0`, depois `cannot divide by zero`, `finished`, `None`. O `finally` roda antes de a função devolver o valor.",
+                    "en": "Output: `ok`, `finished`, `5.0`, then `cannot divide by zero`, `finished`, `None`. `finally` runs before the function hands back its value."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "Caminho completo de try, except, else e finally",
+                    "en": "Full path of try, except, else and finally"
+                  },
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "kind": "start",
+                      "label": {
+                        "pt-BR": "Início",
+                        "en": "Start"
+                      }
+                    },
+                    {
+                      "id": "n2",
+                      "kind": "process",
+                      "label": "try"
+                    },
+                    {
+                      "id": "n3",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "Houve exceção?",
+                        "en": "Was there an exception?"
+                      }
+                    },
+                    {
+                      "id": "n4",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "except do tipo certo",
+                        "en": "matching except"
+                      }
+                    },
+                    {
+                      "id": "n5",
+                      "kind": "process",
+                      "label": "else"
+                    },
+                    {
+                      "id": "n6",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "finally (sempre)",
+                        "en": "finally (always)"
+                      }
+                    },
+                    {
+                      "id": "n7",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Fim",
+                        "en": "End"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "n1",
+                      "to": "n2"
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n3"
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n4",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n5",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n6"
+                    },
+                    {
+                      "from": "n5",
+                      "to": "n6"
+                    },
+                    {
+                      "from": "n6",
+                      "to": "n7"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "O `finally` é como apagar a luz ao sair da sala: não importa se a reunião foi um sucesso ou terminou em confusão, a última pessoa sempre apaga a luz.",
+                    "en": "`finally` is like switching off the light when you leave a room: whether the meeting went well or ended in chaos, the last person always turns off the light."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Quase todas as exceções comuns herdam de `Exception`, então `except Exception:` funciona como uma rede final. Use-a com moderação, de preferência registrando a mensagem, e nunca antes dos blocos específicos. Lembre também que `with open(...)` já fecha o arquivo sozinho, como se tivesse um `finally` embutido.",
+                    "en": "Almost all common exceptions inherit from `Exception`, so `except Exception:` works as a last safety net. Use it sparingly, ideally logging the message, and never before the specific blocks. Also remember that `with open(...)` already closes the file on its own, as if it had a built-in `finally`."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "python-excecoes-else-finally-e1",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "python-excecoes",
+                  "prompt": {
+                    "pt-BR": "Quando o bloco `else` de um `try` é executado?",
+                    "en": "When does the `else` block of a `try` run?"
+                  },
+                  "explanation": {
+                    "pt-BR": "O `else` guarda o código que só faz sentido se o `try` deu certo. Assim o `try` fica pequeno, só com a parte arriscada.",
+                    "en": "`else` holds code that only makes sense if `try` succeeded. That keeps `try` small, with only the risky part."
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": {
+                        "pt-BR": "Só quando nenhuma exceção aconteceu no `try`",
+                        "en": "Only when no exception happened in the `try`"
+                      }
+                    },
+                    {
+                      "id": "b",
+                      "text": {
+                        "pt-BR": "Sempre, depois do `try`",
+                        "en": "Always, after the `try`"
+                      },
+                      "feedback": {
+                        "pt-BR": "Quem roda sempre é o `finally`. O `else` é pulado quando há erro.",
+                        "en": "The block that always runs is `finally`. `else` is skipped when there's an error."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "Só quando uma exceção foi capturada",
+                        "en": "Only when an exception was caught"
+                      },
+                      "feedback": {
+                        "pt-BR": "Esse é o papel do `except`. O `else` é justamente o caminho sem erro.",
+                        "en": "That's what `except` is for. `else` is precisely the error-free path."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": {
+                        "pt-BR": "Quando nenhum `except` combina com o erro",
+                        "en": "When no `except` matches the error"
+                      },
+                      "feedback": {
+                        "pt-BR": "Nesse caso a exceção continua sem tratamento e sobe para quem chamou; o `else` não roda.",
+                        "en": "In that case the exception stays unhandled and goes up to the caller; `else` doesn't run."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "python-excecoes-else-finally-e1-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 1,
+                      "competency": "python-excecoes",
+                      "prompt": {
+                        "pt-BR": "Quando o bloco `finally` é executado?",
+                        "en": "When does the `finally` block run?"
+                      },
+                      "explanation": {
+                        "pt-BR": "O `finally` roda em todos os casos, por isso é usado para limpar recursos, como fechar conexões ou registrar que uma tarefa terminou.",
+                        "en": "`finally` runs in every case, which is why it's used to clean up resources, such as closing connections or logging that a task ended."
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": {
+                            "pt-BR": "Sempre, com ou sem exceção",
+                            "en": "Always, with or without an exception"
+                          }
+                        },
+                        {
+                          "id": "b",
+                          "text": {
+                            "pt-BR": "Só quando não houve exceção",
+                            "en": "Only when there was no exception"
+                          },
+                          "feedback": {
+                            "pt-BR": "Esse é o comportamento do `else`.",
+                            "en": "That's how `else` behaves."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": {
+                            "pt-BR": "Só quando houve exceção",
+                            "en": "Only when there was an exception"
+                          },
+                          "feedback": {
+                            "pt-BR": "Esse é o papel do `except`. O `finally` não depende do resultado.",
+                            "en": "That's what `except` does. `finally` doesn't depend on the outcome."
+                          }
+                        },
+                        {
+                          "id": "d",
+                          "text": {
+                            "pt-BR": "Nunca, se o `try` tiver um `return`",
+                            "en": "Never, if the `try` has a `return`"
+                          },
+                          "feedback": {
+                            "pt-BR": "Mesmo com `return` no `try`, o `finally` roda antes de a função terminar.",
+                            "en": "Even with a `return` in `try`, `finally` runs before the function ends."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ]
+                },
+                {
+                  "id": "python-excecoes-else-finally-e2",
+                  "type": "order",
+                  "difficulty": 2,
+                  "competency": "python-excecoes",
+                  "prompt": {
+                    "pt-BR": "Ordene as cláusulas como o Python exige, tratando primeiro o erro específico e depois o genérico.",
+                    "en": "Put the clauses in the order Python requires, handling the specific error first and then the general one."
+                  },
+                  "hint": {
+                    "pt-BR": "`else` e `finally` vêm depois de todos os `except`.",
+                    "en": "`else` and `finally` come after every `except`."
+                  },
+                  "explanation": {
+                    "pt-BR": "A ordem é fixa: `try`, os `except` (do específico ao genérico), `else` e por último `finally`. Se `except Exception:` viesse antes, ele capturaria também o `ValueError` e o bloco específico nunca rodaria.",
+                    "en": "The order is fixed: `try`, the `except` blocks (specific to general), `else` and finally `finally`. If `except Exception:` came first, it would also catch the `ValueError` and the specific block would never run."
+                  },
+                  "items": [
+                    {
+                      "id": "s1",
+                      "text": "try:"
+                    },
+                    {
+                      "id": "s2",
+                      "text": "except ValueError:"
+                    },
+                    {
+                      "id": "s3",
+                      "text": "except Exception:"
+                    },
+                    {
+                      "id": "s4",
+                      "text": "else:"
+                    },
+                    {
+                      "id": "s5",
+                      "text": "finally:"
+                    }
+                  ],
+                  "answer": [
+                    "s1",
+                    "s2",
+                    "s3",
+                    "s4",
+                    "s5"
+                  ]
+                },
+                {
+                  "id": "python-excecoes-else-finally-e3",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "python-excecoes",
+                  "prompt": {
+                    "pt-BR": "O que este programa imprime?",
+                    "en": "What does this program print?"
+                  },
+                  "code": "def parse(text):\n    try:\n        n = int(text)\n    except ValueError:\n        print(\"bad\")\n    else:\n        print(\"good\", n)\n    finally:\n        print(\"checked\")\n\nparse(\"4\")\nparse(\"x\")",
+                  "language": "python",
+                  "explanation": {
+                    "pt-BR": "Com `\"4\"` não há erro: roda o `else` (`good 4`) e depois o `finally`. Com `\"x\"` acontece `ValueError`: roda o `except` (`bad`) e depois o `finally`. O `finally` aparece nas duas chamadas.",
+                    "en": "With `\"4\"` there's no error: `else` runs (`good 4`) and then `finally`. With `\"x\"` a `ValueError` happens: `except` runs (`bad`) and then `finally`. `finally` shows up in both calls."
+                  },
+                  "accept": [
+                    "good 4\nchecked\nbad\nchecked"
+                  ],
+                  "variants": [
+                    {
+                      "id": "python-excecoes-else-finally-e3-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "python-excecoes",
+                      "prompt": {
+                        "pt-BR": "O que este programa imprime?",
+                        "en": "What does this program print?"
+                      },
+                      "code": "try:\n    print(\"A\")\n    x = 1 / 0\n    print(\"B\")\nexcept ZeroDivisionError:\n    print(\"C\")\nelse:\n    print(\"D\")\nfinally:\n    print(\"E\")",
+                      "language": "python",
+                      "explanation": {
+                        "pt-BR": "`A` é impresso antes do erro. A divisão por zero pula `B`, executa o `except` (`C`), pula o `else` (houve erro) e termina no `finally` (`E`).",
+                        "en": "`A` prints before the error. The division by zero skips `B`, runs the `except` (`C`), skips `else` (there was an error) and ends in `finally` (`E`)."
+                      },
+                      "accept": [
+                        "A\nC\nE"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "python-excecoes-else-finally-e4",
+                  "type": "true_false",
+                  "difficulty": 2,
+                  "competency": "python-excecoes",
+                  "prompt": {
+                    "pt-BR": "Com `except (ValueError, TypeError):`, um único bloco trata os dois tipos de erro.",
+                    "en": "With `except (ValueError, TypeError):`, a single block handles both error types."
+                  },
+                  "explanation": {
+                    "pt-BR": "Verdadeiro. A tupla lista os tipos aceitos por aquele bloco. É útil quando a reação é a mesma para erros diferentes.",
+                    "en": "True. The tuple lists the types accepted by that block. It's useful when the reaction is the same for different errors."
+                  },
+                  "answer": true,
+                  "variants": [
+                    {
+                      "id": "python-excecoes-else-finally-e4-v1",
+                      "type": "true_false",
+                      "difficulty": 2,
+                      "competency": "python-excecoes",
+                      "prompt": {
+                        "pt-BR": "O bloco `finally` é ignorado quando o `try` executa um `return`.",
+                        "en": "The `finally` block is skipped when the `try` runs a `return`."
+                      },
+                      "explanation": {
+                        "pt-BR": "Falso. O `finally` roda mesmo quando o `try` sai com `return`: o Python executa o `finally` e só então devolve o valor.",
+                        "en": "False. `finally` runs even when `try` exits with `return`: Python runs `finally` and only then hands back the value."
+                      },
+                      "answer": false
+                    }
+                  ]
+                },
+                {
+                  "id": "python-excecoes-else-finally-e5",
+                  "type": "debug",
+                  "difficulty": 2,
+                  "competency": "python-excecoes",
+                  "prompt": {
+                    "pt-BR": "O programa deveria imprimir `valid: 42`, mas o Python acusa `SyntaxError`. Encontre a linha com erro e escolha a correção.",
+                    "en": "The program should print `valid: 42`, but Python reports a `SyntaxError`. Find the faulty line and choose the fix."
+                  },
+                  "code": "try:\n    n = int(\"42\")\nexcept ValueError:\n    print(\"invalid\")\nthen:\n    print(\"valid:\", n)",
+                  "language": "python",
+                  "explanation": {
+                    "pt-BR": "`then` não é palavra do Python. O bloco que roda só quando o `try` dá certo é o `else`.",
+                    "en": "`then` isn't a Python keyword. The block that runs only when `try` succeeds is `else`."
+                  },
+                  "bugLine": 5,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "else:"
+                    },
+                    {
+                      "id": "b",
+                      "text": "finally:",
+                      "feedback": {
+                        "pt-BR": "`finally` rodaria também quando houvesse erro, e aí `n` não existiria, causando `NameError`. O bloco certo para o caminho de sucesso é o `else`.",
+                        "en": "`finally` would also run when there's an error, and then `n` wouldn't exist, causing a `NameError`. The right block for the success path is `else`."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "elif:",
+                      "feedback": {
+                        "pt-BR": "`elif` só existe em `if` e exige uma condição. Não faz parte do `try`.",
+                        "en": "`elif` only exists in `if` and requires a condition. It isn't part of `try`."
+                      }
+                    }
+                  ],
+                  "answer": "a"
+                },
+                {
+                  "id": "python-excecoes-else-finally-e6",
+                  "type": "code",
+                  "difficulty": 3,
+                  "competency": "python-excecoes",
+                  "prompt": {
+                    "pt-BR": "Leia duas linhas: o dividendo e o divisor, ambos inteiros. Imprima o resultado da divisão inteira (`//`). Se algum valor não for um número inteiro, imprima `invalid number`; se o divisor for zero, imprima `division by zero`. Em todos os casos, termine imprimindo `done`.\n\nExemplo: entradas `17` e `5` imprimem `3` e depois `done`.",
+                    "en": "Read two lines: the dividend and the divisor, both integers. Print the result of floor division (`//`). If any value isn't an integer, print `invalid number`; if the divisor is zero, print `division by zero`. In every case, finish by printing `done`.\n\nExample: inputs `17` and `5` print `3` and then `done`."
+                  },
+                  "language": "python",
+                  "hint": {
+                    "pt-BR": "Um único `try` pode ter dois `except` e um `finally`.",
+                    "en": "A single `try` can have two `except` blocks and a `finally`."
+                  },
+                  "explanation": {
+                    "pt-BR": "Converta os dois valores e divida dentro do `try`. Trate `ValueError` e `ZeroDivisionError` em blocos separados e use `finally` para o `done`. Em `abc` e `0`, a conversão falha antes da divisão, por isso a resposta é `invalid number`. Lembre que `//` arredonda para baixo: `-7 // 2` é `-4`.",
+                    "en": "Convert both values and divide inside `try`. Handle `ValueError` and `ZeroDivisionError` in separate blocks and use `finally` for `done`. With `abc` and `0`, the conversion fails before the division, so the answer is `invalid number`. Remember that `//` rounds down: `-7 // 2` is `-4`."
+                  },
+                  "starter": "a_text = input()\nb_text = input()\n",
+                  "tests": [
+                    {
+                      "stdin": "17\n5",
+                      "expected": "3\ndone"
+                    },
+                    {
+                      "stdin": "8\n0",
+                      "expected": "division by zero\ndone"
+                    },
+                    {
+                      "stdin": "8\nx",
+                      "expected": "invalid number\ndone"
+                    },
+                    {
+                      "stdin": "-7\n2",
+                      "expected": "-4\ndone"
+                    },
+                    {
+                      "stdin": "abc\n0",
+                      "expected": "invalid number\ndone"
+                    }
+                  ],
+                  "alternative": {
+                    "id": "python-excecoes-else-finally-e6-alt",
+                    "type": "fill_blank",
+                    "difficulty": 3,
+                    "competency": "python-excecoes",
+                    "prompt": {
+                      "pt-BR": "Complete para tratar os dois erros e imprimir `done` em todos os casos.",
+                      "en": "Fill in the blanks to handle both errors and print `done` in every case."
+                    },
+                    "code": "try:\n    print(int(a_text) // int(b_text))\nexcept ___:\n    print(\"invalid number\")\nexcept ___:\n    print(\"division by zero\")\n___:\n    print(\"done\")",
+                    "language": "python",
+                    "explanation": {
+                      "pt-BR": "`int()` com texto inválido lança `ValueError`; `//` com divisor zero lança `ZeroDivisionError`; e o `finally` garante o `done` em qualquer caso.",
+                      "en": "`int()` with invalid text raises `ValueError`; `//` with a zero divisor raises `ZeroDivisionError`; and `finally` guarantees `done` in any case."
+                    },
+                    "blanks": [
+                      {
+                        "accept": [
+                          "ValueError"
+                        ],
+                        "caseSensitive": true
+                      },
+                      {
+                        "accept": [
+                          "ZeroDivisionError"
+                        ],
+                        "caseSensitive": true
+                      },
+                      {
+                        "accept": [
+                          "finally"
+                        ],
+                        "caseSensitive": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "python-excecoes-raise",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Lançando exceções e criando as suas",
+                "en": "Raising exceptions and creating your own"
+              },
+              "objective": {
+                "pt-BR": "Sinalizar dados inválidos com raise, criar exceções próprias herdando de Exception e tratá-las em quem chama a função.",
+                "en": "Signal invalid data with raise, create custom exceptions inheriting from Exception and handle them in the function's caller."
+              },
+              "minutes": 12,
+              "competencies": [
+                "python-excecoes"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Até aqui você tratou erros que o Python lança. Com `raise` é **você** quem sinaliza um problema: quando uma função recebe dados que não fazem sentido, ela interrompe o trabalho e avisa quem chamou. Quem chamou decide como reagir com `try`/`except`, que pode estar várias chamadas acima.",
+                    "en": "So far you've handled errors raised by Python. With `raise`, **you** signal a problem: when a function gets data that makes no sense, it stops working and tells the caller. The caller decides how to react with `try`/`except`, which can be several calls up."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "python",
+                  "code": "def withdraw(balance, amount):\n    if amount <= 0:\n        raise ValueError(\"amount must be positive\")\n    if amount > balance:\n        raise ValueError(\"insufficient balance\")\n    return balance - amount\n\ntry:\n    print(withdraw(100, 30))\n    print(withdraw(100, 500))\nexcept ValueError as e:\n    print(\"Error:\", e)",
+                  "caption": {
+                    "pt-BR": "Saída: `70` e depois `Error: insufficient balance`. A mensagem passada ao `ValueError` chega ao `except` em `e`.",
+                    "en": "Output: `70` and then `Error: insufficient balance`. The message passed to `ValueError` reaches the `except` in `e`."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Para erros do seu domínio, crie uma **exceção própria**: uma classe que herda de `Exception`. O nome deixa claro o que aconteceu e permite capturar só aquele caso, sem misturar com outros `ValueError`.",
+                    "en": "For errors specific to your domain, create a **custom exception**: a class that inherits from `Exception`. The name makes it clear what happened and lets you catch just that case, without mixing it with other `ValueError`s."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "python",
+                  "code": "class OutOfStockError(Exception):\n    pass\n\ndef reserve(stock, qty):\n    if qty > stock:\n        raise OutOfStockError(f\"only {stock} left\")\n    return stock - qty\n\ntry:\n    reserve(2, 5)\nexcept OutOfStockError as e:\n    print(\"Cannot reserve:\", e)",
+                  "caption": {
+                    "pt-BR": "Saída: `Cannot reserve: only 2 left`.",
+                    "en": "Output: `Cannot reserve: only 2 left`."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "O caminho de uma exceção lançada com raise",
+                    "en": "The path of an exception raised with raise"
+                  },
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "kind": "start",
+                      "label": {
+                        "pt-BR": "A função recebe os dados",
+                        "en": "The function gets the data"
+                      }
+                    },
+                    {
+                      "id": "n2",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "Os dados são válidos?",
+                        "en": "Is the data valid?"
+                      }
+                    },
+                    {
+                      "id": "n3",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Devolve o resultado",
+                        "en": "Return the result"
+                      }
+                    },
+                    {
+                      "id": "n4",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "raise: a exceção sobe para quem chamou",
+                        "en": "raise: the exception goes up to the caller"
+                      }
+                    },
+                    {
+                      "id": "n5",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "Algum try/except trata esse tipo?",
+                        "en": "Does some try/except handle this type?"
+                      }
+                    },
+                    {
+                      "id": "n6",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "O except reage e o programa segue",
+                        "en": "The except reacts and the program goes on"
+                      }
+                    },
+                    {
+                      "id": "n7",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "O programa para e mostra o traceback",
+                        "en": "The program stops and shows the traceback"
+                      }
+                    },
+                    {
+                      "id": "n8",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Fim",
+                        "en": "End"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "n1",
+                      "to": "n2"
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n3",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n4",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n8"
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n5"
+                    },
+                    {
+                      "from": "n5",
+                      "to": "n6",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n5",
+                      "to": "n7",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n6",
+                      "to": "n8"
+                    },
+                    {
+                      "from": "n7",
+                      "to": "n8"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "O `raise` é o alarme de incêndio: quem percebe a fumaça aciona o alarme, mas quem combate o fogo é a brigada, que pode estar em outro andar. A função detecta o problema; o `except` em quem chamou resolve.",
+                    "en": "`raise` is the fire alarm: whoever notices the smoke pulls the alarm, but the fire brigade, possibly on another floor, puts out the fire. The function detects the problem; the `except` in the caller deals with it."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Escreva mensagens que ajudem a corrigir o problema (`\"amount must be positive\"` diz mais do que `\"error\"`). Prefira as exceções embutidas quando elas descrevem bem o caso (`ValueError` para valor inválido, `TypeError` para tipo errado) e crie as suas quando a regra é do seu sistema.",
+                    "en": "Write messages that help fix the problem (`\"amount must be positive\"` says more than `\"error\"`). Prefer built-in exceptions when they describe the case well (`ValueError` for an invalid value, `TypeError` for a wrong type) and create your own when the rule belongs to your system."
+                  }
+                },
+                {
+                  "type": "alternative",
+                  "body": {
+                    "pt-BR": "Uma função tem duas saídas: `return` entrega um resultado normal; `raise` avisa que não foi possível produzir um resultado. Quem chama escolhe se trata o aviso com `try`/`except` ou se deixa o aviso subir.",
+                    "en": "A function has two ways out: `return` delivers a normal result; `raise` says it couldn't produce one. The caller chooses whether to handle the warning with `try`/`except` or let it go further up."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "python-excecoes-raise-e1",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "python-excecoes",
+                  "prompt": {
+                    "pt-BR": "Qual linha sinaliza corretamente que uma nota negativa é inválida?",
+                    "en": "Which line correctly signals that a negative grade is invalid?"
+                  },
+                  "explanation": {
+                    "pt-BR": "`raise` interrompe a função e lança a exceção, que segue até o `except` mais próximo que trate `ValueError`.",
+                    "en": "`raise` stops the function and raises the exception, which travels to the nearest `except` that handles `ValueError`."
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "raise ValueError(\"grade cannot be negative\")"
+                    },
+                    {
+                      "id": "b",
+                      "text": "return ValueError(\"grade cannot be negative\")",
+                      "feedback": {
+                        "pt-BR": "`return` só devolve um objeto de exceção como se fosse um valor comum: nada é interrompido e nenhum `except` é acionado.",
+                        "en": "`return` just hands back an exception object like an ordinary value: nothing is interrupted and no `except` is triggered."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "throw ValueError(\"grade cannot be negative\")",
+                      "feedback": {
+                        "pt-BR": "`throw` é de Java e JavaScript. Em Python a palavra é `raise`.",
+                        "en": "`throw` comes from Java and JavaScript. In Python the keyword is `raise`."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "except ValueError(\"grade cannot be negative\")",
+                      "feedback": {
+                        "pt-BR": "`except` captura erros; ele não lança nada e só pode aparecer depois de um `try`.",
+                        "en": "`except` catches errors; it doesn't raise anything and can only appear after a `try`."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "python-excecoes-raise-e1-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 1,
+                      "competency": "python-excecoes",
+                      "prompt": {
+                        "pt-BR": "Qual é a forma correta de criar uma exceção própria chamada `PaymentError`?",
+                        "en": "What's the correct way to create a custom exception called `PaymentError`?"
+                      },
+                      "explanation": {
+                        "pt-BR": "Uma exceção própria é uma classe que herda de `Exception`. O `pass` basta, porque ela já herda a mensagem e o comportamento de exceção.",
+                        "en": "A custom exception is a class that inherits from `Exception`. `pass` is enough, because it already inherits the message and exception behavior."
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "class PaymentError(Exception):\n    pass"
+                        },
+                        {
+                          "id": "b",
+                          "text": "class PaymentError:\n    pass",
+                          "feedback": {
+                            "pt-BR": "Sem herdar de uma exceção, `raise PaymentError()` falha com `TypeError: exceptions must derive from BaseException`.",
+                            "en": "Without inheriting from an exception, `raise PaymentError()` fails with `TypeError: exceptions must derive from BaseException`."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "def PaymentError():\n    raise",
+                          "feedback": {
+                            "pt-BR": "Exceções são classes, não funções. Um `raise` sozinho fora de um `except` gera `RuntimeError`.",
+                            "en": "Exceptions are classes, not functions. A bare `raise` outside an `except` causes a `RuntimeError`."
+                          }
+                        },
+                        {
+                          "id": "d",
+                          "text": "PaymentError = \"payment failed\"",
+                          "feedback": {
+                            "pt-BR": "Um texto não pode ser lançado: `raise` exige uma exceção.",
+                            "en": "A string can't be raised: `raise` requires an exception."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ]
+                },
+                {
+                  "id": "python-excecoes-raise-e2",
+                  "type": "fill_blank",
+                  "difficulty": 1,
+                  "competency": "python-excecoes",
+                  "prompt": {
+                    "pt-BR": "Complete para criar a exceção `EmptyCartError` e lançá-la quando o carrinho estiver vazio.",
+                    "en": "Fill in the blanks to create the `EmptyCartError` exception and raise it when the cart is empty."
+                  },
+                  "code": "class EmptyCartError(___):\n    pass\n\ndef checkout(items):\n    if not items:\n        ___ EmptyCartError(\"the cart is empty\")\n    return len(items)",
+                  "language": "python",
+                  "explanation": {
+                    "pt-BR": "A classe herda de `Exception` para ser uma exceção de verdade, e `raise` a lança quando a lista está vazia.",
+                    "en": "The class inherits from `Exception` to be a real exception, and `raise` throws it when the list is empty."
+                  },
+                  "blanks": [
+                    {
+                      "accept": [
+                        "Exception"
+                      ],
+                      "caseSensitive": true
+                    },
+                    {
+                      "accept": [
+                        "raise"
+                      ],
+                      "caseSensitive": true
+                    }
+                  ],
+                  "variants": [
+                    {
+                      "id": "python-excecoes-raise-e2-v1",
+                      "type": "fill_blank",
+                      "difficulty": 1,
+                      "competency": "python-excecoes",
+                      "prompt": {
+                        "pt-BR": "Complete para receber a exceção em uma variável e imprimir a mensagem.",
+                        "en": "Fill in the blank to receive the exception in a variable and print its message."
+                      },
+                      "code": "try:\n    checkout([])\nexcept EmptyCartError ___ e:\n    print(\"Error:\", e)",
+                      "language": "python",
+                      "explanation": {
+                        "pt-BR": "`except Tipo as e` guarda o objeto da exceção em `e`; imprimir `e` mostra a mensagem passada no `raise`.",
+                        "en": "`except Type as e` stores the exception object in `e`; printing `e` shows the message passed to `raise`."
+                      },
+                      "blanks": [
+                        {
+                          "accept": [
+                            "as"
+                          ],
+                          "caseSensitive": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "python-excecoes-raise-e3",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "python-excecoes",
+                  "prompt": {
+                    "pt-BR": "O que este programa imprime?",
+                    "en": "What does this program print?"
+                  },
+                  "code": "def check_age(age):\n    if age < 0:\n        raise ValueError(\"age cannot be negative\")\n    return age\n\nfor a in [20, -1, 35]:\n    try:\n        print(check_age(a))\n    except ValueError as e:\n        print(\"Error:\", e)",
+                  "language": "python",
+                  "explanation": {
+                    "pt-BR": "Para 20 e 35 a função devolve o valor. Para -1 ela lança `ValueError`, o `except` imprime a mensagem e o laço continua com o próximo valor.",
+                    "en": "For 20 and 35 the function returns the value. For -1 it raises `ValueError`, the `except` prints the message and the loop moves on to the next value."
+                  },
+                  "accept": [
+                    "20\nError: age cannot be negative\n35"
+                  ],
+                  "variants": [
+                    {
+                      "id": "python-excecoes-raise-e3-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "python-excecoes",
+                      "prompt": {
+                        "pt-BR": "O que este programa imprime?",
+                        "en": "What does this program print?"
+                      },
+                      "code": "def load():\n    raise ValueError(\"broken file\")\n\ndef start():\n    load()\n    print(\"loaded\")\n\ntry:\n    start()\nexcept ValueError as e:\n    print(\"caught:\", e)",
+                      "language": "python",
+                      "explanation": {
+                        "pt-BR": "A exceção nasce em `load()`, interrompe `start()` antes do `print(\"loaded\")` e sobe até o `try` do programa principal, que imprime a mensagem.",
+                        "en": "The exception starts in `load()`, interrupts `start()` before `print(\"loaded\")` and goes up to the main program's `try`, which prints the message."
+                      },
+                      "accept": [
+                        "caught: broken file"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "python-excecoes-raise-e4",
+                  "type": "true_false",
+                  "difficulty": 2,
+                  "competency": "python-excecoes",
+                  "prompt": {
+                    "pt-BR": "Uma exceção lançada dentro de uma função pode ser capturada por um `try`/`except` que está em quem chamou essa função.",
+                    "en": "An exception raised inside a function can be caught by a `try`/`except` located in the function's caller."
+                  },
+                  "explanation": {
+                    "pt-BR": "Verdadeiro. A exceção sobe pela cadeia de chamadas até encontrar um `except` compatível. Se nenhum existir, o programa para com o traceback.",
+                    "en": "True. The exception travels up the call chain until it finds a matching `except`. If there's none, the program stops with the traceback."
+                  },
+                  "answer": true,
+                  "variants": [
+                    {
+                      "id": "python-excecoes-raise-e4-v1",
+                      "type": "true_false",
+                      "difficulty": 2,
+                      "competency": "python-excecoes",
+                      "prompt": {
+                        "pt-BR": "Uma classe comum, como `class Problem: pass`, pode ser usada com `raise` sem nenhum erro.",
+                        "en": "A plain class, such as `class Problem: pass`, can be used with `raise` without any error."
+                      },
+                      "explanation": {
+                        "pt-BR": "Falso. O Python só lança objetos de classes que herdam de `BaseException`; caso contrário, gera `TypeError: exceptions must derive from BaseException`. Para exceções próprias, herde de `Exception`.",
+                        "en": "False. Python only raises objects of classes that inherit from `BaseException`; otherwise it raises `TypeError: exceptions must derive from BaseException`. For custom exceptions, inherit from `Exception`."
+                      },
+                      "answer": false
+                    }
+                  ]
+                },
+                {
+                  "id": "python-excecoes-raise-e5",
+                  "type": "match",
+                  "difficulty": 2,
+                  "competency": "python-excecoes",
+                  "prompt": {
+                    "pt-BR": "Ligue cada situação à exceção embutida mais adequada para lançar com `raise`.",
+                    "en": "Match each situation to the most suitable built-in exception to raise."
+                  },
+                  "explanation": {
+                    "pt-BR": "Tipo errado pede `TypeError`; tipo certo com valor impossível pede `ValueError`; chave ausente, `KeyError`; e algo planejado mas ainda não escrito, `NotImplementedError`.",
+                    "en": "A wrong type calls for `TypeError`; the right type with an impossible value calls for `ValueError`; a missing key, `KeyError`; and something planned but not yet written, `NotImplementedError`."
+                  },
+                  "left": [
+                    {
+                      "id": "a",
+                      "text": {
+                        "pt-BR": "A função recebeu uma lista onde esperava um número",
+                        "en": "The function got a list where it expected a number"
+                      }
+                    },
+                    {
+                      "id": "b",
+                      "text": {
+                        "pt-BR": "A idade informada é -5",
+                        "en": "The given age is -5"
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "A chave obrigatória `\"email\"` não está no dicionário",
+                        "en": "The required key `\"email\"` isn't in the dictionary"
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": {
+                        "pt-BR": "O método existe, mas ainda não foi implementado",
+                        "en": "The method exists but hasn't been implemented yet"
+                      }
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "v",
+                      "text": "ValueError"
+                    },
+                    {
+                      "id": "w",
+                      "text": "NotImplementedError"
+                    },
+                    {
+                      "id": "x",
+                      "text": "TypeError"
+                    },
+                    {
+                      "id": "y",
+                      "text": "KeyError"
+                    }
+                  ],
+                  "answer": {
+                    "a": "x",
+                    "b": "v",
+                    "c": "y",
+                    "d": "w"
+                  }
+                },
+                {
+                  "id": "python-excecoes-raise-e6",
+                  "type": "code",
+                  "difficulty": 3,
+                  "competency": "python-excecoes",
+                  "prompt": {
+                    "pt-BR": "**Desafio prático: leituras de um sensor.** Uma estufa registra temperaturas, mas o sensor às vezes envia lixo. A primeira linha da entrada tem `N`; as próximas `N` linhas têm uma leitura cada.\n\n1. Crie a exceção `OutOfRangeError` (herdando de `Exception`).\n2. Escreva `parse_reading(text)`: converte com `float()` (deixe o `ValueError` acontecer para texto inválido) e lança `OutOfRangeError` se o valor estiver fora do intervalo de -50 a 60, inclusive.\n3. Para cada leitura, imprima `ok <valor>`, `invalid: <texto>` ou `out of range: <valor>`, sempre com o valor convertido para `float`.\n4. No fim, imprima `average: <média>` das leituras válidas com uma casa decimal, ou `average: n/a` se não houver nenhuma.\n\nExemplo de entrada: `5`, `22`, `abc`, `25.5`, `99`, `18`. Saída esperada:\n\n`ok 22.0`, `invalid: abc`, `ok 25.5`, `out of range: 99.0`, `ok 18.0`, `average: 21.8` (uma por linha).",
+                    "en": "**Hands-on challenge: sensor readings.** A greenhouse logs temperatures, but the sensor sometimes sends garbage. The first input line has `N`; the next `N` lines have one reading each.\n\n1. Create the `OutOfRangeError` exception (inheriting from `Exception`).\n2. Write `parse_reading(text)`: it converts with `float()` (let the `ValueError` happen for invalid text) and raises `OutOfRangeError` if the value is outside the range -50 to 60, inclusive.\n3. For each reading, print `ok <value>`, `invalid: <text>` or `out of range: <value>`, always with the value converted to `float`.\n4. At the end, print `average: <mean>` of the valid readings with one decimal place, or `average: n/a` if there are none.\n\nSample input: `5`, `22`, `abc`, `25.5`, `99`, `18`. Expected output:\n\n`ok 22.0`, `invalid: abc`, `ok 25.5`, `out of range: 99.0`, `ok 18.0`, `average: 21.8` (one per line)."
+                  },
+                  "language": "python",
+                  "hint": {
+                    "pt-BR": "`print(\"out of range:\", e)` mostra o valor passado para `OutOfRangeError(value)`. Para a média, confira antes se a lista `valid` está vazia.",
+                    "en": "`print(\"out of range:\", e)` shows the value passed to `OutOfRangeError(value)`. For the average, first check whether the `valid` list is empty."
+                  },
+                  "explanation": {
+                    "pt-BR": "Uma solução: `parse_reading` faz `value = float(text)` e, se `not -50 <= value <= 60`, executa `raise OutOfRangeError(value)`. No laço, use `try` com `except ValueError` (texto inválido, como `12,5` com vírgula), `except OutOfRangeError as e` (imprime `e`, que mostra o valor) e `else` para imprimir `ok` e guardar o valor. No fim, `sum(valid) / len(valid)` formatado com `:.1f`, ou `n/a` se a lista estiver vazia. Os limites -50 e 60 são válidos.",
+                    "en": "One solution: `parse_reading` does `value = float(text)` and, if `not -50 <= value <= 60`, runs `raise OutOfRangeError(value)`. In the loop, use `try` with `except ValueError` (invalid text, like `12,5` with a comma), `except OutOfRangeError as e` (print `e`, which shows the value) and `else` to print `ok` and keep the value. At the end, `sum(valid) / len(valid)` formatted with `:.1f`, or `n/a` if the list is empty. The limits -50 and 60 are valid."
+                  },
+                  "starter": "class OutOfRangeError(Exception):\n    pass\n\n\ndef parse_reading(text):\n    # convert with float() and raise OutOfRangeError outside -50 to 60\n    ...\n\n\nn = int(input())\nvalid = []\n",
+                  "tests": [
+                    {
+                      "stdin": "5\n22\nabc\n25.5\n99\n18",
+                      "expected": "ok 22.0\ninvalid: abc\nok 25.5\nout of range: 99.0\nok 18.0\naverage: 21.8"
+                    },
+                    {
+                      "stdin": "3\n-60\n60\n-50",
+                      "expected": "out of range: -60.0\nok 60.0\nok -50.0\naverage: 5.0"
+                    },
+                    {
+                      "stdin": "2\nhot\n70",
+                      "expected": "invalid: hot\nout of range: 70.0\naverage: n/a"
+                    },
+                    {
+                      "stdin": "1\n36.6",
+                      "expected": "ok 36.6\naverage: 36.6"
+                    },
+                    {
+                      "stdin": "4\n10\n12,5\n-50.5\n20",
+                      "expected": "ok 10.0\ninvalid: 12,5\nout of range: -50.5\nok 20.0\naverage: 15.0"
+                    }
+                  ],
+                  "alternative": {
+                    "id": "python-excecoes-raise-e6-alt",
+                    "type": "fill_blank",
+                    "difficulty": 3,
+                    "competency": "python-excecoes",
+                    "prompt": {
+                      "pt-BR": "Complete o laço que trata as leituras do sensor.",
+                      "en": "Fill in the blanks in the loop that handles the sensor readings."
+                    },
+                    "code": "def parse_reading(text):\n    value = float(text)\n    if not -50 <= value <= 60:\n        ___ OutOfRangeError(value)\n    return value\n\nfor text in readings:\n    try:\n        value = parse_reading(text)\n    except ___:\n        print(\"invalid:\", text)\n    except OutOfRangeError as e:\n        print(\"out of range:\", e)\n    else:\n        print(\"ok\", value)\n        valid.append(value)",
+                    "language": "python",
+                    "explanation": {
+                      "pt-BR": "A função lança `OutOfRangeError` com `raise` quando o valor sai da faixa; `float()` lança `ValueError` sozinho para texto inválido, e o `else` só guarda leituras que passaram nas duas verificações.",
+                      "en": "The function raises `OutOfRangeError` with `raise` when the value is out of range; `float()` raises `ValueError` on its own for invalid text, and `else` only keeps readings that passed both checks."
+                    },
+                    "blanks": [
+                      {
+                        "accept": [
+                          "raise"
+                        ],
+                        "caseSensitive": true
+                      },
+                      {
+                        "accept": [
+                          "ValueError"
+                        ],
+                        "caseSensitive": true
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "finalAssessment": {

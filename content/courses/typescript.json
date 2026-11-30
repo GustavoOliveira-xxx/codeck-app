@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "typescript",
-  "version": 1,
+  "version": 2,
   "languages": [
     "pt-BR",
     "en"
@@ -55,8 +55,8 @@
     }
   ],
   "changelog": {
-    "pt-BR": "Versão inicial com 5 módulos, desafios por módulo e avaliação final.",
-    "en": "Initial version with 5 modules, module challenges and a final assessment."
+    "pt-BR": "Versão 2: novo módulo Dados externos com segurança, com três aulas (type guards personalizados; funções de asserção e erros como unknown; validação de JSON com o padrão Result) e um desafio prático de pedidos de parceiros. Versão 1: versão inicial com 5 módulos, desafios por módulo e avaliação final.",
+    "en": "Version 2: new Safe external data module, with three lessons (custom type guards; assertion functions and errors as unknown; validating JSON with the Result pattern) and a hands-on partner orders challenge. Version 1: initial version with 5 modules, module challenges and a final assessment."
   },
   "levels": [
     {
@@ -122,6 +122,13 @@
       "title": {
         "pt-BR": "Configuração e integração com JavaScript",
         "en": "Configuration and JavaScript integration"
+      }
+    },
+    {
+      "id": "typescript-validacao",
+      "title": {
+        "pt-BR": "Type guards e validação de dados",
+        "en": "Type guards and data validation"
       }
     }
   ],
@@ -3606,7 +3613,7 @@
                     "en": "Complete the `Manager` and `Intern` classes, which extend `Employee`. `Manager` receives `salary` and gets a fixed bonus of 1000 (`monthlyCost` = salary + 1000). `Intern` receives a stipend (`monthlyCost` = stipend). The program prints each cost and the total."
                   },
                   "language": "typescript",
-                  "starter": "abstract class Employee {\n  constructor(readonly name: string) {}\n  abstract monthlyCost(): number;\n  describe(): string {\n    return `${this.name}: ${this.monthlyCost()}`;\n  }\n}\n\nclass Manager extends Employee {\n  constructor(name: string, private salary: number) {\n    super(name);\n  }\n  monthlyCost(): number {\n    return 0; // corrija\n  }\n}\n\nclass Intern extends Employee {\n  constructor(name: string, private stipend: number) {\n    super(name);\n  }\n  monthlyCost(): number {\n    return 0; // corrija\n  }\n}\n\nconst team: Employee[] = [new Manager(\"Ana\", 5000), new Intern(\"Rui\", 1500)];\nteam.forEach(e => console.log(e.describe()));\nconsole.log(\"total:\", team.reduce((sum, e) => sum + e.monthlyCost(), 0));",
+                  "starter": "abstract class Employee {\n  readonly name: string;\n  constructor(name: string) {\n    this.name = name;\n  }\n  abstract monthlyCost(): number;\n  describe(): string {\n    return `${this.name}: ${this.monthlyCost()}`;\n  }\n}\n\nclass Manager extends Employee {\n  private salary: number;\n  constructor(name: string, salary: number) {\n    super(name);\n    this.salary = salary;\n  }\n  monthlyCost(): number {\n    return 0; // corrija\n  }\n}\n\nclass Intern extends Employee {\n  private stipend: number;\n  constructor(name: string, stipend: number) {\n    super(name);\n    this.stipend = stipend;\n  }\n  monthlyCost(): number {\n    return 0; // corrija\n  }\n}\n\nconst team: Employee[] = [new Manager(\"Ana\", 5000), new Intern(\"Rui\", 1500)];\nteam.forEach(e => console.log(e.describe()));\nconsole.log(\"total:\", team.reduce((sum, e) => sum + e.monthlyCost(), 0));",
                   "tests": [
                     {
                       "stdin": "",
@@ -4841,6 +4848,1574 @@
         ],
         "passScore": 0.7
       }
+    },
+    {
+      "id": "typescript-m6",
+      "level": "avancado",
+      "title": {
+        "pt-BR": "Dados externos com segurança",
+        "en": "Safe external data"
+      },
+      "summary": {
+        "pt-BR": "Estreitar tipos com type guards personalizados, falhar cedo com funções de asserção, tratar erros como `unknown` e validar JSON com o padrão Result.",
+        "en": "Narrow types with custom type guards, fail early with assertion functions, handle errors as `unknown` and validate JSON with the Result pattern."
+      },
+      "languages": [
+        "pt-BR",
+        "en"
+      ],
+      "status": "available",
+      "units": [
+        {
+          "id": "typescript-m6-u1",
+          "title": {
+            "pt-BR": "Do unknown ao tipo certo",
+            "en": "From unknown to the right type"
+          },
+          "lessons": [
+            {
+              "id": "typescript-type-guards",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Type guards personalizados",
+                "en": "Custom type guards"
+              },
+              "objective": {
+                "pt-BR": "Escrever funções com predicados `valor is Tipo` e usá-las para estreitar unions, validar `unknown` e filtrar arrays com o tipo certo.",
+                "en": "Write functions with `value is Type` predicates and use them to narrow unions, validate `unknown` and filter arrays with the right type."
+              },
+              "minutes": 9,
+              "competencies": [
+                "typescript-validacao"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Você já usa `typeof`, `in` e `instanceof` para estreitar tipos dentro de um `if`. Quando a verificação é longa ou aparece em vários lugares, vale extraí-la para uma função. O problema: uma função que devolve só `boolean` não ensina nada ao compilador.\n\nA solução é o **predicado de tipo**: no lugar do retorno, escreva `parametro is Tipo`.\n\n`function isBook(item: Item): item is Book { ... }`\n\nQuando `isBook(x)` devolve `true`, o compilador trata `x` como `Book` dentro do `if`. E `items.filter(isBook)` passa a devolver `Book[]`.",
+                    "en": "You already use `typeof`, `in` and `instanceof` to narrow types inside an `if`. When the check is long or appears in several places, it is worth extracting it into a function. The problem: a function that returns only `boolean` teaches the compiler nothing.\n\nThe solution is the **type predicate**: in place of the return type, write `parameter is Type`.\n\n`function isBook(item: Item): item is Book { ... }`\n\nWhen `isBook(x)` returns `true`, the compiler treats `x` as `Book` inside the `if`. And `items.filter(isBook)` now returns `Book[]`."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Atenção: o compilador **confia** no predicado e não confere o corpo. Um guard que devolve `true` sem verificar direito faz os tipos mentirem, e o erro só aparece ao rodar.\n\nType guards também são a porta de entrada para dados `unknown` (respostas de API, `JSON.parse`): teste `typeof x === \"object\"`, `x !== null`, `\"campo\" in x` e o tipo do campo. Desde o TypeScript 5.5, funções simples como `x => x !== null` ganham o predicado automaticamente.",
+                    "en": "Watch out: the compiler **trusts** the predicate and does not check the body. A guard that returns `true` without checking properly makes the types lie, and the bug only shows up at runtime.\n\nType guards are also the gateway for `unknown` data (API responses, `JSON.parse`): test `typeof x === \"object\"`, `x !== null`, `\"field\" in x` and the field type. Since TypeScript 5.5, simple functions like `x => x !== null` get the predicate automatically."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "typescript",
+                  "code": "type Book = { kind: \"book\"; title: string; pages: number };\ntype Movie = { kind: \"movie\"; title: string; minutes: number };\ntype Item = Book | Movie;\n\nfunction isBook(item: Item): item is Book {      // type predicate\n  return item.kind === \"book\";\n}\n\nconst items: Item[] = [\n  { kind: \"book\", title: \"Dom Casmurro\", pages: 256 },\n  { kind: \"movie\", title: \"Central do Brasil\", minutes: 113 },\n];\n\nconst books = items.filter(isBook);              // Book[], not Item[]\nconsole.log(books.map(b => b.pages));            // [ 256 ]\n\n// a guard for data of unknown origin\nfunction hasEmail(x: unknown): x is { email: string } {\n  return typeof x === \"object\" && x !== null && \"email\" in x && typeof x.email === \"string\";\n}\n\nconst input: unknown = JSON.parse('{\"email\": \"ana@ck.dev\"}');\nif (hasEmail(input)) {\n  console.log(input.email.toUpperCase());        // ANA@CK.DEV\n}",
+                  "caption": {
+                    "pt-BR": "Um guard que separa livros de filmes em `filter` e outro que valida um valor `unknown` vindo de JSON.",
+                    "en": "One guard that separates books from movies in `filter` and another that validates an `unknown` value coming from JSON."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "As verificações dentro de `hasEmail(x: unknown)`",
+                    "en": "The checks inside `hasEmail(x: unknown)`"
+                  },
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "kind": "start",
+                      "label": "x: unknown"
+                    },
+                    {
+                      "id": "n2",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "typeof x === \"object\" e x !== null?",
+                        "en": "typeof x === \"object\" and x !== null?"
+                      }
+                    },
+                    {
+                      "id": "n3",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "\"email\" in x?",
+                        "en": "\"email\" in x?"
+                      }
+                    },
+                    {
+                      "id": "n4",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "typeof x.email === \"string\"?",
+                        "en": "typeof x.email === \"string\"?"
+                      }
+                    },
+                    {
+                      "id": "n5",
+                      "kind": "io",
+                      "label": {
+                        "pt-BR": "Devolve true: x é { email: string }",
+                        "en": "Return true: x is { email: string }"
+                      }
+                    },
+                    {
+                      "id": "n6",
+                      "kind": "io",
+                      "label": {
+                        "pt-BR": "Devolve false",
+                        "en": "Return false"
+                      }
+                    },
+                    {
+                      "id": "n7",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Fim",
+                        "en": "End"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "n1",
+                      "to": "n2"
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n3",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n6",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n4",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n6",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n5",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n6",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n5",
+                      "to": "n7"
+                    },
+                    {
+                      "from": "n6",
+                      "to": "n7"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Um type guard é como o segurança na entrada de um prédio: depois que ele confere o crachá, você circula lá dentro como funcionário. Se o segurança for descuidado e deixar qualquer um passar, ninguém lá dentro desconfia: o compilador também não percebe um guard mal escrito.",
+                    "en": "A type guard is like the security guard at a building entrance: once they check your badge, you move around inside as an employee. If the guard is careless and lets anyone through, nobody inside suspects a thing: the compiler does not notice a badly written guard either."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Prefira guards baseados em uma propriedade discriminante (`item.kind === \"book\"`) ou em uma propriedade exclusiva do tipo. Testar algo que todos os membros do union têm, como `\"name\" in x`, não distingue nada.",
+                    "en": "Prefer guards based on a discriminant property (`item.kind === \"book\"`) or on a property exclusive to the type. Testing something every union member has, like `\"name\" in x`, distinguishes nothing."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "typescript-type-guards-ex1",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "typescript-validacao",
+                  "prompt": {
+                    "pt-BR": "O que significa o tipo de retorno `item is Book` em `function isBook(item: Item): item is Book`?",
+                    "en": "What does the return type `item is Book` mean in `function isBook(item: Item): item is Book`?"
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": {
+                        "pt-BR": "A função devolve `boolean`, e um `true` faz o compilador tratar `item` como `Book` dali em diante no `if`.",
+                        "en": "The function returns a `boolean`, and a `true` makes the compiler treat `item` as `Book` from there on inside the `if`."
+                      }
+                    },
+                    {
+                      "id": "b",
+                      "text": {
+                        "pt-BR": "A função converte `item` em um `Book` e o devolve.",
+                        "en": "The function converts `item` into a `Book` and returns it."
+                      },
+                      "feedback": {
+                        "pt-BR": "Nada é convertido: a função só responde sim ou não, e o objeto continua o mesmo.",
+                        "en": "Nothing is converted: the function only answers yes or no, and the object stays the same."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "O TypeScript verifica em tempo de execução se `item` é um `Book`.",
+                        "en": "TypeScript checks at runtime whether `item` is a `Book`."
+                      },
+                      "feedback": {
+                        "pt-BR": "Os tipos somem ao rodar. Quem verifica é o código que você escreveu no corpo da função.",
+                        "en": "Types disappear at runtime. The check is the code you wrote in the function body."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "typescript-type-guards-ex1-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 1,
+                      "competency": "typescript-validacao",
+                      "prompt": {
+                        "pt-BR": "Quando vale a pena escrever um type guard personalizado em vez de usar `typeof` direto no `if`?",
+                        "en": "When is it worth writing a custom type guard instead of using `typeof` directly in the `if`?"
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": {
+                            "pt-BR": "Quando a verificação é longa ou reutilizada em vários lugares, como em `filter`.",
+                            "en": "When the check is long or reused in several places, such as in `filter`."
+                          }
+                        },
+                        {
+                          "id": "b",
+                          "text": {
+                            "pt-BR": "Sempre, porque `typeof` não faz narrowing.",
+                            "en": "Always, because `typeof` does not narrow."
+                          },
+                          "feedback": {
+                            "pt-BR": "`typeof`, `in` e `instanceof` fazem narrowing normalmente.",
+                            "en": "`typeof`, `in` and `instanceof` narrow normally."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": {
+                            "pt-BR": "Nunca, porque o compilador ignora funções desse tipo.",
+                            "en": "Never, because the compiler ignores such functions."
+                          },
+                          "feedback": {
+                            "pt-BR": "O compilador usa o predicado `x is T` para estreitar o tipo.",
+                            "en": "The compiler uses the `x is T` predicate to narrow the type."
+                          }
+                        }
+                      ],
+                      "answer": "a",
+                      "explanation": {
+                        "pt-BR": "Um type guard dá nome a uma verificação que se repete ou que é longa demais para ficar no `if`, e ainda serve em `filter`. Para um teste simples e único, `typeof` no próprio `if` basta.",
+                        "en": "A type guard gives a name to a check that repeats or is too long to sit in the `if`, and it also works with `filter`. For a simple, one-off test, `typeof` in the `if` itself is enough."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "É um **predicado de tipo**: a função devolve um `boolean` e, quando devolve `true`, o compilador estreita o argumento para `Book` no trecho protegido pelo `if`.",
+                    "en": "It is a **type predicate**: the function returns a `boolean` and, when it returns `true`, the compiler narrows the argument to `Book` in the code guarded by the `if`."
+                  }
+                },
+                {
+                  "id": "typescript-type-guards-ex2",
+                  "type": "fill_blank",
+                  "difficulty": 2,
+                  "competency": "typescript-validacao",
+                  "prompt": {
+                    "pt-BR": "Complete o type guard para que, dentro do `if`, `v` seja tratado como `string`.",
+                    "en": "Complete the type guard so that, inside the `if`, `v` is treated as a `string`."
+                  },
+                  "code": "function isString(v: unknown): v ___ string {\n  return typeof v === \"string\";\n}\n\nconst x: unknown = \"ok\";\nif (isString(x)) console.log(x.toUpperCase());",
+                  "language": "typescript",
+                  "blanks": [
+                    {
+                      "accept": [
+                        "is"
+                      ],
+                      "caseSensitive": true
+                    }
+                  ],
+                  "variants": [
+                    {
+                      "id": "typescript-type-guards-ex2-v1",
+                      "type": "fill_blank",
+                      "difficulty": 2,
+                      "competency": "typescript-validacao",
+                      "prompt": {
+                        "pt-BR": "Complete o filtro para que `nums` tenha o tipo `number[]`.",
+                        "en": "Complete the filter so that `nums` has type `number[]`."
+                      },
+                      "code": "const values: (number | string)[] = [1, \"a\", 2];\nconst nums = values.filter((v): v is number => typeof v === ___);",
+                      "language": "typescript",
+                      "blanks": [
+                        {
+                          "accept": [
+                            "\"number\"",
+                            "'number'"
+                          ],
+                          "caseSensitive": true
+                        }
+                      ],
+                      "explanation": {
+                        "pt-BR": "A arrow function tem o predicado `(v): v is number`, e o corpo precisa testar `typeof v === \"number\"`. Com isso, `filter` devolve `number[]`.",
+                        "en": "The arrow function has the `(v): v is number` predicate, and the body must test `typeof v === \"number\"`. With that, `filter` returns `number[]`."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "A sintaxe do predicado é `parâmetro is Tipo` no lugar do tipo de retorno. O corpo continua devolvendo um `boolean`.",
+                    "en": "The predicate syntax is `parameter is Type` in place of the return type. The body still returns a `boolean`."
+                  }
+                },
+                {
+                  "id": "typescript-type-guards-ex3",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "typescript-validacao",
+                  "prompt": {
+                    "pt-BR": "O que este programa imprime?",
+                    "en": "What does this program print?"
+                  },
+                  "code": "type Cat = { name: string; meows: boolean };\ntype Dog = { name: string; barks: boolean };\n\nfunction isCat(a: Cat | Dog): a is Cat {\n  return \"meows\" in a;\n}\n\nconst pets: (Cat | Dog)[] = [\n  { name: \"Mia\", meows: true },\n  { name: \"Rex\", barks: true },\n  { name: \"Tom\", meows: false },\n];\nconst cats = pets.filter(isCat);\nconsole.log(cats.length);\nconsole.log(cats.map(c => c.name).join(\",\"));",
+                  "language": "typescript",
+                  "accept": [
+                    "2\nMia,Tom"
+                  ],
+                  "hint": {
+                    "pt-BR": "`in` olha se a chave existe.",
+                    "en": "`in` checks whether the key exists."
+                  },
+                  "variants": [
+                    {
+                      "id": "typescript-type-guards-ex3-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "typescript-validacao",
+                      "prompt": {
+                        "pt-BR": "O que este programa imprime?",
+                        "en": "What does this program print?"
+                      },
+                      "code": "function isPositive(x: unknown): x is number {\n  return typeof x === \"number\" && x > 0;\n}\n\nconst data: unknown[] = [3, -1, \"7\", 0, 10];\nconst ok = data.filter(isPositive);\nconsole.log(ok.reduce((sum, n) => sum + n, 0));\nconsole.log(data.length - ok.length);",
+                      "language": "typescript",
+                      "accept": [
+                        "13\n3"
+                      ],
+                      "explanation": {
+                        "pt-BR": "Só `3` e `10` são números maiores que zero; `\"7\"` é texto e `0` não é positivo. A soma é 13, e 3 itens ficaram de fora. Como `ok` é `number[]`, o `reduce` soma sem precisar de conversão.",
+                        "en": "Only `3` and `10` are numbers greater than zero; `\"7\"` is text and `0` is not positive. The sum is 13, and 3 items were left out. Because `ok` is `number[]`, `reduce` adds without any conversion."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "O guard testa se a propriedade `meows` existe, não o seu valor. Por isso `Tom`, com `meows: false`, também é gato. `filter(isCat)` devolve um `Cat[]` com Mia e Tom.",
+                    "en": "The guard checks whether the `meows` property exists, not its value. That is why `Tom`, with `meows: false`, is also a cat. `filter(isCat)` returns a `Cat[]` with Mia and Tom."
+                  }
+                },
+                {
+                  "id": "typescript-type-guards-ex4",
+                  "type": "true_false",
+                  "difficulty": 2,
+                  "competency": "typescript-validacao",
+                  "prompt": {
+                    "pt-BR": "O compilador confere se o corpo de um type guard realmente confirma o tipo prometido no predicado.",
+                    "en": "The compiler checks whether the body of a type guard really confirms the type promised in the predicate."
+                  },
+                  "answer": false,
+                  "variants": [
+                    {
+                      "id": "typescript-type-guards-ex4-v1",
+                      "type": "true_false",
+                      "difficulty": 2,
+                      "competency": "typescript-validacao",
+                      "prompt": {
+                        "pt-BR": "No TypeScript 5.5 ou mais novo, `names.filter(n => n !== null)`, com `names: (string | null)[]`, já produz um `string[]` sem anotar o predicado.",
+                        "en": "In TypeScript 5.5 or newer, `names.filter(n => n !== null)`, with `names: (string | null)[]`, already produces a `string[]` without annotating the predicate."
+                      },
+                      "answer": true,
+                      "explanation": {
+                        "pt-BR": "Verdadeiro. Desde o TypeScript 5.5, o compilador infere predicados de tipo para funções simples como `n => n !== null`. Em versões anteriores era preciso escrever `(n): n is string => n !== null`.",
+                        "en": "True. Since TypeScript 5.5, the compiler infers type predicates for simple functions such as `n => n !== null`. In earlier versions you had to write `(n): n is string => n !== null`."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "Falso. O TypeScript confia no predicado: `function isBook(x: Item): x is Book { return true; }` compila, e o erro só aparece ao rodar. Por isso type guards devem ser curtos e testados.",
+                    "en": "False. TypeScript trusts the predicate: `function isBook(x: Item): x is Book { return true; }` compiles, and the bug only shows up at runtime. That is why type guards should be short and tested."
+                  }
+                },
+                {
+                  "id": "typescript-type-guards-ex5",
+                  "type": "debug",
+                  "difficulty": 3,
+                  "competency": "typescript-validacao",
+                  "prompt": {
+                    "pt-BR": "O `tsc` aponta `'v' is of type 'unknown'` na linha de `v * 2`. Qual linha corrigir?",
+                    "en": "`tsc` reports `'v' is of type 'unknown'` on the `v * 2` line. Which line should be fixed?"
+                  },
+                  "language": "typescript",
+                  "code": "function isNumber(v: unknown): boolean {\n  return typeof v === \"number\";\n}\n\nfunction double(v: unknown): number {\n  if (isNumber(v)) return v * 2;\n  return 0;\n}",
+                  "bugLine": 1,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "function isNumber(v: unknown): v is number {"
+                    },
+                    {
+                      "id": "b",
+                      "text": "function isNumber(v: number): boolean {",
+                      "feedback": {
+                        "pt-BR": "Agora `isNumber(v)` recebe um `unknown` onde se espera `number`, e o `v * 2` continua sem estreitamento.",
+                        "en": "Now `isNumber(v)` receives an `unknown` where a `number` is expected, and `v * 2` is still not narrowed."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "function isNumber(v: unknown): number {",
+                      "feedback": {
+                        "pt-BR": "O corpo devolve um `boolean`, que não é atribuível a `number`.",
+                        "en": "The body returns a `boolean`, which is not assignable to `number`."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "hint": {
+                    "pt-BR": "O erro aparece em uma linha, mas a causa está na assinatura do guard.",
+                    "en": "The error shows up on one line, but the cause is in the guard's signature."
+                  },
+                  "variants": [
+                    {
+                      "id": "typescript-type-guards-ex5-v1",
+                      "type": "debug",
+                      "difficulty": 3,
+                      "competency": "typescript-validacao",
+                      "prompt": {
+                        "pt-BR": "O código compila, mas quebra ao rodar com `Cannot read properties of undefined (reading 'length')`. Qual linha corrigir?",
+                        "en": "The code compiles, but crashes at runtime with `Cannot read properties of undefined (reading 'length')`. Which line should be fixed?"
+                      },
+                      "language": "typescript",
+                      "code": "type User = { name: string };\ntype Admin = { name: string; permissions: string[] };\n\nfunction isAdmin(u: User | Admin): u is Admin {\n  return \"name\" in u;\n}\n\nconst guest: User = { name: \"Bia\" };\nif (isAdmin(guest)) console.log(guest.permissions.length);",
+                      "bugLine": 5,
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "  return \"permissions\" in u;"
+                        },
+                        {
+                          "id": "b",
+                          "text": "  return u.name !== \"\";",
+                          "feedback": {
+                            "pt-BR": "Continua verdadeiro para qualquer usuário com nome, inclusive quem não é admin.",
+                            "en": "It is still true for any user with a name, including non-admins."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "  return u as Admin !== undefined;",
+                          "feedback": {
+                            "pt-BR": "Uma asserção não verifica nada em tempo de execução; o resultado é sempre `true`.",
+                            "en": "An assertion checks nothing at runtime; the result is always `true`."
+                          }
+                        }
+                      ],
+                      "answer": "a",
+                      "explanation": {
+                        "pt-BR": "O guard testa `\"name\"`, que todo `User` também tem, então devolve `true` para qualquer um e mente para o compilador. Testar a propriedade exclusiva de `Admin`, `permissions`, deixa o guard correto.",
+                        "en": "The guard tests `\"name\"`, which every `User` also has, so it returns `true` for anyone and lies to the compiler. Testing `Admin`'s exclusive property, `permissions`, makes the guard correct."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "Com retorno `boolean`, o compilador não liga o resultado da função ao tipo de `v`. O predicado `v is number` cria essa ligação, e o `if (isNumber(v))` passa a estreitar `v` para `number`.",
+                    "en": "With a `boolean` return type, the compiler does not link the function result to the type of `v`. The `v is number` predicate creates that link, and `if (isNumber(v))` then narrows `v` to `number`."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "typescript-asserts-erros",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Funções de asserção e erros como unknown",
+                "en": "Assertion functions and errors as unknown"
+              },
+              "objective": {
+                "pt-BR": "Escrever funções `asserts` que lançam erro ou garantem um tipo, e tratar com segurança o valor `unknown` capturado em `catch`.",
+                "en": "Write `asserts` functions that throw or guarantee a type, and safely handle the `unknown` value caught in `catch`."
+              },
+              "minutes": 10,
+              "competencies": [
+                "typescript-validacao"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Um type guard pergunta \"isto é um `Book`?\" e deixa quem chamou decidir com `if`. Às vezes você quer outra coisa: **parar** se o valor não servir e seguir com o tipo garantido. Para isso existem as **funções de asserção**:\n\n- `asserts value is string`: se a função voltar sem lançar, `value` é `string` no resto do escopo;\n- `asserts condition`: se voltar sem lançar, a condição é verdadeira (útil para remover `null` e `undefined`).\n\nElas não devolvem valor: lançam um erro quando a verificação falha. Um detalhe: a asserção precisa ter tipo explícito, então prefira `function` a uma arrow function guardada em `const` sem anotação.",
+                    "en": "A type guard asks \"is this a `Book`?\" and lets the caller decide with `if`. Sometimes you want something else: **stop** if the value does not fit and continue with the type guaranteed. That is what **assertion functions** are for:\n\n- `asserts value is string`: if the function returns without throwing, `value` is a `string` for the rest of the scope;\n- `asserts condition`: if it returns without throwing, the condition is truthy (useful for removing `null` and `undefined`).\n\nThey return no value: they throw when the check fails. One detail: the assertion needs an explicit type, so prefer `function` over an arrow function stored in a `const` with no annotation."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Do outro lado estão os erros. Em JavaScript dá para lançar qualquer coisa (`throw \"falhou\"`, `throw 42`), então, com `strict`, a variável de `catch (e)` tem tipo `unknown`. Antes de ler `e.message`, estreite: `e instanceof Error ? e.message : String(e)`. Evite `(e as Error).message`, que compila mas mente quando o valor lançado não é um `Error`.",
+                    "en": "On the other side are errors. In JavaScript you can throw anything (`throw \"failed\"`, `throw 42`), so, under `strict`, the `catch (e)` variable has type `unknown`. Before reading `e.message`, narrow it: `e instanceof Error ? e.message : String(e)`. Avoid `(e as Error).message`, which compiles but lies when the thrown value is not an `Error`."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "typescript",
+                  "code": "function assertIsString(value: unknown, name: string): asserts value is string {\n  if (typeof value !== \"string\") {\n    throw new TypeError(`${name} must be a string`);\n  }\n}\n\nfunction assert(condition: unknown, message: string): asserts condition {\n  if (!condition) throw new Error(message);\n}\n\nfunction greet(input: unknown): string {\n  assertIsString(input, \"input\");          // from here on, input is string\n  assert(input.trim() !== \"\", \"empty name\");\n  return `Hello, ${input.trim()}`;\n}\n\nconsole.log(greet(\"  Ana \"));              // Hello, Ana\n\nfor (const value of [42, \"   \"]) {\n  try {\n    greet(value);\n  } catch (e) {                            // under strict, e is unknown\n    const message = e instanceof Error ? e.message : String(e);\n    console.log(message);\n  }\n}\n// input must be a string\n// empty name",
+                  "caption": {
+                    "pt-BR": "Duas asserções protegem `greet`, e o `catch` trata o `unknown` com `instanceof Error`.",
+                    "en": "Two assertions protect `greet`, and the `catch` handles the `unknown` with `instanceof Error`."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "O caminho de uma chamada a `assertIsString`",
+                    "en": "The path of a call to `assertIsString`"
+                  },
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "kind": "start",
+                      "label": "assertIsString(input, \"input\")"
+                    },
+                    {
+                      "id": "n2",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "typeof input === \"string\"?",
+                        "en": "typeof input === \"string\"?"
+                      }
+                    },
+                    {
+                      "id": "n3",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Segue a função: input agora é string",
+                        "en": "Continue the function: input is now string"
+                      }
+                    },
+                    {
+                      "id": "n4",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Lança TypeError",
+                        "en": "Throw TypeError"
+                      }
+                    },
+                    {
+                      "id": "n5",
+                      "kind": "io",
+                      "label": {
+                        "pt-BR": "catch recebe e: unknown e estreita com instanceof",
+                        "en": "catch receives e: unknown and narrows with instanceof"
+                      }
+                    },
+                    {
+                      "id": "n6",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Fim",
+                        "en": "End"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "n1",
+                      "to": "n2"
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n3",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n4",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n5"
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n6"
+                    },
+                    {
+                      "from": "n5",
+                      "to": "n6"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Se o type guard é uma pergunta (\"você tem ingresso?\"), a asserção é a catraca do estádio: ou você passa e já está lá dentro, sem precisar mostrar o ingresso de novo, ou ela trava e o fluxo para ali.",
+                    "en": "If the type guard is a question (\"do you have a ticket?\"), the assertion is the stadium turnstile: either you pass and you are already inside, with no need to show the ticket again, or it locks and the flow stops right there."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Use asserções no início de funções que recebem dados externos, para falhar cedo e com mensagem clara. No `catch`, trate os erros que você conhece e relance os outros com `throw e`, em vez de engolir tudo.",
+                    "en": "Use assertions at the start of functions that receive external data, to fail early with a clear message. In `catch`, handle the errors you know and rethrow the others with `throw e`, instead of swallowing everything."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "typescript-asserts-erros-ex1",
+                  "type": "match",
+                  "difficulty": 1,
+                  "competency": "typescript-validacao",
+                  "prompt": {
+                    "pt-BR": "Associe cada forma ao que ela garante.",
+                    "en": "Match each form to what it guarantees."
+                  },
+                  "left": [
+                    {
+                      "id": "a",
+                      "text": "x is string"
+                    },
+                    {
+                      "id": "b",
+                      "text": "asserts x is string"
+                    },
+                    {
+                      "id": "c",
+                      "text": "asserts condition"
+                    },
+                    {
+                      "id": "d",
+                      "text": "catch (e)"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "w",
+                      "text": {
+                        "pt-BR": "Devolve boolean e estreita o tipo dentro do `if`",
+                        "en": "Returns boolean and narrows the type inside the `if`"
+                      }
+                    },
+                    {
+                      "id": "x",
+                      "text": {
+                        "pt-BR": "Lança erro ou garante que `x` é string no resto do escopo",
+                        "en": "Throws or guarantees that `x` is a string for the rest of the scope"
+                      }
+                    },
+                    {
+                      "id": "y",
+                      "text": {
+                        "pt-BR": "Lança erro ou garante que a condição é verdadeira dali em diante",
+                        "en": "Throws or guarantees the condition is true from then on"
+                      }
+                    },
+                    {
+                      "id": "z",
+                      "text": {
+                        "pt-BR": "Com strict, o valor capturado tem tipo `unknown`",
+                        "en": "Under strict, the caught value has type `unknown`"
+                      }
+                    }
+                  ],
+                  "answer": {
+                    "a": "w",
+                    "b": "x",
+                    "c": "y",
+                    "d": "z"
+                  },
+                  "explanation": {
+                    "pt-BR": "Um predicado `x is T` devolve `boolean` e estreita dentro do `if`. Uma asserção não devolve nada: ou lança um erro, ou garante o tipo (ou a condição) no resto do escopo. Na cláusula `catch`, o valor capturado é `unknown`, porque qualquer coisa pode ser lançada.",
+                    "en": "An `x is T` predicate returns `boolean` and narrows inside the `if`. An assertion returns nothing: it either throws an error or guarantees the type (or the condition) for the rest of the scope. In the `catch` clause, the caught value is `unknown`, because anything can be thrown."
+                  }
+                },
+                {
+                  "id": "typescript-asserts-erros-ex2",
+                  "type": "true_false",
+                  "difficulty": 1,
+                  "competency": "typescript-validacao",
+                  "prompt": {
+                    "pt-BR": "Com `strict` ligado, a variável de um `catch (e)` tem o tipo `unknown`.",
+                    "en": "With `strict` on, the variable of a `catch (e)` has type `unknown`."
+                  },
+                  "answer": true,
+                  "variants": [
+                    {
+                      "id": "typescript-asserts-erros-ex2-v1",
+                      "type": "true_false",
+                      "difficulty": 1,
+                      "competency": "typescript-validacao",
+                      "prompt": {
+                        "pt-BR": "Uma função com retorno `asserts valor is string` precisa terminar com `return true` ou `return false`.",
+                        "en": "A function with return type `asserts value is string` must end with `return true` or `return false`."
+                      },
+                      "answer": false,
+                      "explanation": {
+                        "pt-BR": "Falso. Funções de asserção não devolvem valor: se a verificação falha, elas lançam um erro; se chegam ao fim normalmente, o compilador considera a afirmação verdadeira.",
+                        "en": "False. Assertion functions return no value: if the check fails, they throw; if they reach the end normally, the compiler considers the assertion true."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "Verdadeiro. A opção `useUnknownInCatchVariables`, incluída em `strict`, torna `e` um `unknown`. Faz sentido: em JavaScript é possível lançar qualquer valor, como `throw \"falhou\"`, e não só objetos `Error`.",
+                    "en": "True. The `useUnknownInCatchVariables` option, included in `strict`, makes `e` an `unknown`. It makes sense: in JavaScript you can throw any value, such as `throw \"failed\"`, not only `Error` objects."
+                  }
+                },
+                {
+                  "id": "typescript-asserts-erros-ex3",
+                  "type": "fill_blank",
+                  "difficulty": 2,
+                  "competency": "typescript-validacao",
+                  "prompt": {
+                    "pt-BR": "Complete a assinatura para que, depois de `assert(user, \"...\")`, o compilador saiba que `user` não é `null` nem `undefined`.",
+                    "en": "Complete the signature so that, after `assert(user, \"...\")`, the compiler knows `user` is neither `null` nor `undefined`."
+                  },
+                  "code": "function assert(condition: unknown, message: string): ___ condition {\n  if (!condition) throw new Error(message);\n}",
+                  "language": "typescript",
+                  "blanks": [
+                    {
+                      "accept": [
+                        "asserts"
+                      ],
+                      "caseSensitive": true
+                    }
+                  ],
+                  "variants": [
+                    {
+                      "id": "typescript-asserts-erros-ex3-v1",
+                      "type": "fill_blank",
+                      "difficulty": 2,
+                      "competency": "typescript-validacao",
+                      "prompt": {
+                        "pt-BR": "Complete a asserção para que, depois da chamada, `v` seja tratado como `Date`.",
+                        "en": "Complete the assertion so that, after the call, `v` is treated as a `Date`."
+                      },
+                      "code": "function assertIsDate(v: unknown): asserts v ___ Date {\n  if (!(v instanceof Date)) throw new TypeError(\"expected a Date\");\n}",
+                      "language": "typescript",
+                      "blanks": [
+                        {
+                          "accept": [
+                            "is"
+                          ],
+                          "caseSensitive": true
+                        }
+                      ],
+                      "explanation": {
+                        "pt-BR": "A forma completa é `asserts parametro is Tipo`. O corpo lança um erro quando `v` não é um `Date`; caso contrário, o tipo fica garantido no resto do escopo.",
+                        "en": "The full form is `asserts parameter is Type`. The body throws when `v` is not a `Date`; otherwise, the type is guaranteed for the rest of the scope."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "`asserts condition` diz ao compilador: se a função voltar sem lançar, `condition` é verdadeira. Aplicado a `user`, isso remove `null` e `undefined` do tipo nas linhas seguintes.",
+                    "en": "`asserts condition` tells the compiler: if the function returns without throwing, `condition` is truthy. Applied to `user`, that removes `null` and `undefined` from its type on the following lines."
+                  }
+                },
+                {
+                  "id": "typescript-asserts-erros-ex4",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "typescript-validacao",
+                  "prompt": {
+                    "pt-BR": "O que este programa imprime?",
+                    "en": "What does this program print?"
+                  },
+                  "code": "function risky(n: number): number {\n  if (n > 2) throw \"too big\";\n  if (n < 0) throw new RangeError(\"negative\");\n  return n * 10;\n}\n\nfor (const n of [1, 5, -1]) {\n  try {\n    console.log(risky(n));\n  } catch (e) {\n    console.log(e instanceof Error ? `${e.name}: ${e.message}` : `other: ${String(e)}`);\n  }\n}",
+                  "language": "typescript",
+                  "accept": [
+                    "10\nother: too big\nRangeError: negative"
+                  ],
+                  "variants": [
+                    {
+                      "id": "typescript-asserts-erros-ex4-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "typescript-validacao",
+                      "prompt": {
+                        "pt-BR": "O que este programa imprime?",
+                        "en": "What does this program print?"
+                      },
+                      "code": "function assertPositive(n: number, label: string): void {\n  if (n <= 0) throw new RangeError(`${label} must be positive`);\n}\n\nfunction area(w: number, h: number): number {\n  assertPositive(w, \"width\");\n  assertPositive(h, \"height\");\n  return w * h;\n}\n\nconst sizes: [number, number][] = [[2, 3], [4, 0], [-1, 5]];\nfor (const [w, h] of sizes) {\n  try {\n    console.log(area(w, h));\n  } catch (e) {\n    console.log(e instanceof Error ? e.message : \"?\");\n  }\n}",
+                      "language": "typescript",
+                      "accept": [
+                        "6\nheight must be positive\nwidth must be positive"
+                      ],
+                      "explanation": {
+                        "pt-BR": "`2 x 3` passa nas duas verificações e dá 6. Em `[4, 0]`, a largura passa e a altura falha. Em `[-1, 5]`, a largura já falha e a altura nem chega a ser verificada, porque o erro interrompe a função.",
+                        "en": "`2 x 3` passes both checks and gives 6. In `[4, 0]`, the width passes and the height fails. In `[-1, 5]`, the width already fails and the height is never checked, because the error stops the function."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "`risky(1)` devolve 10. Com 5, o código lança uma string, que não é `Error`, então cai no ramo `other`. Com -1, lança um `RangeError`, que é um `Error` e tem `name` igual a `\"RangeError\"`. É por isso que `e` é `unknown`: o tratamento precisa considerar os dois casos.",
+                    "en": "`risky(1)` returns 10. With 5, the code throws a string, which is not an `Error`, so it falls into the `other` branch. With -1, it throws a `RangeError`, which is an `Error` and has `name` equal to `\"RangeError\"`. That is why `e` is `unknown`: the handling must consider both cases."
+                  }
+                },
+                {
+                  "id": "typescript-asserts-erros-ex5",
+                  "type": "multiple_choice",
+                  "difficulty": 2,
+                  "competency": "typescript-validacao",
+                  "prompt": {
+                    "pt-BR": "Com `strict`, qual linha lê a mensagem de erro dentro de `catch (e)` com segurança, mesmo que alguém tenha lançado uma string?",
+                    "en": "Under `strict`, which line safely reads the error message inside `catch (e)`, even if someone threw a string?"
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "const msg = e instanceof Error ? e.message : String(e);"
+                    },
+                    {
+                      "id": "b",
+                      "text": "const msg = e.message;",
+                      "feedback": {
+                        "pt-BR": "`e` é `unknown`, então acessar `message` é erro de compilação.",
+                        "en": "`e` is `unknown`, so accessing `message` is a compile error."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "const msg = (e as Error).message;",
+                      "feedback": {
+                        "pt-BR": "Compila, mas mente: se lançaram a string `\"falhou\"`, `msg` vira `undefined`.",
+                        "en": "It compiles, but it lies: if the string `\"failed\"` was thrown, `msg` becomes `undefined`."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "typescript-asserts-erros-ex5-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 2,
+                      "competency": "typescript-validacao",
+                      "prompt": {
+                        "pt-BR": "Qual é a diferença prática entre um type guard (`x is T`) e uma função de asserção (`asserts x is T`)?",
+                        "en": "What is the practical difference between a type guard (`x is T`) and an assertion function (`asserts x is T`)?"
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": {
+                            "pt-BR": "O guard devolve `boolean` para um `if`; a asserção lança erro quando falha e estreita o resto do escopo.",
+                            "en": "The guard returns a `boolean` for an `if`; the assertion throws when it fails and narrows the rest of the scope."
+                          }
+                        },
+                        {
+                          "id": "b",
+                          "text": {
+                            "pt-BR": "A asserção roda só na compilação; o guard roda ao executar.",
+                            "en": "The assertion runs only at compile time; the guard runs at runtime."
+                          },
+                          "feedback": {
+                            "pt-BR": "As duas são funções comuns que rodam ao executar; só a anotação de tipo some.",
+                            "en": "Both are regular functions that run at runtime; only the type annotation disappears."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": {
+                            "pt-BR": "Não há diferença: são dois nomes para a mesma coisa.",
+                            "en": "There is no difference: they are two names for the same thing."
+                          },
+                          "feedback": {
+                            "pt-BR": "Elas se comportam de forma diferente: uma devolve `boolean`, a outra lança erro ou não devolve nada.",
+                            "en": "They behave differently: one returns `boolean`, the other throws or returns nothing."
+                          }
+                        }
+                      ],
+                      "answer": "a",
+                      "explanation": {
+                        "pt-BR": "O guard faz uma pergunta e deixa quem chamou decidir com `if`. A asserção é uma catraca: se o valor não serve, ela lança um erro; se serve, o tipo fica garantido em todas as linhas seguintes, sem `if`.",
+                        "en": "The guard asks a question and lets the caller decide with `if`. The assertion is a turnstile: if the value does not fit, it throws; if it does, the type is guaranteed on every following line, with no `if`."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "`instanceof Error` estreita `e` para `Error`, onde `message` existe. Para qualquer outro valor lançado, `String(e)` produz um texto legível. Assim o tratamento funciona para todos os casos e compila sem asserções.",
+                    "en": "`instanceof Error` narrows `e` to `Error`, where `message` exists. For any other thrown value, `String(e)` produces readable text. That way the handling works in every case and compiles without assertions."
+                  }
+                },
+                {
+                  "id": "typescript-asserts-erros-ex6",
+                  "type": "debug",
+                  "difficulty": 3,
+                  "competency": "typescript-validacao",
+                  "prompt": {
+                    "pt-BR": "O `tsc` aponta, na chamada `assertDefined(user, \"user\")`, o erro `Assertions require every name in the call target to be declared with an explicit type annotation`. Qual linha corrigir?",
+                    "en": "`tsc` reports, at the call `assertDefined(user, \"user\")`, the error `Assertions require every name in the call target to be declared with an explicit type annotation`. Which line should be fixed?"
+                  },
+                  "language": "typescript",
+                  "code": "const assertDefined = (v: unknown, name: string): asserts v => {\n  if (v === undefined || v === null) throw new Error(`${name} is missing`);\n};\n\nfunction show(user?: { name: string }) {\n  assertDefined(user, \"user\");\n  console.log(user.name);\n}",
+                  "bugLine": 1,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "function assertDefined(v: unknown, name: string): asserts v {"
+                    },
+                    {
+                      "id": "b",
+                      "text": "const assertDefined = (v: unknown, name: string): boolean => {",
+                      "feedback": {
+                        "pt-BR": "A função não devolve nada (erro de retorno) e, sem `asserts`, `user` continua podendo ser `undefined`.",
+                        "en": "The function returns nothing (a return error) and, without `asserts`, `user` may still be `undefined`."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "const assertDefined = (v: unknown, name: string): v is object => {",
+                      "feedback": {
+                        "pt-BR": "Um predicado exige devolver `boolean`, e a chamada solta, fora de um `if`, não estreita nada.",
+                        "en": "A predicate requires returning a `boolean`, and the bare call, outside an `if`, narrows nothing."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "typescript-asserts-erros-ex6-v1",
+                      "type": "debug",
+                      "difficulty": 3,
+                      "competency": "typescript-validacao",
+                      "prompt": {
+                        "pt-BR": "Com `strict`, o `tsc` aponta `'e' is of type 'unknown'`. Qual linha corrigir?",
+                        "en": "Under `strict`, `tsc` reports `'e' is of type 'unknown'`. Which line should be fixed?"
+                      },
+                      "language": "typescript",
+                      "code": "try {\n  JSON.parse(\"{ invalid\");\n} catch (e) {\n  console.log(\"failed: \" + e.message);\n}",
+                      "bugLine": 4,
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "  console.log(\"failed: \" + (e instanceof Error ? e.message : String(e)));"
+                        },
+                        {
+                          "id": "b",
+                          "text": "  console.log(\"failed: \" + e!.message);",
+                          "feedback": {
+                            "pt-BR": "O `!` remove só `null` e `undefined`; `e` continua `unknown`.",
+                            "en": "The `!` only removes `null` and `undefined`; `e` stays `unknown`."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "  console.log(\"failed: \" + e?.message);",
+                          "feedback": {
+                            "pt-BR": "O encadeamento opcional não estreita `unknown`; o erro continua.",
+                            "en": "Optional chaining does not narrow `unknown`; the error remains."
+                          }
+                        }
+                      ],
+                      "answer": "a",
+                      "explanation": {
+                        "pt-BR": "`e` é `unknown`, então é preciso estreitar antes de ler `message`. `e instanceof Error` faz isso e o `String(e)` cobre valores que não são `Error`. `e!` e `e?.` não mudam o tipo `unknown`.",
+                        "en": "`e` is `unknown`, so it must be narrowed before reading `message`. `e instanceof Error` does that and `String(e)` covers values that are not `Error`. `e!` and `e?.` do not change the `unknown` type."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "Uma arrow function guardada em `const` sem anotação de tipo não pode ser usada como asserção. Declarar com `function` resolve (o `;` que sobra depois da chave é inofensivo). Trocar o retorno para `boolean` tira o efeito de asserção, e `user.name` volta a dar erro.",
+                    "en": "An arrow function stored in a `const` without a type annotation cannot be used as an assertion. Declaring it with `function` fixes it (the leftover `;` after the brace is harmless). Changing the return to `boolean` removes the assertion effect, and `user.name` errors again."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "typescript-validar-json",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Validando JSON com o padrão Result",
+                "en": "Validating JSON with the Result pattern"
+              },
+              "objective": {
+                "pt-BR": "Transformar a saída de `JSON.parse` em dados tipados com validação explícita e devolver falhas como valores com um tipo `Result` discriminado.",
+                "en": "Turn the output of `JSON.parse` into typed data with explicit validation and return failures as values with a discriminated `Result` type."
+              },
+              "minutes": 12,
+              "competencies": [
+                "typescript-validacao"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Tudo o que vem de fora do programa (APIs, arquivos, formulários) chega sem garantia de formato. E `JSON.parse` devolve `any`, então `const order: Order = JSON.parse(texto)` compila mesmo que o texto seja `[1, 2]`. Os tipos somem ao rodar, e o erro só aparece longe dali.\n\nO caminho seguro é guardar o resultado como `unknown` e validar campo por campo: é um objeto não nulo? Tem `customer`? É string? Só então o compilador permite montar um `Order`, e ele passa a ser verdade também em tempo de execução.",
+                    "en": "Everything that comes from outside the program (APIs, files, forms) arrives with no guarantee of shape. And `JSON.parse` returns `any`, so `const order: Order = JSON.parse(text)` compiles even if the text is `[1, 2]`. Types disappear at runtime, and the bug only shows up far away.\n\nThe safe path is to keep the result as `unknown` and validate field by field: is it a non-null object? Does it have `customer`? Is it a string? Only then does the compiler let you build an `Order`, and it becomes true at runtime as well."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Para falhas **esperadas**, como linhas quebradas em um arquivo, lançar exceções espalha `try/catch` pelo código. Uma alternativa é o padrão **Result**: um union discriminado com sucesso e falha.\n\n`type Result<T> = { ok: true; value: T } | { ok: false; error: string };`\n\nQuem chama precisa testar `r.ok` antes de ler `r.value`, e o compilador garante isso. Em projetos maiores, bibliotecas como Zod e Valibot geram a validação e o tipo a partir de um único esquema, mas a ideia é a mesma desta aula.",
+                    "en": "For **expected** failures, such as broken lines in a file, throwing exceptions scatters `try/catch` around the code. An alternative is the **Result** pattern: a discriminated union with success and failure.\n\n`type Result<T> = { ok: true; value: T } | { ok: false; error: string };`\n\nThe caller must test `r.ok` before reading `r.value`, and the compiler enforces it. In larger projects, libraries such as Zod and Valibot generate the validation and the type from a single schema, but the idea is the same as in this lesson."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "typescript",
+                  "code": "type Result<T> = { ok: true; value: T } | { ok: false; error: string };\n\ntype Order = { id: number; customer: string; total: number };\n\nfunction parseOrder(json: string): Result<Order> {\n  let data: unknown;\n  try {\n    data = JSON.parse(json);                 // JSON.parse returns any: keep it as unknown\n  } catch {\n    return { ok: false, error: \"invalid JSON\" };\n  }\n  if (typeof data !== \"object\" || data === null) {\n    return { ok: false, error: \"not an object\" };\n  }\n  if (!(\"id\" in data) || typeof data.id !== \"number\") {\n    return { ok: false, error: \"id must be a number\" };\n  }\n  if (!(\"customer\" in data) || typeof data.customer !== \"string\") {\n    return { ok: false, error: \"customer must be a string\" };\n  }\n  if (!(\"total\" in data) || typeof data.total !== \"number\" || data.total < 0) {\n    return { ok: false, error: \"total must be a non-negative number\" };\n  }\n  return { ok: true, value: { id: data.id, customer: data.customer, total: data.total } };\n}\n\nfor (const text of ['{\"id\": 7, \"customer\": \"Ana\", \"total\": 59.9}', '{\"id\": \"7\"}', \"{oops\"]) {\n  const r = parseOrder(text);\n  if (r.ok) console.log(`order ${r.value.id} from ${r.value.customer}`);  // narrowing by ok\n  else console.log(`rejected: ${r.error}`);\n}\n// order 7 from Ana\n// rejected: id must be a number\n// rejected: invalid JSON",
+                  "caption": {
+                    "pt-BR": "`parseOrder` valida cada campo de um JSON desconhecido e devolve um `Result`, tratado com narrowing pela propriedade `ok`.",
+                    "en": "`parseOrder` validates each field of an unknown JSON value and returns a `Result`, handled with narrowing on the `ok` property."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "De texto a `Result<Order>`",
+                    "en": "From text to `Result<Order>`"
+                  },
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "kind": "start",
+                      "label": {
+                        "pt-BR": "Linha de texto",
+                        "en": "Line of text"
+                      }
+                    },
+                    {
+                      "id": "n2",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "JSON.parse funcionou?",
+                        "en": "Did JSON.parse succeed?"
+                      }
+                    },
+                    {
+                      "id": "n3",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "É objeto e não é null?",
+                        "en": "Is it an object and not null?"
+                      }
+                    },
+                    {
+                      "id": "n4",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "Todos os campos têm o tipo certo?",
+                        "en": "Do all fields have the right type?"
+                      }
+                    },
+                    {
+                      "id": "n5",
+                      "kind": "io",
+                      "label": "{ ok: true, value }"
+                    },
+                    {
+                      "id": "n6",
+                      "kind": "io",
+                      "label": "{ ok: false, error }"
+                    },
+                    {
+                      "id": "n7",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Fim",
+                        "en": "End"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "n1",
+                      "to": "n2"
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n3",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n6",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n4",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n6",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n5",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n6",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n5",
+                      "to": "n7"
+                    },
+                    {
+                      "from": "n6",
+                      "to": "n7"
+                    }
+                  ]
+                },
+                {
+                  "type": "alternative",
+                  "body": {
+                    "pt-BR": "Pense na conferência de uma encomenda no recebimento de uma loja: antes de colocar o produto na prateleira, alguém abre a caixa, confere se é o item certo, na quantidade certa e sem avarias. Se algo falha, a caixa vai para a pilha de devolução com uma etiqueta explicando o motivo (o `error`), e o recebimento continua com a próxima caixa.",
+                    "en": "Think of checking a delivery at a store's receiving dock: before putting the product on the shelf, someone opens the box and checks that it is the right item, in the right quantity and undamaged. If something fails, the box goes to the return pile with a label explaining why (the `error`), and receiving continues with the next box."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Valide na fronteira: assim que o dado entra no programa, converta de `unknown` para um tipo confiável. Daí para dentro, o restante do código trabalha só com tipos verdadeiros e sem verificações repetidas.",
+                    "en": "Validate at the boundary: as soon as data enters the program, convert it from `unknown` to a trusted type. From there on, the rest of the code works only with true types and no repeated checks."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "typescript-validar-json-ex1",
+                  "type": "true_false",
+                  "difficulty": 1,
+                  "competency": "typescript-validacao",
+                  "prompt": {
+                    "pt-BR": "`const user: User = JSON.parse(texto);` garante, em tempo de execução, que o objeto tem o formato de `User`.",
+                    "en": "`const user: User = JSON.parse(text);` guarantees, at runtime, that the object has the shape of `User`."
+                  },
+                  "answer": false,
+                  "variants": [
+                    {
+                      "id": "typescript-validar-json-ex1-v1",
+                      "type": "true_false",
+                      "difficulty": 1,
+                      "competency": "typescript-validacao",
+                      "prompt": {
+                        "pt-BR": "Guardar o resultado de `JSON.parse` em uma variável `unknown` obriga o código a verificar o formato antes de usar os campos.",
+                        "en": "Storing the result of `JSON.parse` in an `unknown` variable forces the code to check the shape before using the fields."
+                      },
+                      "answer": true,
+                      "explanation": {
+                        "pt-BR": "Verdadeiro. Com `unknown`, o compilador recusa `data.total` até que `typeof`, `in` ou um type guard provem que o campo existe e tem o tipo certo. Com `any`, tudo passaria sem verificação.",
+                        "en": "True. With `unknown`, the compiler rejects `data.total` until `typeof`, `in` or a type guard proves the field exists and has the right type. With `any`, everything would pass unchecked."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "Falso. `JSON.parse` devolve `any`, que o compilador aceita em qualquer lugar, e os tipos somem ao rodar. A anotação só registra uma esperança; quem garante o formato é uma validação explícita.",
+                    "en": "False. `JSON.parse` returns `any`, which the compiler accepts anywhere, and types disappear at runtime. The annotation only records a hope; an explicit validation is what guarantees the shape."
+                  }
+                },
+                {
+                  "id": "typescript-validar-json-ex2",
+                  "type": "multiple_choice",
+                  "difficulty": 2,
+                  "competency": "typescript-validacao",
+                  "prompt": {
+                    "pt-BR": "Dado `type Result<T> = { ok: true; value: T } | { ok: false; error: string }` e `const r: Result<number>`, qual linha compila?",
+                    "en": "Given `type Result<T> = { ok: true; value: T } | { ok: false; error: string }` and `const r: Result<number>`, which line compiles?"
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "const text = r.ok ? `value ${r.value}` : `error ${r.error}`;"
+                    },
+                    {
+                      "id": "b",
+                      "text": "const text = `value ${r.value}`;",
+                      "feedback": {
+                        "pt-BR": "Sem testar `ok`, `r` pode ser o membro de falha, que não tem `value`.",
+                        "en": "Without testing `ok`, `r` may be the failure member, which has no `value`."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "const text = r.error ?? `value ${r.value}`;",
+                      "feedback": {
+                        "pt-BR": "`error` não existe no membro de sucesso, então nem `r.error` nem `r.value` podem ser lidos antes do narrowing.",
+                        "en": "`error` does not exist on the success member, so neither `r.error` nor `r.value` can be read before narrowing."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "typescript-validar-json-ex2-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 2,
+                      "competency": "typescript-validacao",
+                      "prompt": {
+                        "pt-BR": "Por que devolver um `Result` em vez de lançar uma exceção quando uma linha do arquivo é inválida?",
+                        "en": "Why return a `Result` instead of throwing an exception when a file line is invalid?"
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": {
+                            "pt-BR": "Porque o tipo obriga quem chama a tratar a falha, e uma linha ruim não interrompe o processamento das outras.",
+                            "en": "Because the type forces the caller to handle failure, and one bad line does not stop the others from being processed."
+                          }
+                        },
+                        {
+                          "id": "b",
+                          "text": {
+                            "pt-BR": "Porque exceções não funcionam em TypeScript.",
+                            "en": "Because exceptions do not work in TypeScript."
+                          },
+                          "feedback": {
+                            "pt-BR": "Exceções funcionam normalmente; `Result` é uma escolha de design para falhas esperadas.",
+                            "en": "Exceptions work normally; `Result` is a design choice for expected failures."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": {
+                            "pt-BR": "Porque `Result` valida o JSON sozinho, sem código de verificação.",
+                            "en": "Because `Result` validates the JSON by itself, without checking code."
+                          },
+                          "feedback": {
+                            "pt-BR": "`Result` só transporta o resultado; a validação continua sendo código seu.",
+                            "en": "`Result` only carries the outcome; the validation is still your code."
+                          }
+                        }
+                      ],
+                      "answer": "a",
+                      "explanation": {
+                        "pt-BR": "Linhas inválidas são esperadas nesse cenário, não excepcionais. Com `Result`, o erro vira um valor que o tipo obriga a tratar (`if (r.ok)`), e o processamento continua com a próxima linha sem `try/catch` espalhado.",
+                        "en": "Invalid lines are expected in this scenario, not exceptional. With `Result`, the error becomes a value the type forces you to handle (`if (r.ok)`), and processing continues with the next line without scattered `try/catch`."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "`ok` é a propriedade discriminante. Depois de testar `r.ok`, cada ramo do operador ternário sabe qual membro do union está em uso: `value` no verdadeiro e `error` no falso.",
+                    "en": "`ok` is the discriminant property. After testing `r.ok`, each branch of the ternary knows which union member is in use: `value` in the true branch and `error` in the false one."
+                  }
+                },
+                {
+                  "id": "typescript-validar-json-ex3",
+                  "type": "order",
+                  "difficulty": 2,
+                  "competency": "typescript-validacao",
+                  "prompt": {
+                    "pt-BR": "Ordene os passos de `parseOrder(texto)`, que transforma uma linha de texto em `Result<Order>`.",
+                    "en": "Order the steps of `parseOrder(text)`, which turns a line of text into a `Result<Order>`."
+                  },
+                  "items": [
+                    {
+                      "id": "s1",
+                      "text": {
+                        "pt-BR": "Chamar `JSON.parse` dentro de `try` e devolver erro se o texto não for JSON",
+                        "en": "Call `JSON.parse` inside `try` and return an error if the text is not JSON"
+                      }
+                    },
+                    {
+                      "id": "s2",
+                      "text": {
+                        "pt-BR": "Verificar se o valor é um objeto e não é `null`",
+                        "en": "Check that the value is an object and not `null`"
+                      }
+                    },
+                    {
+                      "id": "s3",
+                      "text": {
+                        "pt-BR": "Conferir cada campo com `in` e `typeof`, devolvendo erro no primeiro problema",
+                        "en": "Check each field with `in` and `typeof`, returning an error at the first problem"
+                      }
+                    },
+                    {
+                      "id": "s4",
+                      "text": {
+                        "pt-BR": "Montar `{ ok: true, value: { ... } }` com os campos já conferidos",
+                        "en": "Build `{ ok: true, value: { ... } }` with the checked fields"
+                      }
+                    }
+                  ],
+                  "answer": [
+                    "s1",
+                    "s2",
+                    "s3",
+                    "s4"
+                  ],
+                  "explanation": {
+                    "pt-BR": "Primeiro o texto precisa virar um valor (`JSON.parse` dentro de `try`). Só um objeto não nulo pode ter campos, então essa verificação vem antes de olhar cada campo. Com tudo validado, montamos um objeto novo com os campos conferidos.",
+                    "en": "First the text must become a value (`JSON.parse` inside `try`). Only a non-null object can have fields, so that check comes before looking at each field. With everything validated, we build a new object with the checked fields."
+                  }
+                },
+                {
+                  "id": "typescript-validar-json-ex4",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "typescript-validacao",
+                  "prompt": {
+                    "pt-BR": "O que este programa imprime?",
+                    "en": "What does this program print?"
+                  },
+                  "code": "type Result<T> = { ok: true; value: T } | { ok: false; error: string };\n\nfunction toAge(text: string): Result<number> {\n  const n = Number(text);\n  if (text.trim() === \"\" || Number.isNaN(n)) return { ok: false, error: `not a number: \"${text}\"` };\n  if (n < 0 || n > 130) return { ok: false, error: `out of range: ${n}` };\n  return { ok: true, value: n };\n}\n\nfor (const t of [\"42\", \"abc\", \"-3\", \"\"]) {\n  const r = toAge(t);\n  console.log(r.ok ? `age ${r.value}` : `error: ${r.error}`);\n}",
+                  "language": "typescript",
+                  "accept": [
+                    "age 42\nerror: not a number: \"abc\"\nerror: out of range: -3\nerror: not a number: \"\""
+                  ],
+                  "hint": {
+                    "pt-BR": "Quanto vale `Number(\"\")` em JavaScript?",
+                    "en": "What is `Number(\"\")` in JavaScript?"
+                  },
+                  "variants": [
+                    {
+                      "id": "typescript-validar-json-ex4-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "typescript-validacao",
+                      "prompt": {
+                        "pt-BR": "O que este programa imprime?",
+                        "en": "What does this program print?"
+                      },
+                      "code": "const samples = ['{\"a\":1}', \"[1,2]\", \"null\", '\"text\"', \"{bad}\"];\nfor (const s of samples) {\n  let kind: string;\n  try {\n    const v: unknown = JSON.parse(s);\n    kind = v === null ? \"null\" : Array.isArray(v) ? \"array\" : typeof v;\n  } catch {\n    kind = \"invalid\";\n  }\n  console.log(kind);\n}",
+                      "language": "typescript",
+                      "accept": [
+                        "object\narray\nnull\nstring\ninvalid"
+                      ],
+                      "explanation": {
+                        "pt-BR": "JSON válido nem sempre é um objeto: pode ser array, `null`, texto ou número. Como `typeof null` e `typeof []` também são `\"object\"`, o código testa `null` e `Array.isArray` antes. `{bad}` não é JSON e cai no `catch`.",
+                        "en": "Valid JSON is not always an object: it can be an array, `null`, a string or a number. Because `typeof null` and `typeof []` are also `\"object\"`, the code tests `null` and `Array.isArray` first. `{bad}` is not JSON and falls into `catch`."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "`\"42\"` é válido. `Number(\"abc\")` é `NaN`. `-3` é número, mas está fora da faixa. O texto vazio exige atenção: `Number(\"\")` dá `0`, e por isso o código testa `text.trim() === \"\"` antes, rejeitando-o como \"não é número\".",
+                    "en": "`\"42\"` is valid. `Number(\"abc\")` is `NaN`. `-3` is a number, but out of range. The empty text needs care: `Number(\"\")` gives `0`, which is why the code tests `text.trim() === \"\"` first, rejecting it as \"not a number\"."
+                  }
+                },
+                {
+                  "id": "typescript-validar-json-ex5",
+                  "type": "debug",
+                  "difficulty": 3,
+                  "competency": "typescript-validacao",
+                  "prompt": {
+                    "pt-BR": "O `tsc` aponta `'data.total' is of type 'unknown'` na linha da soma. Qual linha corrigir?",
+                    "en": "`tsc` reports `'data.total' is of type 'unknown'` on the sum line. Which line should be fixed?"
+                  },
+                  "language": "typescript",
+                  "code": "function sumTotals(lines: string[]): number {\n  let sum = 0;\n  for (const line of lines) {\n    const data: unknown = JSON.parse(line);\n    if (typeof data === \"object\" && data !== null && \"total\" in data) {\n      sum += data.total;\n    }\n  }\n  return sum;\n}",
+                  "bugLine": 5,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "    if (typeof data === \"object\" && data !== null && \"total\" in data && typeof data.total === \"number\") {"
+                    },
+                    {
+                      "id": "b",
+                      "text": "    if (data) {",
+                      "feedback": {
+                        "pt-BR": "`data` continua `unknown` dentro do `if`; nem a chave `total` pode ser lida.",
+                        "en": "`data` is still `unknown` inside the `if`; not even the `total` key can be read."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "    if (typeof data === \"object\" && \"total\" in data) {",
+                      "feedback": {
+                        "pt-BR": "Sem `data !== null`, o compilador acusa que `data` pode ser `null`, e `total` continuaria `unknown`.",
+                        "en": "Without `data !== null`, the compiler reports that `data` may be `null`, and `total` would still be `unknown`."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "typescript-validar-json-ex5-v1",
+                      "type": "debug",
+                      "difficulty": 3,
+                      "competency": "typescript-validacao",
+                      "prompt": {
+                        "pt-BR": "O `tsc` aponta `Property 'value' does not exist on type '{ ok: false; error: string; }'`. Qual linha corrigir?",
+                        "en": "`tsc` reports `Property 'value' does not exist on type '{ ok: false; error: string; }'`. Which line should be fixed?"
+                      },
+                      "language": "typescript",
+                      "code": "type Result<T> = { ok: true; value: T } | { ok: false; error: string };\n\nfunction countNames(r: Result<string[]>): number {\n  return r.value.length;\n}",
+                      "bugLine": 4,
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "  return r.ok ? r.value.length : 0;"
+                        },
+                        {
+                          "id": "b",
+                          "text": "  return r.value!.length;",
+                          "feedback": {
+                            "pt-BR": "O `!` não cria a propriedade: `value` continua inexistente no membro de falha.",
+                            "en": "The `!` does not create the property: `value` still does not exist on the failure member."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "  return r.error ? 0 : r.value.length;",
+                          "feedback": {
+                            "pt-BR": "`error` não existe no membro de sucesso, então `r.error` também é erro de compilação.",
+                            "en": "`error` does not exist on the success member, so `r.error` is also a compile error."
+                          }
+                        }
+                      ],
+                      "answer": "a",
+                      "explanation": {
+                        "pt-BR": "Antes de ler `value`, é preciso provar que o resultado é o membro de sucesso. Testar `r.ok` estreita o union; no ramo falso devolvemos 0.",
+                        "en": "Before reading `value`, you must prove the result is the success member. Testing `r.ok` narrows the union; in the false branch we return 0."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "`\"total\" in data` só prova que a chave existe; o valor continua `unknown`. Acrescentar `typeof data.total === \"number\"` estreita o campo para `number`, e a soma compila. Sem `data !== null`, o compilador acusa que `data` pode ser `null`.",
+                    "en": "`\"total\" in data` only proves the key exists; the value is still `unknown`. Adding `typeof data.total === \"number\"` narrows the field to `number`, and the sum compiles. Without `data !== null`, the compiler reports that `data` may be `null`."
+                  }
+                },
+                {
+                  "id": "typescript-validar-json-ex6",
+                  "type": "code",
+                  "difficulty": 3,
+                  "competency": "typescript-validacao",
+                  "prompt": {
+                    "pt-BR": "**Desafio prático: pedidos de parceiros.** A loja recebe um arquivo de pedidos enviado por parceiros, um JSON por linha, e algumas linhas chegam quebradas. Implemente `parseOrder` devolvendo `Result<Order>`. Uma linha é válida quando:\n\n- é JSON válido e representa um objeto (não array, não `null`);\n- `customer` é uma string não vazia;\n- `total` é um número finito maior ou igual a zero.\n\nO restante do programa já soma os totais por cliente e imprime os clientes em ordem alfabética com duas casas decimais, seguidos de `invalid: <quantidade de linhas rejeitadas>`.\n\nExemplo: as linhas `{\"customer\":\"ana\",\"total\":10.5}`, `{bad json}` e `{\"customer\":\"ana\",\"total\":\"3\"}` geram `ana: 10.50` e `invalid: 2`.",
+                    "en": "**Hands-on challenge: partner orders.** The store receives an orders file sent by partners, one JSON per line, and some lines arrive broken. Implement `parseOrder` returning a `Result<Order>`. A line is valid when:\n\n- it is valid JSON and represents an object (not an array, not `null`);\n- `customer` is a non-empty string;\n- `total` is a finite number greater than or equal to zero.\n\nThe rest of the program already adds up the totals per customer and prints the customers in alphabetical order with two decimal places, followed by `invalid: <number of rejected lines>`.\n\nExample: the lines `{\"customer\":\"ana\",\"total\":10.5}`, `{bad json}` and `{\"customer\":\"ana\",\"total\":\"3\"}` produce `ana: 10.50` and `invalid: 2`."
+                  },
+                  "language": "typescript",
+                  "starter": "import { readFileSync } from \"node:fs\";\n\ntype Result<T> = { ok: true; value: T } | { ok: false; error: string };\ntype Order = { customer: string; total: number };\n\nfunction parseOrder(line: string): Result<Order> {\n  // valide: JSON válido, objeto, customer string não vazia, total número finito >= 0\n  return { ok: false, error: \"not implemented\" };\n}\n\nconst lines = readFileSync(0, \"utf8\").split(\"\\n\").filter(l => l.trim() !== \"\");\nconst totals = new Map<string, number>();\nlet invalid = 0;\nfor (const line of lines) {\n  const r = parseOrder(line);\n  if (!r.ok) {\n    invalid++;\n    continue;\n  }\n  totals.set(r.value.customer, (totals.get(r.value.customer) ?? 0) + r.value.total);\n}\nfor (const name of [...totals.keys()].sort()) {\n  console.log(`${name}: ${totals.get(name)!.toFixed(2)}`);\n}\nconsole.log(`invalid: ${invalid}`);",
+                  "tests": [
+                    {
+                      "stdin": "{\"customer\":\"ana\",\"total\":10.5}\n{\"customer\":\"bruno\",\"total\":20}\n{\"customer\":\"ana\",\"total\":4.25}\n",
+                      "expected": "ana: 14.75\nbruno: 20.00\ninvalid: 0"
+                    },
+                    {
+                      "stdin": "{\"customer\":\"carla\",\"total\":30}\n{bad json}\n{\"customer\":\"carla\",\"total\":\"15\"}\n{\"customer\":\"\",\"total\":5}\n[1,2,3]\nnull\n{\"customer\":\"davi\",\"total\":-2}\n{\"customer\":\"davi\",\"total\":7.5}\n",
+                      "expected": "carla: 30.00\ndavi: 7.50\ninvalid: 6"
+                    },
+                    {
+                      "stdin": "{\"customer\":\"eva\",\"total\":1e999}\n{\"customer\":\"eva\",\"total\":0}\n{\"total\":3}\n{\"customer\":42,\"total\":3}\n",
+                      "expected": "eva: 0.00\ninvalid: 3"
+                    }
+                  ],
+                  "hint": {
+                    "pt-BR": "Comece com `let data: unknown;` e `try { data = JSON.parse(line); } catch { return { ok: false, error: \"invalid JSON\" }; }`.",
+                    "en": "Start with `let data: unknown;` and `try { data = JSON.parse(line); } catch { return { ok: false, error: \"invalid JSON\" }; }`."
+                  },
+                  "alternative": {
+                    "id": "typescript-validar-json-ex6-alt",
+                    "type": "multiple_choice",
+                    "difficulty": 3,
+                    "competency": "typescript-validacao",
+                    "prompt": {
+                      "pt-BR": "Depois de confirmar que `data` é um objeto com a chave `total`, qual verificação aceita apenas totais numéricos, finitos e não negativos?",
+                      "en": "After confirming that `data` is an object with a `total` key, which check accepts only numeric, finite and non-negative totals?"
+                    },
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "typeof data.total === \"number\" && Number.isFinite(data.total) && data.total >= 0"
+                      },
+                      {
+                        "id": "b",
+                        "text": "Number(data.total) >= 0",
+                        "feedback": {
+                          "pt-BR": "Aceita a string `\"15\"` (convertida para 15) e também `Infinity`.",
+                          "en": "It accepts the string `\"15\"` (converted to 15) and also `Infinity`."
+                        }
+                      },
+                      {
+                        "id": "c",
+                        "text": "typeof data.total === \"number\" && data.total >= 0",
+                        "feedback": {
+                          "pt-BR": "Deixa passar `Infinity`, que vem de `1e999` no JSON.",
+                          "en": "It lets `Infinity` through, which comes from `1e999` in the JSON."
+                        }
+                      },
+                      {
+                        "id": "d",
+                        "text": "data.total !== undefined",
+                        "feedback": {
+                          "pt-BR": "Aceita qualquer valor presente: textos, negativos, `null`.",
+                          "en": "It accepts any present value: strings, negatives, `null`."
+                        }
+                      }
+                    ],
+                    "answer": "a",
+                    "explanation": {
+                      "pt-BR": "É preciso conferir o tipo (`typeof` exclui strings como `\"15\"`), a finitude (`Number.isFinite` exclui `Infinity`, que surge de `1e999`) e o sinal. Só a combinação dos três cobre todas as regras.",
+                      "en": "You must check the type (`typeof` excludes strings like `\"15\"`), finiteness (`Number.isFinite` excludes `Infinity`, which comes from `1e999`) and the sign. Only the combination of all three covers every rule."
+                    }
+                  },
+                  "explanation": {
+                    "pt-BR": "O `JSON.parse` fica dentro de `try`, e o resultado é tratado como `unknown`. Depois descartamos o que não é objeto (lembrando que `null` e arrays também têm `typeof` igual a `\"object\"`) e conferimos cada campo com `in` e `typeof`. `Number.isFinite` recusa `1e999`, que o `JSON.parse` transforma em `Infinity`. Como cada falha vira `{ ok: false }`, uma linha ruim nunca derruba o processamento.",
+                    "en": "The `JSON.parse` call goes inside `try`, and the result is treated as `unknown`. Then we discard anything that is not an object (remembering that `null` and arrays also have `typeof` equal to `\"object\"`) and check each field with `in` and `typeof`. `Number.isFinite` rejects `1e999`, which `JSON.parse` turns into `Infinity`. Because each failure becomes `{ ok: false }`, a bad line never brings processing down."
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "finalAssessment": {

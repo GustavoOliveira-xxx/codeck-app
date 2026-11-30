@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "html",
-  "version": 2,
+  "version": 3,
   "languages": [
     "pt-BR",
     "en"
@@ -44,8 +44,8 @@
     }
   ],
   "changelog": {
-    "pt-BR": "Correção no exercício de depuração da aula Estrutura de um documento HTML: o enunciado agora descreve o comportamento real dos navegadores com um `<title>` fora do `<head>`.",
-    "en": "Fix in the debugging exercise of the Structure of an HTML document lesson: the prompt now describes how browsers really handle a `<title>` outside `<head>`."
+    "pt-BR": "Novo módulo Componentes nativos, com três aulas: conteúdo recolhível com details e summary, janelas de diálogo com dialog e popovers, terminando com um desafio prático de central de ajuda. Aulas e exercícios existentes não mudaram.",
+    "en": "New Native components module, with three lessons: collapsible content with details and summary, dialog windows with dialog and popovers, ending with a hands-on help center challenge. Existing lessons and exercises are unchanged."
   },
   "levels": [
     {
@@ -132,6 +132,27 @@
       "title": {
         "pt-BR": "ARIA",
         "en": "ARIA"
+      }
+    },
+    {
+      "id": "html-comp-details",
+      "title": {
+        "pt-BR": "Conteúdo recolhível (details e summary)",
+        "en": "Collapsible content (details and summary)"
+      }
+    },
+    {
+      "id": "html-comp-dialog",
+      "title": {
+        "pt-BR": "Diálogos (dialog)",
+        "en": "Dialogs (dialog)"
+      }
+    },
+    {
+      "id": "html-comp-popover",
+      "title": {
+        "pt-BR": "Popovers",
+        "en": "Popovers"
       }
     }
   ],
@@ -5910,6 +5931,1647 @@
         ],
         "passScore": 0.7
       }
+    },
+    {
+      "id": "html-m5",
+      "level": "intermediario",
+      "title": {
+        "pt-BR": "Componentes nativos",
+        "en": "Native components"
+      },
+      "summary": {
+        "pt-BR": "Interação sem bibliotecas: blocos recolhíveis com details, janelas de diálogo com dialog e camadas flutuantes com popover, com teclado e acessibilidade prontos.",
+        "en": "Interaction without libraries: collapsible blocks with details, dialog windows with dialog and floating layers with popover, with keyboard support and accessibility built in."
+      },
+      "languages": [
+        "pt-BR",
+        "en"
+      ],
+      "status": "available",
+      "units": [
+        {
+          "id": "html-m5-u1",
+          "title": {
+            "pt-BR": "Interação com HTML nativo",
+            "en": "Interaction with native HTML"
+          },
+          "lessons": [
+            {
+              "id": "html-details",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Conteúdo recolhível com details e summary",
+                "en": "Collapsible content with details and summary"
+              },
+              "objective": {
+                "pt-BR": "Criar blocos que abrem e fecham sem JavaScript, com rótulo visível, estado inicial e grupos em que só um fica aberto.",
+                "en": "Build blocks that open and close without JavaScript, with a visible label, an initial state and groups where only one stays open."
+              },
+              "minutes": 8,
+              "competencies": [
+                "html-comp-details"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "O elemento `<details>` cria um bloco que abre e fecha sozinho, sem nenhuma linha de JavaScript. Dentro dele, o primeiro filho deve ser um `<summary>`: é o rótulo clicável, que fica sempre visível. Todo o resto só aparece quando o bloco está aberto.\n\nO atributo booleano `open` indica que o bloco está aberto. Escreva `open` para ele já começar aberto. Quando a pessoa clica no `<summary>`, o próprio navegador acrescenta ou remove o atributo.\n\nO comportamento acessível vem pronto: o `<summary>` recebe foco com Tab, abre e fecha com Enter ou Espaço, e o leitor de tela anuncia se o bloco está expandido ou recolhido.",
+                    "en": "The `<details>` element creates a block that opens and closes on its own, without a single line of JavaScript. Inside it, the first child should be a `<summary>`: it is the clickable label, which is always visible. Everything else only shows when the block is open.\n\nThe boolean `open` attribute says the block is open. Write `open` to make it start open. When the person clicks the `<summary>`, the browser itself adds or removes the attribute.\n\nAccessible behavior comes built in: the `<summary>` receives focus with Tab, opens and closes with Enter or Space, and the screen reader announces whether the block is expanded or collapsed."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "html",
+                  "code": "<!-- Começa fechado: só o summary aparece -->\n<details>\n  <summary>Qual é o prazo de entrega?</summary>\n  <p>Até 5 dias úteis para capitais.</p>\n</details>\n\n<!-- Começa aberto por causa do atributo open -->\n<details open>\n  <summary>Posso trocar um produto?</summary>\n  <p>Sim, em até 30 dias.</p>\n</details>\n\n<!-- Mesmo name: abrir um fecha o outro (sanfona exclusiva) -->\n<details name=\"pagamento\">\n  <summary>Cartão</summary>\n  <p>Em até 10 vezes.</p>\n</details>\n<details name=\"pagamento\">\n  <summary>Pix</summary>\n  <p>Aprovação na hora.</p>\n</details>",
+                  "caption": {
+                    "pt-BR": "Uma seção de perguntas frequentes feita só com HTML.",
+                    "en": "A frequently asked questions section built with HTML only."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Para montar uma **sanfona exclusiva** (só uma resposta aberta por vez), dê o mesmo valor de `name` a vários `<details>`. Ao abrir um deles, o navegador fecha os outros do grupo.\n\nSe faltar o `<summary>`, o navegador cria um rótulo genérico, e o texto que você queria como título fica escondido junto com o conteúdo. Por isso o `<summary>` não é opcional na prática.",
+                    "en": "To build an **exclusive accordion** (only one answer open at a time), give several `<details>` the same `name` value. When one of them opens, the browser closes the others in the group.\n\nIf the `<summary>` is missing, the browser creates a generic label, and the text you meant as the title gets hidden along with the content. That is why the `<summary>` is not optional in practice."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "O que acontece quando a pessoa ativa um summary.",
+                    "en": "What happens when the person activates a summary."
+                  },
+                  "nodes": [
+                    {
+                      "id": "d1",
+                      "kind": "start",
+                      "label": {
+                        "pt-BR": "Clique, Enter ou Espaço no summary",
+                        "en": "Click, Enter or Space on the summary"
+                      }
+                    },
+                    {
+                      "id": "d2",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "O details já está aberto?",
+                        "en": "Is the details already open?"
+                      }
+                    },
+                    {
+                      "id": "d3",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Remove open e esconde o conteúdo",
+                        "en": "Removes open and hides the content"
+                      }
+                    },
+                    {
+                      "id": "d4",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Acrescenta open e mostra o conteúdo",
+                        "en": "Adds open and shows the content"
+                      }
+                    },
+                    {
+                      "id": "d5",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "Tem name igual ao de outros details?",
+                        "en": "Does it share a name with other details?"
+                      }
+                    },
+                    {
+                      "id": "d6",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Fecha os outros do grupo",
+                        "en": "Closes the others in the group"
+                      }
+                    },
+                    {
+                      "id": "d7",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Fim",
+                        "en": "End"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "d1",
+                      "to": "d2"
+                    },
+                    {
+                      "from": "d2",
+                      "to": "d3",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "d2",
+                      "to": "d4",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "d3",
+                      "to": "d7"
+                    },
+                    {
+                      "from": "d4",
+                      "to": "d5"
+                    },
+                    {
+                      "from": "d5",
+                      "to": "d6",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "d5",
+                      "to": "d7",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "d6",
+                      "to": "d7"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Pense em uma gaveta com etiqueta. A etiqueta (`<summary>`) fica sempre à vista e diz o que há dentro. O conteúdo só aparece quando você puxa a gaveta, e o atributo `open` é a gaveta já puxada.",
+                    "en": "Think of a labeled drawer. The label (`<summary>`) is always in view and says what is inside. The content only shows when you pull the drawer out, and the `open` attribute is the drawer already pulled out."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Antes de criar um \"acordeão\" com `<div>` e JavaScript, tente `<details>`: foco, teclado e estado anunciado já vêm prontos. Não esconda em `<details>` algo que todo mundo precisa ler, como um aviso de prazo; conteúdo recolhido é fácil de ignorar.",
+                    "en": "Before building an \"accordion\" with `<div>` and JavaScript, try `<details>`: focus, keyboard support and announced state come ready. Do not hide inside `<details>` something everyone must read, such as a deadline notice; collapsed content is easy to overlook."
+                  }
+                },
+                {
+                  "type": "alternative",
+                  "body": {
+                    "pt-BR": "Resumindo em três frases: `<details>` é a caixa, `<summary>` é o título sempre visível e `open` diz se a caixa está aberta. O navegador cuida do clique, do teclado e do anúncio para leitores de tela. Com `name` igual, as caixas combinam entre si para só uma ficar aberta.",
+                    "en": "In three sentences: `<details>` is the box, `<summary>` is the always visible title and `open` says whether the box is open. The browser handles the click, the keyboard and the screen reader announcement. With the same `name`, the boxes coordinate so that only one stays open."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "html-details-ex1",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "html-comp-details",
+                  "prompt": {
+                    "pt-BR": "Qual elemento define o rótulo sempre visível de um `<details>`?",
+                    "en": "Which element defines the always visible label of a `<details>`?"
+                  },
+                  "explanation": {
+                    "pt-BR": "O `<summary>`, como primeiro filho do `<details>`, é o rótulo clicável. Ele continua visível com o bloco fechado.",
+                    "en": "The `<summary>`, as the first child of `<details>`, is the clickable label. It stays visible while the block is closed."
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "<summary>"
+                    },
+                    {
+                      "id": "b",
+                      "text": "<legend>",
+                      "feedback": {
+                        "pt-BR": "`<legend>` dá título a um `<fieldset>` de formulário, não a um `<details>`.",
+                        "en": "`<legend>` gives a title to a form `<fieldset>`, not to a `<details>`."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "<caption>",
+                      "feedback": {
+                        "pt-BR": "`<caption>` é o título de uma tabela.",
+                        "en": "`<caption>` is the title of a table."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "<label>",
+                      "feedback": {
+                        "pt-BR": "`<label>` dá nome a um campo de formulário; dentro de `<details>` ele fica escondido como qualquer outro conteúdo.",
+                        "en": "`<label>` names a form field; inside `<details>` it gets hidden like any other content."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "html-details-ex1-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 1,
+                      "competency": "html-comp-details",
+                      "prompt": {
+                        "pt-BR": "Qual atributo faz um `<details>` já começar aberto?",
+                        "en": "Which attribute makes a `<details>` start open?"
+                      },
+                      "explanation": {
+                        "pt-BR": "`open` é um atributo booleano: basta estar presente para o bloco começar aberto.",
+                        "en": "`open` is a boolean attribute: being present is enough for the block to start open."
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "open"
+                        },
+                        {
+                          "id": "b",
+                          "text": "aria-expanded=\"true\"",
+                          "feedback": {
+                            "pt-BR": "`aria-expanded` só informa um estado a tecnologias assistivas; não abre nada. No `<details>`, o navegador já comunica o estado sozinho.",
+                            "en": "`aria-expanded` only reports a state to assistive technologies; it opens nothing. On `<details>`, the browser already reports the state by itself."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "checked",
+                          "feedback": {
+                            "pt-BR": "`checked` marca caixas de seleção e botões de opção.",
+                            "en": "`checked` marks checkboxes and radio buttons."
+                          }
+                        },
+                        {
+                          "id": "d",
+                          "text": "visible",
+                          "feedback": {
+                            "pt-BR": "Não existe atributo `visible` em HTML.",
+                            "en": "There is no `visible` attribute in HTML."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ]
+                },
+                {
+                  "id": "html-details-ex2",
+                  "type": "true_false",
+                  "difficulty": 1,
+                  "competency": "html-comp-details",
+                  "prompt": {
+                    "pt-BR": "Para abrir e fechar um `<details>` usando só o teclado, é preciso programar isso em JavaScript.",
+                    "en": "To open and close a `<details>` using only the keyboard, you have to program it in JavaScript."
+                  },
+                  "explanation": {
+                    "pt-BR": "Falso. O `<summary>` já recebe foco com Tab e alterna o bloco com Enter ou Espaço. Essa é uma das maiores vantagens do elemento nativo.",
+                    "en": "False. The `<summary>` already receives focus with Tab and toggles the block with Enter or Space. That is one of the biggest advantages of the native element."
+                  },
+                  "answer": false,
+                  "variants": [
+                    {
+                      "id": "html-details-ex2-v1",
+                      "type": "true_false",
+                      "difficulty": 1,
+                      "competency": "html-comp-details",
+                      "prompt": {
+                        "pt-BR": "Quando a pessoa clica no `<summary>` de um `<details>` fechado, o navegador acrescenta o atributo `open` ao `<details>`.",
+                        "en": "When the person clicks the `<summary>` of a closed `<details>`, the browser adds the `open` attribute to the `<details>`."
+                      },
+                      "explanation": {
+                        "pt-BR": "Verdadeiro. O atributo reflete o estado: aparece ao abrir e some ao fechar. Por isso dá para estilizar o estado aberto com o seletor `details[open]`.",
+                        "en": "True. The attribute reflects the state: it appears on opening and disappears on closing. That is why you can style the open state with the `details[open]` selector."
+                      },
+                      "answer": true
+                    }
+                  ]
+                },
+                {
+                  "id": "html-details-ex3",
+                  "type": "fill_blank",
+                  "difficulty": 2,
+                  "competency": "html-comp-details",
+                  "prompt": {
+                    "pt-BR": "Complete para a resposta já aparecer aberta quando a página carregar.",
+                    "en": "Fill in so the answer is already open when the page loads."
+                  },
+                  "hint": {
+                    "pt-BR": "É um atributo booleano, sem valor obrigatório.",
+                    "en": "It is a boolean attribute, with no required value."
+                  },
+                  "explanation": {
+                    "pt-BR": "O atributo booleano `open` no `<details>` faz o bloco começar aberto. A pessoa ainda pode fechá-lo clicando no `<summary>`.",
+                    "en": "The boolean `open` attribute on `<details>` makes the block start open. The person can still close it by clicking the `<summary>`."
+                  },
+                  "code": "<details ___>\n  <summary>Prazo de entrega</summary>\n  <p>Até 5 dias úteis.</p>\n</details>",
+                  "language": "html",
+                  "blanks": [
+                    {
+                      "accept": [
+                        "open",
+                        "open=\"\"",
+                        "open=\"open\"",
+                        "open=''",
+                        "open='open'"
+                      ]
+                    }
+                  ],
+                  "variants": [
+                    {
+                      "id": "html-details-ex3-v1",
+                      "type": "fill_blank",
+                      "difficulty": 2,
+                      "competency": "html-comp-details",
+                      "prompt": {
+                        "pt-BR": "Complete com o elemento que faz o papel de rótulo clicável (o mesmo nome nas duas lacunas).",
+                        "en": "Fill in with the element that acts as the clickable label (the same name in both blanks)."
+                      },
+                      "explanation": {
+                        "pt-BR": "O `<summary>` é o primeiro filho do `<details>` e fica sempre visível. Sem ele, o navegador mostraria um rótulo genérico.",
+                        "en": "The `<summary>` is the first child of `<details>` and is always visible. Without it, the browser would show a generic label."
+                      },
+                      "code": "<details>\n  <___>Política de trocas</___>\n  <p>Trocas em até 30 dias.</p>\n</details>",
+                      "language": "html",
+                      "blanks": [
+                        {
+                          "accept": [
+                            "summary"
+                          ]
+                        },
+                        {
+                          "accept": [
+                            "summary"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "html-details-ex4",
+                  "type": "match",
+                  "difficulty": 2,
+                  "competency": "html-comp-details",
+                  "prompt": {
+                    "pt-BR": "Associe cada parte ao seu papel.",
+                    "en": "Match each part to its role."
+                  },
+                  "explanation": {
+                    "pt-BR": "`<details>` é o contêiner, `<summary>` é o rótulo, `open` guarda o estado e `name` agrupa blocos em uma sanfona exclusiva.",
+                    "en": "`<details>` is the container, `<summary>` is the label, `open` holds the state and `name` groups blocks into an exclusive accordion."
+                  },
+                  "left": [
+                    {
+                      "id": "l1",
+                      "text": "<details>"
+                    },
+                    {
+                      "id": "l2",
+                      "text": "<summary>"
+                    },
+                    {
+                      "id": "l3",
+                      "text": "open"
+                    },
+                    {
+                      "id": "l4",
+                      "text": "name=\"faq\""
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "r3",
+                      "text": {
+                        "pt-BR": "Indica que o bloco está aberto",
+                        "en": "Indicates that the block is open"
+                      }
+                    },
+                    {
+                      "id": "r1",
+                      "text": {
+                        "pt-BR": "Contêiner que abre e fecha",
+                        "en": "Container that opens and closes"
+                      }
+                    },
+                    {
+                      "id": "r4",
+                      "text": {
+                        "pt-BR": "Agrupa blocos para só um ficar aberto",
+                        "en": "Groups blocks so only one stays open"
+                      }
+                    },
+                    {
+                      "id": "r2",
+                      "text": {
+                        "pt-BR": "Rótulo clicável sempre visível",
+                        "en": "Always visible clickable label"
+                      }
+                    }
+                  ],
+                  "answer": {
+                    "l1": "r1",
+                    "l2": "r2",
+                    "l3": "r3",
+                    "l4": "r4"
+                  }
+                },
+                {
+                  "id": "html-details-ex5",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "html-comp-details",
+                  "prompt": {
+                    "pt-BR": "A pessoa clica uma vez no summary \"Pagamento\". Qual `id` fica com o bloco aberto depois do clique? Digite só o id.",
+                    "en": "The person clicks the \"Pagamento\" summary once. Which `id` has the open block after the click? Type only the id."
+                  },
+                  "hint": {
+                    "pt-BR": "Repare no atributo que os três blocos têm em comum.",
+                    "en": "Look at the attribute the three blocks have in common."
+                  },
+                  "explanation": {
+                    "pt-BR": "Os três blocos têm `name=\"faq\"`, então formam uma sanfona exclusiva. \"trocas\" começou aberto, mas ao abrir \"pagamento\" o navegador fecha os outros do grupo.",
+                    "en": "All three blocks have `name=\"faq\"`, so they form an exclusive accordion. \"trocas\" started open, but when \"pagamento\" opens the browser closes the others in the group."
+                  },
+                  "code": "<details id=\"frete\" name=\"faq\">\n  <summary>Frete</summary> ...\n</details>\n<details id=\"trocas\" name=\"faq\" open>\n  <summary>Trocas</summary> ...\n</details>\n<details id=\"pagamento\" name=\"faq\">\n  <summary>Pagamento</summary> ...\n</details>",
+                  "language": "html",
+                  "accept": [
+                    "pagamento",
+                    "\"pagamento\"",
+                    "#pagamento"
+                  ],
+                  "variants": [
+                    {
+                      "id": "html-details-ex5-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "html-comp-details",
+                      "prompt": {
+                        "pt-BR": "Agora os blocos não têm `name`. A pessoa clica uma vez no summary \"Pagamento\". Quantos blocos ficam abertos? Digite só o número.",
+                        "en": "Now the blocks have no `name`. The person clicks the \"Pagamento\" summary once. How many blocks are open? Type only the number."
+                      },
+                      "explanation": {
+                        "pt-BR": "Sem `name`, cada `<details>` é independente. \"trocas\" continua aberto e \"pagamento\" abre: são 2 blocos abertos.",
+                        "en": "Without `name`, each `<details>` is independent. \"trocas\" stays open and \"pagamento\" opens: 2 blocks are open."
+                      },
+                      "code": "<details id=\"frete\">\n  <summary>Frete</summary> ...\n</details>\n<details id=\"trocas\" open>\n  <summary>Trocas</summary> ...\n</details>\n<details id=\"pagamento\">\n  <summary>Pagamento</summary> ...\n</details>",
+                      "language": "html",
+                      "accept": [
+                        "2",
+                        "dois",
+                        "two"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "html-details-ex6",
+                  "type": "debug",
+                  "difficulty": 3,
+                  "competency": "html-comp-details",
+                  "prompt": {
+                    "pt-BR": "Com o bloco fechado, a pergunta não aparece: o navegador mostra só um rótulo genérico. Qual linha tem o erro e qual é a correção?",
+                    "en": "With the block closed, the question does not show: the browser displays only a generic label. Which line has the error and what is the fix?"
+                  },
+                  "explanation": {
+                    "pt-BR": "Só o `<summary>` fica visível com o `<details>` fechado. Um `<label>` é conteúdo comum e fica escondido; sem `<summary>`, o navegador inventa um rótulo genérico.",
+                    "en": "Only the `<summary>` stays visible while the `<details>` is closed. A `<label>` is ordinary content and gets hidden; without `<summary>`, the browser makes up a generic label."
+                  },
+                  "code": "<details>\n  <label>Como troco minha senha?</label>\n  <p>Acesse Perfil e escolha Segurança.</p>\n</details>",
+                  "language": "html",
+                  "bugLine": 2,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "<summary>Como troco minha senha?</summary>"
+                    },
+                    {
+                      "id": "b",
+                      "text": "<h3>Como troco minha senha?</h3>",
+                      "feedback": {
+                        "pt-BR": "Um título dentro do `<details>` também fica escondido com o bloco fechado. O rótulo visível precisa ser o `<summary>`.",
+                        "en": "A heading inside `<details>` is also hidden while the block is closed. The visible label must be the `<summary>`."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "<legend>Como troco minha senha?</legend>",
+                      "feedback": {
+                        "pt-BR": "`<legend>` só funciona como título de `<fieldset>`.",
+                        "en": "`<legend>` only works as the title of a `<fieldset>`."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "<label open>Como troco minha senha?</label>",
+                      "feedback": {
+                        "pt-BR": "`open` pertence ao `<details>`, não ao rótulo, e abriria o bloco inteiro em vez de criar um título.",
+                        "en": "`open` belongs to `<details>`, not to the label, and would open the whole block instead of creating a title."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "html-details-ex6-v1",
+                      "type": "debug",
+                      "difficulty": 3,
+                      "competency": "html-comp-details",
+                      "prompt": {
+                        "pt-BR": "A equipe queria que este bloco começasse fechado, mas ele aparece aberto. Qual linha corrigir?",
+                        "en": "The team wanted this block to start closed, but it shows up open. Which line should be fixed?"
+                      },
+                      "explanation": {
+                        "pt-BR": "Em atributos booleanos, o que importa é a presença, não o valor. `open=\"false\"` continua significando aberto. Para começar fechado, retire o atributo.",
+                        "en": "With boolean attributes, presence matters, not the value. `open=\"false\"` still means open. To start closed, remove the attribute."
+                      },
+                      "code": "<details open=\"false\">\n  <summary>Detalhes técnicos</summary>\n  <p>Processador de 8 núcleos.</p>\n</details>",
+                      "language": "html",
+                      "bugLine": 1,
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "<details>"
+                        },
+                        {
+                          "id": "b",
+                          "text": "<details open=\"0\">",
+                          "feedback": {
+                            "pt-BR": "Qualquer valor mantém o atributo presente; \"0\" também deixa o bloco aberto.",
+                            "en": "Any value keeps the attribute present; \"0\" also leaves the block open."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "<details closed>",
+                          "feedback": {
+                            "pt-BR": "Não existe atributo `closed`. Fechado é simplesmente a ausência de `open`.",
+                            "en": "There is no `closed` attribute. Closed is simply the absence of `open`."
+                          }
+                        },
+                        {
+                          "id": "d",
+                          "text": "<details hidden>",
+                          "feedback": {
+                            "pt-BR": "`hidden` esconde o bloco inteiro, inclusive o `<summary>`; ninguém conseguiria abri-lo.",
+                            "en": "`hidden` hides the whole block, including the `<summary>`; nobody could open it."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "html-dialog",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Janelas de diálogo com dialog",
+                "en": "Dialog windows with dialog"
+              },
+              "objective": {
+                "pt-BR": "Abrir diálogos modais e não modais, fechá-los com formulário e entender o que o navegador faz com foco, Esc e o resto da página.",
+                "en": "Open modal and non-modal dialogs, close them with a form and understand what the browser does with focus, Esc and the rest of the page."
+              },
+              "minutes": 10,
+              "competencies": [
+                "html-comp-dialog"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "O elemento `<dialog>` representa uma caixa de diálogo. Ele começa escondido e pode ser aberto de duas formas:\n\n- **Modal**, com `showModal()`: o diálogo fica por cima de tudo, o fundo ganha uma camada (`::backdrop`) e o resto da página fica **inerte**, sem cliques nem foco. A tecla Esc fecha o diálogo.\n- **Não modal**, com `show()`: o diálogo aparece, mas a página continua utilizável e Esc não o fecha.\n\nEscrever o atributo `open` direto no HTML também mostra o diálogo, mas sempre como não modal. Para uma confirmação que exige resposta, use o modo modal.",
+                    "en": "The `<dialog>` element represents a dialog box. It starts hidden and can be opened in two ways:\n\n- **Modal**, with `showModal()`: the dialog sits on top of everything, the background gets a layer (`::backdrop`) and the rest of the page becomes **inert**, with no clicks or focus. The Esc key closes the dialog.\n- **Non-modal**, with `show()`: the dialog appears, but the page stays usable and Esc does not close it.\n\nWriting the `open` attribute directly in the HTML also shows the dialog, but always as non-modal. For a confirmation that requires an answer, use modal mode."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "html",
+                  "code": "<!-- O botão abre o diálogo como modal, sem JavaScript -->\n<button type=\"button\" commandfor=\"confirmar\" command=\"show-modal\">Excluir conta</button>\n\n<dialog id=\"confirmar\" aria-labelledby=\"confirmar-titulo\">\n  <h2 id=\"confirmar-titulo\">Excluir conta?</h2>\n  <p>Essa ação não pode ser desfeita.</p>\n  <!-- method=\"dialog\": enviar fecha o diálogo em vez de ir ao servidor -->\n  <form method=\"dialog\">\n    <button value=\"cancelar\">Cancelar</button>\n    <button value=\"excluir\">Excluir</button>\n  </form>\n</dialog>",
+                  "caption": {
+                    "pt-BR": "Confirmação modal: os atributos commandfor e command ligam o botão ao diálogo.",
+                    "en": "Modal confirmation: the commandfor and command attributes tie the button to the dialog."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Dentro do diálogo, um `<form method=\"dialog\">` não envia nada ao servidor: ao clicar em um de seus botões, o diálogo fecha e a propriedade `returnValue` recebe o `value` do botão usado. Assim o script sabe qual foi a escolha.\n\nNos navegadores atuais, um botão pode abrir e fechar o diálogo sem script, com `commandfor=\"id-do-dialogo\"` e `command=\"show-modal\"` ou `command=\"close\"`. Com JavaScript, os métodos são `showModal()`, `show()` e `close()`.\n\nO navegador também cuida do foco: ao abrir um modal, o foco vai para o primeiro elemento focável do diálogo (ou para o que tiver `autofocus`); ao fechar, volta para o elemento que estava focado antes, normalmente o botão que abriu.",
+                    "en": "Inside the dialog, a `<form method=\"dialog\">` sends nothing to the server: when one of its buttons is clicked, the dialog closes and the `returnValue` property gets the `value` of the button used. That way the script knows which choice was made.\n\nIn current browsers, a button can open and close the dialog without a script, with `commandfor=\"dialog-id\"` and `command=\"show-modal\"` or `command=\"close\"`. With JavaScript, the methods are `showModal()`, `show()` and `close()`.\n\nThe browser also handles focus: when a modal opens, focus moves to the first focusable element in the dialog (or to the one with `autofocus`); when it closes, focus returns to the element that was focused before, usually the button that opened it."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "javascript",
+                  "code": "const dialogo = document.getElementById('confirmar');\n\ndialogo.showModal(); // abre como modal\n\n// O evento close dispara depois que o diálogo fecha\ndialogo.addEventListener('close', () => {\n  console.log(dialogo.returnValue); // \"cancelar\" ou \"excluir\"\n});",
+                  "caption": {
+                    "pt-BR": "A mesma confirmação controlada por script.",
+                    "en": "The same confirmation controlled by a script."
+                  }
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Um diálogo modal é como o atendente que chama você ao balcão: a fila espera até você resolver. Um diálogo não modal é um bilhete colado no canto da mesa: está ali, mas você continua trabalhando.",
+                    "en": "A modal dialog is like the clerk who calls you to the counter: the line waits until you are done. A non-modal dialog is a sticky note on the corner of the desk: it is there, but you keep working."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Sempre ofereça um botão visível para fechar ou cancelar. A tecla Esc não é óbvia para todo mundo e não existe em telas de toque. Por padrão, clicar no fundo escurecido não fecha o diálogo.",
+                    "en": "Always provide a visible button to close or cancel. The Esc key is not obvious to everyone and does not exist on touch screens. By default, clicking the dimmed background does not close the dialog."
+                  }
+                },
+                {
+                  "type": "alternative",
+                  "body": {
+                    "pt-BR": "Guarde assim: `showModal()` tranca a página até a pessoa responder; `show()` só mostra a caixa. `<form method=\"dialog\">` é o jeito mais simples de fechar e registrar a resposta em `returnValue`.",
+                    "en": "Remember it like this: `showModal()` locks the page until the person answers; `show()` just shows the box. `<form method=\"dialog\">` is the simplest way to close it and record the answer in `returnValue`."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "html-dialog-ex1",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "html-comp-dialog",
+                  "prompt": {
+                    "pt-BR": "Qual método abre um `<dialog>` como modal, deixando o resto da página inerte?",
+                    "en": "Which method opens a `<dialog>` as a modal, making the rest of the page inert?"
+                  },
+                  "explanation": {
+                    "pt-BR": "`showModal()` coloca o diálogo por cima de tudo, cria o `::backdrop`, torna a página inerte e faz Esc fechar o diálogo.",
+                    "en": "`showModal()` places the dialog on top of everything, creates the `::backdrop`, makes the page inert and makes Esc close the dialog."
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "showModal()"
+                    },
+                    {
+                      "id": "b",
+                      "text": "show()",
+                      "feedback": {
+                        "pt-BR": "`show()` abre como não modal: a página continua clicável e Esc não fecha.",
+                        "en": "`show()` opens it as non-modal: the page stays clickable and Esc does not close it."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "open()",
+                      "feedback": {
+                        "pt-BR": "`<dialog>` não tem método `open()`. Existe a propriedade `open`, que só indica se está aberto.",
+                        "en": "`<dialog>` has no `open()` method. There is an `open` property, which only tells whether it is open."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "focus()",
+                      "feedback": {
+                        "pt-BR": "`focus()` move o foco, mas não abre o diálogo.",
+                        "en": "`focus()` moves focus, but does not open the dialog."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "html-dialog-ex1-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 1,
+                      "competency": "html-comp-dialog",
+                      "prompt": {
+                        "pt-BR": "Um botão tem `commandfor=\"ajuda\"`. Qual valor de `command` abre o diálogo `#ajuda` como modal?",
+                        "en": "A button has `commandfor=\"ajuda\"`. Which `command` value opens the `#ajuda` dialog as a modal?"
+                      },
+                      "explanation": {
+                        "pt-BR": "`command=\"show-modal\"` equivale a chamar `showModal()`; `command=\"close\"` fecha o diálogo.",
+                        "en": "`command=\"show-modal\"` is equivalent to calling `showModal()`; `command=\"close\"` closes the dialog."
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "show-modal"
+                        },
+                        {
+                          "id": "b",
+                          "text": "open",
+                          "feedback": {
+                            "pt-BR": "`open` não é um comando válido; o navegador ignoraria o clique.",
+                            "en": "`open` is not a valid command; the browser would ignore the click."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "toggle-popover",
+                          "feedback": {
+                            "pt-BR": "`toggle-popover` serve para elementos com o atributo `popover`, não para diálogos modais.",
+                            "en": "`toggle-popover` is for elements with the `popover` attribute, not for modal dialogs."
+                          }
+                        },
+                        {
+                          "id": "d",
+                          "text": "close",
+                          "feedback": {
+                            "pt-BR": "`close` faz o oposto: fecha o diálogo.",
+                            "en": "`close` does the opposite: it closes the dialog."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ]
+                },
+                {
+                  "id": "html-dialog-ex2",
+                  "type": "true_false",
+                  "difficulty": 1,
+                  "competency": "html-comp-dialog",
+                  "prompt": {
+                    "pt-BR": "Com um `<dialog>` aberto por `showModal()`, apertar Esc fecha o diálogo.",
+                    "en": "With a `<dialog>` opened by `showModal()`, pressing Esc closes the dialog."
+                  },
+                  "explanation": {
+                    "pt-BR": "Verdadeiro. No modo modal, Esc dispara o evento `cancel` e depois fecha o diálogo, disparando `close`. No modo não modal, Esc não fecha.",
+                    "en": "True. In modal mode, Esc fires the `cancel` event and then closes the dialog, firing `close`. In non-modal mode, Esc does not close it."
+                  },
+                  "answer": true,
+                  "variants": [
+                    {
+                      "id": "html-dialog-ex2-v1",
+                      "type": "true_false",
+                      "difficulty": 1,
+                      "competency": "html-comp-dialog",
+                      "prompt": {
+                        "pt-BR": "Por padrão, clicar no fundo escurecido (`::backdrop`) fecha um `<dialog>` modal.",
+                        "en": "By default, clicking the dimmed background (`::backdrop`) closes a modal `<dialog>`."
+                      },
+                      "explanation": {
+                        "pt-BR": "Falso. Por padrão, o clique no fundo não fecha o diálogo. Por isso ele precisa de um botão visível para cancelar ou fechar.",
+                        "en": "False. By default, clicking the background does not close the dialog. That is why it needs a visible button to cancel or close."
+                      },
+                      "answer": false
+                    }
+                  ]
+                },
+                {
+                  "id": "html-dialog-ex3",
+                  "type": "match",
+                  "difficulty": 2,
+                  "competency": "html-comp-dialog",
+                  "prompt": {
+                    "pt-BR": "Associe cada recurso ao que ele faz.",
+                    "en": "Match each feature to what it does."
+                  },
+                  "explanation": {
+                    "pt-BR": "`showModal()` e `show()` diferem no bloqueio da página; `close()` fecha e pode definir `returnValue`; `::backdrop` é a camada atrás do modal; `method=\"dialog\"` transforma o envio do formulário em fechamento.",
+                    "en": "`showModal()` and `show()` differ in whether the page is blocked; `close()` closes and can set `returnValue`; `::backdrop` is the layer behind the modal; `method=\"dialog\"` turns form submission into closing."
+                  },
+                  "left": [
+                    {
+                      "id": "l1",
+                      "text": "showModal()"
+                    },
+                    {
+                      "id": "l2",
+                      "text": "show()"
+                    },
+                    {
+                      "id": "l3",
+                      "text": "close('ok')"
+                    },
+                    {
+                      "id": "l4",
+                      "text": "::backdrop"
+                    },
+                    {
+                      "id": "l5",
+                      "text": "<form method=\"dialog\">"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "r4",
+                      "text": {
+                        "pt-BR": "Camada entre o modal e a página",
+                        "en": "Layer between the modal and the page"
+                      }
+                    },
+                    {
+                      "id": "r2",
+                      "text": {
+                        "pt-BR": "Abre sem bloquear a página",
+                        "en": "Opens without blocking the page"
+                      }
+                    },
+                    {
+                      "id": "r5",
+                      "text": {
+                        "pt-BR": "Enviar fecha o diálogo, sem ir ao servidor",
+                        "en": "Submitting closes the dialog, without going to the server"
+                      }
+                    },
+                    {
+                      "id": "r1",
+                      "text": {
+                        "pt-BR": "Abre por cima de tudo e deixa a página inerte",
+                        "en": "Opens on top of everything and makes the page inert"
+                      }
+                    },
+                    {
+                      "id": "r3",
+                      "text": {
+                        "pt-BR": "Fecha e guarda \"ok\" em returnValue",
+                        "en": "Closes and stores \"ok\" in returnValue"
+                      }
+                    }
+                  ],
+                  "answer": {
+                    "l1": "r1",
+                    "l2": "r2",
+                    "l3": "r3",
+                    "l4": "r4",
+                    "l5": "r5"
+                  }
+                },
+                {
+                  "id": "html-dialog-ex4",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "html-comp-dialog",
+                  "prompt": {
+                    "pt-BR": "O diálogo abre e a pessoa clica em \"Excluir\". O que aparece no console?",
+                    "en": "The dialog opens and the person clicks \"Excluir\". What shows up in the console?"
+                  },
+                  "hint": {
+                    "pt-BR": "Olhe o atributo value do botão clicado.",
+                    "en": "Look at the value attribute of the clicked button."
+                  },
+                  "explanation": {
+                    "pt-BR": "O botão está em um `<form method=\"dialog\">`: ao clicar, o diálogo fecha e `returnValue` recebe o `value` do botão, \"excluir\". O evento `close` então imprime esse valor.",
+                    "en": "The button is in a `<form method=\"dialog\">`: on click, the dialog closes and `returnValue` gets the button `value`, \"excluir\". The `close` event then prints that value."
+                  },
+                  "code": "<dialog id=\"confirmar\">\n  <h2>Excluir conta?</h2>\n  <form method=\"dialog\">\n    <button value=\"cancelar\">Cancelar</button>\n    <button value=\"excluir\">Excluir</button>\n  </form>\n</dialog>\n<script>\n  const dialogo = document.getElementById('confirmar');\n  dialogo.addEventListener('close', () => console.log(dialogo.returnValue));\n  dialogo.showModal();\n</script>",
+                  "language": "html",
+                  "accept": [
+                    "excluir"
+                  ],
+                  "variants": [
+                    {
+                      "id": "html-dialog-ex4-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "html-comp-dialog",
+                      "prompt": {
+                        "pt-BR": "O que aparece no console?",
+                        "en": "What shows up in the console?"
+                      },
+                      "explanation": {
+                        "pt-BR": "`close('depois')` fecha o diálogo e define `returnValue` como \"depois\". O evento `close` dispara em seguida e imprime esse valor.",
+                        "en": "`close('depois')` closes the dialog and sets `returnValue` to \"depois\". The `close` event fires next and prints that value."
+                      },
+                      "code": "<dialog id=\"aviso\"><p>Salvar alterações?</p></dialog>\n<script>\n  const aviso = document.getElementById('aviso');\n  aviso.addEventListener('close', () => console.log(aviso.returnValue));\n  aviso.showModal();\n  aviso.close('depois');\n</script>",
+                      "language": "html",
+                      "accept": [
+                        "depois"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "html-dialog-ex5",
+                  "type": "order",
+                  "difficulty": 2,
+                  "competency": "html-comp-dialog",
+                  "prompt": {
+                    "pt-BR": "Ordene o que acontece, do clique em \"Excluir conta\" até o fim, em uma confirmação aberta com `showModal()` e fechada por `<form method=\"dialog\">`.",
+                    "en": "Order what happens, from the click on \"Excluir conta\" to the end, in a confirmation opened with `showModal()` and closed by `<form method=\"dialog\">`."
+                  },
+                  "explanation": {
+                    "pt-BR": "Abrir como modal deixa a página inerte e leva o foco para dentro do diálogo. O botão do formulário fecha o diálogo, registra a escolha em `returnValue` e o foco volta para o botão que abriu.",
+                    "en": "Opening as a modal makes the page inert and moves focus into the dialog. The form button closes the dialog, records the choice in `returnValue` and focus returns to the button that opened it."
+                  },
+                  "items": [
+                    {
+                      "id": "s3",
+                      "text": {
+                        "pt-BR": "O foco vai para o primeiro botão do diálogo",
+                        "en": "Focus moves to the first button in the dialog"
+                      }
+                    },
+                    {
+                      "id": "s1",
+                      "text": {
+                        "pt-BR": "A pessoa ativa o botão \"Excluir conta\"",
+                        "en": "The person activates the \"Excluir conta\" button"
+                      }
+                    },
+                    {
+                      "id": "s5",
+                      "text": {
+                        "pt-BR": "O diálogo fecha e returnValue vale \"cancelar\"",
+                        "en": "The dialog closes and returnValue is \"cancelar\""
+                      }
+                    },
+                    {
+                      "id": "s2",
+                      "text": {
+                        "pt-BR": "O diálogo aparece por cima e o resto da página fica inerte",
+                        "en": "The dialog appears on top and the rest of the page becomes inert"
+                      }
+                    },
+                    {
+                      "id": "s6",
+                      "text": {
+                        "pt-BR": "O foco volta para o botão \"Excluir conta\"",
+                        "en": "Focus returns to the \"Excluir conta\" button"
+                      }
+                    },
+                    {
+                      "id": "s4",
+                      "text": {
+                        "pt-BR": "A pessoa ativa \"Cancelar\", dentro do form method=\"dialog\"",
+                        "en": "The person activates \"Cancelar\", inside the form method=\"dialog\""
+                      }
+                    }
+                  ],
+                  "answer": [
+                    "s1",
+                    "s2",
+                    "s3",
+                    "s4",
+                    "s5",
+                    "s6"
+                  ]
+                },
+                {
+                  "id": "html-dialog-ex6",
+                  "type": "debug",
+                  "difficulty": 3,
+                  "competency": "html-comp-dialog",
+                  "prompt": {
+                    "pt-BR": "Ao clicar em \"Cancelar\", a página recarrega e envia o formulário ao servidor em vez de apenas fechar o diálogo. Qual linha corrigir?",
+                    "en": "When \"Cancelar\" is clicked, the page reloads and submits the form to the server instead of just closing the dialog. Which line should be fixed?"
+                  },
+                  "explanation": {
+                    "pt-BR": "Só `method=\"dialog\"` faz o envio do formulário fechar o diálogo, sem navegação. Com `get`, `post` ou sem método, o formulário é enviado de verdade.",
+                    "en": "Only `method=\"dialog\"` makes form submission close the dialog, with no navigation. With `get`, `post` or no method, the form is really submitted."
+                  },
+                  "code": "<dialog id=\"filtro\">\n  <h2>Filtrar resultados</h2>\n  <form method=\"post\">\n    <button value=\"cancelar\">Cancelar</button>\n    <button value=\"aplicar\">Aplicar</button>\n  </form>\n</dialog>",
+                  "language": "html",
+                  "bugLine": 3,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "<form method=\"dialog\">"
+                    },
+                    {
+                      "id": "b",
+                      "text": "<form method=\"get\">",
+                      "feedback": {
+                        "pt-BR": "Com `get` o formulário continua sendo enviado, agora pela URL. A página navega do mesmo jeito.",
+                        "en": "With `get` the form is still submitted, now through the URL. The page navigates just the same."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "<form>",
+                      "feedback": {
+                        "pt-BR": "Sem `method`, o padrão é `get`: o envio continua acontecendo.",
+                        "en": "Without `method`, the default is `get`: the submission still happens."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "<form method=\"post\" action=\"#\">",
+                      "feedback": {
+                        "pt-BR": "`action=\"#\"` só muda o destino; o formulário ainda é enviado e a página recarrega.",
+                        "en": "`action=\"#\"` only changes the destination; the form is still submitted and the page reloads."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "html-dialog-ex6-v1",
+                      "type": "debug",
+                      "difficulty": 3,
+                      "competency": "html-comp-dialog",
+                      "prompt": {
+                        "pt-BR": "Este diálogo de ajuda deveria ser modal: a página atrás precisa ficar inerte e Esc precisa fechá-lo. Qual linha corrigir?",
+                        "en": "This help dialog should be modal: the page behind must become inert and Esc must close it. Which line should be fixed?"
+                      },
+                      "explanation": {
+                        "pt-BR": "`show()` abre o diálogo como não modal: a página continua clicável e Esc não fecha. `showModal()` (ou `command=\"show-modal\"`) é o que cria o comportamento modal.",
+                        "en": "`show()` opens the dialog as non-modal: the page stays clickable and Esc does not close it. `showModal()` (or `command=\"show-modal\"`) is what creates modal behavior."
+                      },
+                      "code": "<button type=\"button\" onclick=\"document.getElementById('ajuda').show()\">Ajuda</button>\n<dialog id=\"ajuda\">\n  <p>Use as setas para navegar.</p>\n  <form method=\"dialog\"><button>Fechar</button></form>\n</dialog>",
+                      "language": "html",
+                      "bugLine": 1,
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "<button type=\"button\" onclick=\"document.getElementById('ajuda').showModal()\">Ajuda</button>"
+                        },
+                        {
+                          "id": "b",
+                          "text": "<button type=\"button\" onclick=\"document.getElementById('ajuda').open = true\">Ajuda</button>",
+                          "feedback": {
+                            "pt-BR": "Mudar a propriedade `open` mostra o diálogo como não modal, igual a `show()`.",
+                            "en": "Changing the `open` property shows the dialog as non-modal, just like `show()`."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "<button type=\"button\" onclick=\"document.getElementById('ajuda').setAttribute('open', '')\">Ajuda</button>",
+                          "feedback": {
+                            "pt-BR": "O atributo `open` também abre como não modal: sem fundo inerte e sem fechar com Esc.",
+                            "en": "The `open` attribute also opens it as non-modal: no inert background and no closing with Esc."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "html-popover",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Popovers e desafio: central de ajuda",
+                "en": "Popovers and challenge: help center"
+              },
+              "objective": {
+                "pt-BR": "Criar camadas flutuantes com o atributo popover, escolher entre details, dialog e popover e corrigir uma central de ajuda real.",
+                "en": "Build floating layers with the popover attribute, choose between details, dialog and popover and fix a real help center."
+              },
+              "minutes": 12,
+              "competencies": [
+                "html-comp-popover",
+                "html-comp-details",
+                "html-comp-dialog"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "O atributo `popover` transforma qualquer elemento em uma camada flutuante que começa escondida e aparece por cima da página. Um botão com `popovertarget=\"id\"` abre e fecha o popover, sem JavaScript.\n\n- `popover` (o mesmo que `popover=\"auto\"`): fecha quando a pessoa clica fora ou aperta Esc. Abrir outro popover desse tipo fecha o anterior.\n- `popover=\"manual\"`: só fecha por um botão ou por script.\n- `popovertargetaction` escolhe o que o botão faz: `toggle` (padrão), `show` ou `hide`.\n\nUm popover **não é modal**: a página continua utilizável enquanto ele está aberto. O navegador informa ao leitor de tela se o popover ligado ao botão está expandido, e a tecla Tab, a partir do botão, entra no conteúdo do popover.",
+                    "en": "The `popover` attribute turns any element into a floating layer that starts hidden and appears on top of the page. A button with `popovertarget=\"id\"` opens and closes the popover, without JavaScript.\n\n- `popover` (the same as `popover=\"auto\"`): closes when the person clicks outside or presses Esc. Opening another popover of this kind closes the previous one.\n- `popover=\"manual\"`: only closes through a button or a script.\n- `popovertargetaction` chooses what the button does: `toggle` (default), `show` or `hide`.\n\nA popover **is not modal**: the page stays usable while it is open. The browser tells the screen reader whether the popover tied to the button is expanded, and the Tab key, from the button, moves into the popover content."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "html",
+                  "code": "<!-- Dica que fecha ao clicar fora ou apertar Esc -->\n<button type=\"button\" popovertarget=\"dica-senha\">O que é uma senha forte?</button>\n<div id=\"dica-senha\" popover>\n  <p>Use 12 caracteres ou mais, misturando palavras.</p>\n</div>\n\n<!-- Aviso manual: só some pelo botão \"Entendi\" -->\n<button type=\"button\" popovertarget=\"aviso-frete\" popovertargetaction=\"show\">Ver aviso</button>\n<div id=\"aviso-frete\" popover=\"manual\">\n  <p>Frete grátis acima de R$ 200.</p>\n  <button type=\"button\" popovertarget=\"aviso-frete\" popovertargetaction=\"hide\">Entendi</button>\n</div>",
+                  "caption": {
+                    "pt-BR": "Um popover automático e um manual, controlados só por atributos.",
+                    "en": "An automatic and a manual popover, controlled by attributes only."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "Qual componente nativo usar.",
+                    "en": "Which native component to use."
+                  },
+                  "nodes": [
+                    {
+                      "id": "p1",
+                      "kind": "start",
+                      "label": {
+                        "pt-BR": "Preciso mostrar algo sob demanda",
+                        "en": "I need to show something on demand"
+                      }
+                    },
+                    {
+                      "id": "p2",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "A pessoa precisa responder antes de continuar?",
+                        "en": "Must the person answer before continuing?"
+                      }
+                    },
+                    {
+                      "id": "p3",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "dialog aberto com showModal()",
+                        "en": "dialog opened with showModal()"
+                      }
+                    },
+                    {
+                      "id": "p4",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "O conteúdo expande no fluxo da página?",
+                        "en": "Does the content expand within the page flow?"
+                      }
+                    },
+                    {
+                      "id": "p5",
+                      "kind": "process",
+                      "label": "details + summary"
+                    },
+                    {
+                      "id": "p6",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Elemento com popover",
+                        "en": "Element with popover"
+                      }
+                    },
+                    {
+                      "id": "p7",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Fim",
+                        "en": "End"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "p1",
+                      "to": "p2"
+                    },
+                    {
+                      "from": "p2",
+                      "to": "p3",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "p2",
+                      "to": "p4",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "p4",
+                      "to": "p5",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "p4",
+                      "to": "p6",
+                      "label": {
+                        "pt-BR": "não, flutua por cima",
+                        "en": "no, it floats on top"
+                      }
+                    },
+                    {
+                      "from": "p3",
+                      "to": "p7"
+                    },
+                    {
+                      "from": "p5",
+                      "to": "p7"
+                    },
+                    {
+                      "from": "p6",
+                      "to": "p7"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Um popover é como um post-it que você cola por cima da página: aparece na hora, não impede você de mexer no resto e, no modo automático, sai sozinho quando você olha para outro lugar.",
+                    "en": "A popover is like a sticky note placed on top of the page: it appears right away, does not stop you from using the rest and, in automatic mode, goes away on its own when you look elsewhere."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "O `id` no `popovertarget` precisa ser idêntico ao do popover, letra por letra: `dica-frete` e `dica_frete` são ids diferentes, e o botão simplesmente não faz nada. Ao estilizar, cuidado para não definir `display` no próprio popover, pois isso o deixa sempre visível; estilize o estado aberto com `:popover-open`.",
+                    "en": "The `id` in `popovertarget` must be identical to the popover id, letter by letter: `dica-frete` and `dica_frete` are different ids, and the button simply does nothing. When styling, be careful not to set `display` on the popover itself, because that keeps it always visible; style the open state with `:popover-open`."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "**Desafio prático:** a central de ajuda de uma loja on-line tem perguntas frequentes, uma dica sobre o frete e uma confirmação para sair da conta. Nos três últimos exercícios você escolhe o componente certo para cada parte, encontra o defeito que a equipe relatou e monta a confirmação de saída.",
+                    "en": "**Hands-on challenge:** an online store help center has frequently asked questions, a tip about shipping and a confirmation to sign out. In the last three exercises you choose the right component for each part, find the defect the team reported and build the sign out confirmation."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "html-popover-ex1",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "html-comp-popover",
+                  "prompt": {
+                    "pt-BR": "Qual atributo, colocado em um botão, abre e fecha um popover sem JavaScript?",
+                    "en": "Which attribute, placed on a button, opens and closes a popover without JavaScript?"
+                  },
+                  "explanation": {
+                    "pt-BR": "`popovertarget` recebe o `id` do popover. O atributo `popover` vai no elemento flutuante, não no botão.",
+                    "en": "`popovertarget` takes the popover `id`. The `popover` attribute goes on the floating element, not on the button."
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "popovertarget=\"id-do-popover\""
+                    },
+                    {
+                      "id": "b",
+                      "text": "popover",
+                      "feedback": {
+                        "pt-BR": "`popover` marca o elemento que flutua; no botão, ele esconderia o próprio botão.",
+                        "en": "`popover` marks the element that floats; on the button, it would hide the button itself."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "aria-controls=\"id-do-popover\"",
+                      "feedback": {
+                        "pt-BR": "`aria-controls` só descreve a relação para tecnologias assistivas; não abre nada.",
+                        "en": "`aria-controls` only describes the relationship for assistive technologies; it opens nothing."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "href=\"#id-do-popover\"",
+                      "feedback": {
+                        "pt-BR": "`href` é de links e só rola a página até o alvo; botões não têm `href`.",
+                        "en": "`href` belongs to links and only scrolls the page to the target; buttons have no `href`."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "html-popover-ex1-v1",
+                      "type": "true_false",
+                      "difficulty": 1,
+                      "competency": "html-comp-popover",
+                      "prompt": {
+                        "pt-BR": "Um elemento com `popover` (modo automático) fecha quando a pessoa clica fora dele ou aperta Esc.",
+                        "en": "An element with `popover` (automatic mode) closes when the person clicks outside it or presses Esc."
+                      },
+                      "explanation": {
+                        "pt-BR": "Verdadeiro. Esse comportamento se chama \"light dismiss\" e é o padrão de `popover=\"auto\"`. Em `popover=\"manual\"` ele não acontece.",
+                        "en": "True. This behavior is called \"light dismiss\" and is the default for `popover=\"auto\"`. With `popover=\"manual\"` it does not happen."
+                      },
+                      "answer": true
+                    }
+                  ]
+                },
+                {
+                  "id": "html-popover-ex2",
+                  "type": "true_false",
+                  "difficulty": 1,
+                  "competency": "html-comp-popover",
+                  "prompt": {
+                    "pt-BR": "Enquanto um popover está aberto, o resto da página fica inerte, como acontece com um `<dialog>` aberto por `showModal()`.",
+                    "en": "While a popover is open, the rest of the page becomes inert, as happens with a `<dialog>` opened by `showModal()`."
+                  },
+                  "explanation": {
+                    "pt-BR": "Falso. Popover não é modal: a pessoa continua clicando e navegando pela página. Quando a resposta é obrigatória, o certo é um `<dialog>` com `showModal()`.",
+                    "en": "False. A popover is not modal: the person can keep clicking and navigating the page. When an answer is required, the right choice is a `<dialog>` with `showModal()`."
+                  },
+                  "answer": false,
+                  "variants": [
+                    {
+                      "id": "html-popover-ex2-v1",
+                      "type": "true_false",
+                      "difficulty": 1,
+                      "competency": "html-comp-popover",
+                      "prompt": {
+                        "pt-BR": "Um elemento com `popover=\"manual\"` fecha sozinho quando a pessoa clica fora dele.",
+                        "en": "An element with `popover=\"manual\"` closes by itself when the person clicks outside it."
+                      },
+                      "explanation": {
+                        "pt-BR": "Falso. O modo manual ignora cliques fora e a tecla Esc; ele só fecha por um botão com `popovertarget` ou por script. Por isso precisa de um botão de fechar visível.",
+                        "en": "False. Manual mode ignores outside clicks and the Esc key; it only closes through a button with `popovertarget` or through a script. That is why it needs a visible close button."
+                      },
+                      "answer": false
+                    }
+                  ]
+                },
+                {
+                  "id": "html-popover-ex3",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "html-comp-popover",
+                  "prompt": {
+                    "pt-BR": "A pessoa clica em \"Ajuda\" e, em seguida, em \"Menu\". Qual `id` fica com o popover aberto no final? Digite só o id.",
+                    "en": "The person clicks \"Ajuda\" and then \"Menu\". Which `id` has the open popover at the end? Type only the id."
+                  },
+                  "hint": {
+                    "pt-BR": "Os dois elementos usam popover no modo automático.",
+                    "en": "Both elements use popover in automatic mode."
+                  },
+                  "explanation": {
+                    "pt-BR": "Os dois são popovers automáticos. Ao abrir \"menu\", o clique fora e a regra de um popover automático por vez fecham \"ajuda\". Fica aberto só \"menu\".",
+                    "en": "Both are automatic popovers. When \"menu\" opens, the outside click and the one automatic popover at a time rule close \"ajuda\". Only \"menu\" stays open."
+                  },
+                  "code": "<button type=\"button\" popovertarget=\"ajuda\">Ajuda</button>\n<button type=\"button\" popovertarget=\"menu\">Menu</button>\n\n<div id=\"ajuda\" popover>Fale com o suporte.</div>\n<div id=\"menu\" popover>Início, Pedidos, Conta</div>",
+                  "language": "html",
+                  "accept": [
+                    "menu",
+                    "\"menu\"",
+                    "#menu"
+                  ],
+                  "variants": [
+                    {
+                      "id": "html-popover-ex3-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "html-comp-popover",
+                      "prompt": {
+                        "pt-BR": "A pessoa clica duas vezes seguidas no botão. No final, o popover está aberto ou fechado? Responda \"aberto\" ou \"fechado\".",
+                        "en": "The person clicks the button twice in a row. At the end, is the popover open or closed? Answer \"open\" or \"closed\"."
+                      },
+                      "explanation": {
+                        "pt-BR": "Com `popovertargetaction=\"show\"`, o botão só abre. O segundo clique encontra o popover já aberto e não muda nada. Com o padrão `toggle`, o segundo clique fecharia.",
+                        "en": "With `popovertargetaction=\"show\"`, the button only opens. The second click finds the popover already open and changes nothing. With the default `toggle`, the second click would close it."
+                      },
+                      "code": "<button type=\"button\" popovertarget=\"filtros\" popovertargetaction=\"show\">Mostrar filtros</button>\n<div id=\"filtros\" popover>Preço, Marca, Avaliação</div>",
+                      "language": "html",
+                      "accept": [
+                        "aberto",
+                        "open"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "html-popover-ex4",
+                  "type": "match",
+                  "difficulty": 2,
+                  "competency": "html-comp-popover",
+                  "prompt": {
+                    "pt-BR": "Desafio, parte 1: associe cada parte da central de ajuda ao componente nativo mais adequado.",
+                    "en": "Challenge, part 1: match each part of the help center to the most suitable native component."
+                  },
+                  "hint": {
+                    "pt-BR": "Pergunte: a página precisa parar? O conteúdo expande no lugar ou flutua? Fecha sozinho?",
+                    "en": "Ask: must the page stop? Does the content expand in place or float? Does it close on its own?"
+                  },
+                  "explanation": {
+                    "pt-BR": "Respostas que expandem no texto pedem `<details>`. Uma decisão que precisa de resposta pede `<dialog>` modal. Uma dica passageira é um popover automático, e um aviso que só some quando a pessoa confirma é um popover manual.",
+                    "en": "Answers that expand within the text call for `<details>`. A decision that requires an answer calls for a modal `<dialog>`. A passing tip is an automatic popover, and a notice that only goes away when the person confirms is a manual popover."
+                  },
+                  "left": [
+                    {
+                      "id": "l1",
+                      "text": {
+                        "pt-BR": "Perguntas frequentes com respostas que abrem no próprio texto",
+                        "en": "Frequently asked questions with answers that open within the text"
+                      }
+                    },
+                    {
+                      "id": "l2",
+                      "text": {
+                        "pt-BR": "Confirmação \"Deseja mesmo sair da conta?\"",
+                        "en": "Confirmation \"Do you really want to sign out?\""
+                      }
+                    },
+                    {
+                      "id": "l3",
+                      "text": {
+                        "pt-BR": "Dica sobre o frete que some ao clicar fora",
+                        "en": "Shipping tip that disappears when clicking outside"
+                      }
+                    },
+                    {
+                      "id": "l4",
+                      "text": {
+                        "pt-BR": "Aviso de manutenção que só some no botão \"Entendi\"",
+                        "en": "Maintenance notice that only goes away with the \"Got it\" button"
+                      }
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "r3",
+                      "text": "<div popover>"
+                    },
+                    {
+                      "id": "r1",
+                      "text": "<details> + <summary>"
+                    },
+                    {
+                      "id": "r4",
+                      "text": "<div popover=\"manual\">"
+                    },
+                    {
+                      "id": "r2",
+                      "text": {
+                        "pt-BR": "`<dialog>` aberto com showModal()",
+                        "en": "`<dialog>` opened with showModal()"
+                      }
+                    }
+                  ],
+                  "answer": {
+                    "l1": "r1",
+                    "l2": "r2",
+                    "l3": "r3",
+                    "l4": "r4"
+                  }
+                },
+                {
+                  "id": "html-popover-ex5",
+                  "type": "debug",
+                  "difficulty": 3,
+                  "competency": "html-comp-popover",
+                  "prompt": {
+                    "pt-BR": "Desafio, parte 2: a equipe relatou que a dica do frete não fecha quando a pessoa clica fora dela ou aperta Esc. Qual linha corrigir?",
+                    "en": "Challenge, part 2: the team reported that the shipping tip does not close when the person clicks outside it or presses Esc. Which line should be fixed?"
+                  },
+                  "hint": {
+                    "pt-BR": "Compare o comportamento relatado com os dois modos de popover.",
+                    "en": "Compare the reported behavior with the two popover modes."
+                  },
+                  "explanation": {
+                    "pt-BR": "`popover=\"manual\"` desliga o fechamento por clique fora e por Esc. Uma dica passageira deve usar o modo automático, `popover` ou `popover=\"auto\"`. As outras partes da página estão corretas: a FAQ usa `<details>` e a saída usa um `<dialog>` modal com `method=\"dialog\"`.",
+                    "en": "`popover=\"manual\"` turns off closing by outside click and by Esc. A passing tip should use automatic mode, `popover` or `popover=\"auto\"`. The other parts of the page are correct: the FAQ uses `<details>` and the sign out uses a modal `<dialog>` with `method=\"dialog\"`."
+                  },
+                  "code": "<h2>Perguntas frequentes</h2>\n<details name=\"faq\">\n  <summary>Como acompanho meu pedido?</summary>\n  <p>Em Meus pedidos, escolha o pedido.</p>\n</details>\n<button type=\"button\" popovertarget=\"dica-frete\">Como calculamos o frete?</button>\n<div id=\"dica-frete\" popover=\"manual\">O frete depende do CEP e do peso.</div>\n<button type=\"button\" commandfor=\"sair\" command=\"show-modal\">Sair da conta</button>\n<dialog id=\"sair\">\n  <p>Deseja mesmo sair?</p>\n  <form method=\"dialog\">\n    <button value=\"nao\">Continuar comprando</button>\n    <button value=\"sim\">Sair</button>\n  </form>\n</dialog>",
+                  "language": "html",
+                  "bugLine": 7,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "<div id=\"dica-frete\" popover>O frete depende do CEP e do peso.</div>"
+                    },
+                    {
+                      "id": "b",
+                      "text": "<div id=\"dica-frete\" popover=\"manual\" open>O frete depende do CEP e do peso.</div>",
+                      "feedback": {
+                        "pt-BR": "`open` não é atributo de popover, e o modo continuaria manual, sem fechar por clique fora.",
+                        "en": "`open` is not a popover attribute, and the mode would still be manual, with no closing by outside click."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "<dialog id=\"dica-frete\">O frete depende do CEP e do peso.</dialog>",
+                      "feedback": {
+                        "pt-BR": "Trocar por `<dialog>` quebra o botão: `popovertarget` só funciona com elementos que têm o atributo `popover`. E uma dica não precisa ser um diálogo.",
+                        "en": "Switching to `<dialog>` breaks the button: `popovertarget` only works with elements that have the `popover` attribute. And a tip does not need to be a dialog."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "<div id=\"dica-frete\" hidden>O frete depende do CEP e do peso.</div>",
+                      "feedback": {
+                        "pt-BR": "Sem `popover`, o botão perde o alvo e a dica nunca aparece.",
+                        "en": "Without `popover`, the button loses its target and the tip never appears."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "html-popover-ex5-v1",
+                      "type": "debug",
+                      "difficulty": 3,
+                      "competency": "html-comp-popover",
+                      "prompt": {
+                        "pt-BR": "Desafio, parte 2: agora o relato é outro. Os botões \"Continuar comprando\" e \"Sair\" recarregam a página e enviam dados ao servidor, em vez de só fechar a confirmação. Qual linha corrigir?",
+                        "en": "Challenge, part 2: now the report is different. The \"Continuar comprando\" and \"Sair\" buttons reload the page and send data to the server, instead of just closing the confirmation. Which line should be fixed?"
+                      },
+                      "explanation": {
+                        "pt-BR": "Dentro do diálogo, o formulário precisa de `method=\"dialog\"`: assim o clique fecha a confirmação e guarda o `value` do botão em `returnValue`, sem enviar nada. O restante da central está correto.",
+                        "en": "Inside the dialog, the form needs `method=\"dialog\"`: that way the click closes the confirmation and stores the button `value` in `returnValue`, sending nothing. The rest of the help center is correct."
+                      },
+                      "code": "<h2>Perguntas frequentes</h2>\n<details name=\"faq\">\n  <summary>Como acompanho meu pedido?</summary>\n  <p>Em Meus pedidos, escolha o pedido.</p>\n</details>\n<button type=\"button\" popovertarget=\"dica-frete\">Como calculamos o frete?</button>\n<div id=\"dica-frete\" popover>O frete depende do CEP e do peso.</div>\n<button type=\"button\" commandfor=\"sair\" command=\"show-modal\">Sair da conta</button>\n<dialog id=\"sair\">\n  <p>Deseja mesmo sair?</p>\n  <form method=\"post\">\n    <button value=\"nao\">Continuar comprando</button>\n    <button value=\"sim\">Sair</button>\n  </form>\n</dialog>",
+                      "language": "html",
+                      "bugLine": 11,
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "<form method=\"dialog\">"
+                        },
+                        {
+                          "id": "b",
+                          "text": "<form method=\"get\">",
+                          "feedback": {
+                            "pt-BR": "Com `get` o formulário ainda é enviado, só que pela URL.",
+                            "en": "With `get` the form is still submitted, just through the URL."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "<form method=\"post\" popover>",
+                          "feedback": {
+                            "pt-BR": "`popover` esconderia o formulário inteiro, e o envio continuaria indo ao servidor.",
+                            "en": "`popover` would hide the whole form, and submission would still go to the server."
+                          }
+                        },
+                        {
+                          "id": "d",
+                          "text": "<form method=\"close\">",
+                          "feedback": {
+                            "pt-BR": "`close` não é um método de formulário válido; o navegador usaria o padrão `get` e enviaria o formulário.",
+                            "en": "`close` is not a valid form method; the browser would fall back to `get` and submit the form."
+                          }
+                        }
+                      ],
+                      "answer": "a"
+                    }
+                  ]
+                },
+                {
+                  "id": "html-popover-ex6",
+                  "type": "fill_blank",
+                  "difficulty": 3,
+                  "competency": "html-comp-dialog",
+                  "prompt": {
+                    "pt-BR": "Desafio, parte 3: complete a confirmação de saída. O botão deve abrir o diálogo como modal, e os botões internos devem só fechá-lo.",
+                    "en": "Challenge, part 3: complete the sign out confirmation. The button must open the dialog as a modal, and the inner buttons must only close it."
+                  },
+                  "hint": {
+                    "pt-BR": "O id do diálogo precisa ser igual ao valor de commandfor.",
+                    "en": "The dialog id must match the commandfor value."
+                  },
+                  "explanation": {
+                    "pt-BR": "`command=\"show-modal\"` abre como modal o diálogo indicado em `commandfor`, que precisa ter o mesmo `id` (\"sair\"). `method=\"dialog\"` faz os botões fecharem o diálogo e registrarem a escolha em `returnValue`.",
+                    "en": "`command=\"show-modal\"` opens as a modal the dialog named in `commandfor`, which must have the same `id` (\"sair\"). `method=\"dialog\"` makes the buttons close the dialog and record the choice in `returnValue`."
+                  },
+                  "code": "<button type=\"button\" commandfor=\"sair\" command=\"___\">Sair da conta</button>\n<dialog id=\"___\" aria-labelledby=\"sair-titulo\">\n  <h2 id=\"sair-titulo\">Deseja mesmo sair?</h2>\n  <form method=\"___\">\n    <button value=\"nao\">Continuar comprando</button>\n    <button value=\"sim\">Sair</button>\n  </form>\n</dialog>",
+                  "language": "html",
+                  "blanks": [
+                    {
+                      "accept": [
+                        "show-modal"
+                      ]
+                    },
+                    {
+                      "accept": [
+                        "sair"
+                      ],
+                      "caseSensitive": true
+                    },
+                    {
+                      "accept": [
+                        "dialog"
+                      ]
+                    }
+                  ],
+                  "variants": [
+                    {
+                      "id": "html-popover-ex6-v1",
+                      "type": "fill_blank",
+                      "difficulty": 3,
+                      "competency": "html-comp-dialog",
+                      "prompt": {
+                        "pt-BR": "Desafio, parte 3: a mesma confirmação, agora aberta por script. Complete o método que abre como modal e o método do formulário.",
+                        "en": "Challenge, part 3: the same confirmation, now opened by a script. Fill in the method that opens it as a modal and the form method."
+                      },
+                      "explanation": {
+                        "pt-BR": "`showModal()` abre como modal, com página inerte e Esc para fechar. `method=\"dialog\"` transforma o clique nos botões em fechamento do diálogo, sem enviar dados.",
+                        "en": "`showModal()` opens it as a modal, with an inert page and Esc to close. `method=\"dialog\"` turns the button click into closing the dialog, without sending data."
+                      },
+                      "code": "<button type=\"button\" onclick=\"document.getElementById('sair').___()\">Sair da conta</button>\n<dialog id=\"sair\">\n  <h2>Deseja mesmo sair?</h2>\n  <form method=\"___\">\n    <button value=\"nao\">Continuar comprando</button>\n    <button value=\"sim\">Sair</button>\n  </form>\n</dialog>",
+                      "language": "html",
+                      "blanks": [
+                        {
+                          "accept": [
+                            "showModal"
+                          ],
+                          "caseSensitive": true
+                        },
+                        {
+                          "accept": [
+                            "dialog"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "finalAssessment": {

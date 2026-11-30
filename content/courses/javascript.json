@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "javascript",
-  "version": 1,
+  "version": 2,
   "languages": [
     "pt-BR",
     "en"
@@ -55,8 +55,8 @@
     }
   ],
   "changelog": {
-    "pt-BR": "Versão inicial com 5 módulos, desafios por módulo e avaliação final.",
-    "en": "Initial version with 5 modules, module challenges and a final assessment."
+    "pt-BR": "Versão 2: novo módulo Classes e orientação a objetos, com três aulas (classes, construtor e métodos; getters, setters, campos privados e static; herança, super e erros personalizados) e um desafio prático de estoque de uma livraria. Versão 1: versão inicial com 5 módulos, desafios por módulo e avaliação final.",
+    "en": "Version 2: new Classes and object-oriented programming module, with three lessons (classes, constructors and methods; getters, setters, private fields and static; inheritance, super and custom errors) and a hands-on bookstore inventory challenge. Version 1: initial version with 5 modules, module challenges and a final assessment."
   },
   "levels": [
     {
@@ -150,6 +150,13 @@
       "title": {
         "pt-BR": "Assincronismo",
         "en": "Asynchronous programming"
+      }
+    },
+    {
+      "id": "javascript-classes",
+      "title": {
+        "pt-BR": "Classes e herança",
+        "en": "Classes and inheritance"
       }
     }
   ],
@@ -6543,6 +6550,1420 @@
         ],
         "passScore": 0.7
       }
+    },
+    {
+      "id": "javascript-m6",
+      "level": "avancado",
+      "title": {
+        "pt-BR": "Classes e orientação a objetos",
+        "en": "Classes and object-oriented programming"
+      },
+      "summary": {
+        "pt-BR": "Modelar objetos com classes, proteger o estado com campos privados, getters e setters, usar membros estáticos e reaproveitar comportamento com herança e erros personalizados.",
+        "en": "Model objects with classes, protect state with private fields, getters and setters, use static members and reuse behavior with inheritance and custom errors."
+      },
+      "languages": [
+        "pt-BR",
+        "en"
+      ],
+      "status": "available",
+      "units": [
+        {
+          "id": "javascript-m6-u1",
+          "title": {
+            "pt-BR": "Modelando com classes",
+            "en": "Modeling with classes"
+          },
+          "lessons": [
+            {
+              "id": "javascript-classes-basico",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Classes, construtor e métodos",
+                "en": "Classes, constructors and methods"
+              },
+              "objective": {
+                "pt-BR": "Criar classes com `constructor` e métodos, instanciar objetos com `new` e entender o papel de `this` e do `prototype`.",
+                "en": "Create classes with a `constructor` and methods, instantiate objects with `new` and understand the role of `this` and the `prototype`."
+              },
+              "minutes": 9,
+              "competencies": [
+                "javascript-classes"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Quando vários objetos têm o mesmo formato e o mesmo comportamento (contas, produtos, jogadores), uma **classe** descreve esse molde uma única vez. Ela tem:\n\n- um `constructor`, que roda a cada `new` e inicializa as propriedades em `this`;\n- **métodos**, funções que todas as instâncias compartilham.\n\n`new Counter(5)` cria um objeto novo, executa o construtor com `this` apontando para ele e devolve o objeto pronto.",
+                    "en": "When several objects share the same shape and behavior (accounts, products, players), a **class** describes that mold once. It has:\n\n- a `constructor`, which runs on every `new` and initializes properties on `this`;\n- **methods**, functions that all instances share.\n\n`new Counter(5)` creates a new object, runs the constructor with `this` pointing to it and returns the finished object."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Classes são uma sintaxe mais clara sobre algo que o JavaScript sempre teve: **protótipos**. Os métodos ficam em `Counter.prototype`, e cada instância os encontra por ali, sem cópias. Algumas diferenças em relação a funções comuns:\n\n- chamar uma classe sem `new` lança `TypeError`;\n- o corpo da classe roda sempre em modo estrito;\n- ao passar um método solto como callback (`forEach(obj.metodo)`), ele perde o `this`. Use uma arrow function (`() => obj.metodo()`) ou `bind`.",
+                    "en": "Classes are a clearer syntax over something JavaScript always had: **prototypes**. Methods live on `Counter.prototype`, and each instance finds them there, with no copies. Some differences from plain functions:\n\n- calling a class without `new` throws `TypeError`;\n- the class body always runs in strict mode;\n- when you pass a detached method as a callback (`forEach(obj.method)`), it loses `this`. Use an arrow function (`() => obj.method()`) or `bind`."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "javascript",
+                  "code": "class Counter {\n  constructor(start = 0) {   // runs on every `new Counter(...)`\n    this.value = start;      // property of this instance\n  }\n\n  increment(step = 1) {      // method shared by all instances\n    this.value += step;\n    return this;             // returning this allows chaining\n  }\n\n  toString() {\n    return `Counter(${this.value})`;\n  }\n}\n\nconst c = new Counter(5);\nc.increment().increment(3);\nconsole.log(String(c));                                       // Counter(9)\nconsole.log(typeof Counter);                                  // function\nconsole.log(Object.getPrototypeOf(c) === Counter.prototype);  // true\n\nconst other = new Counter();\nconsole.log(other.value, c.increment === other.increment);   // 0 true",
+                  "caption": {
+                    "pt-BR": "Uma classe com construtor, métodos encadeáveis e `toString`. Os métodos são compartilhados pelo `prototype`.",
+                    "en": "A class with a constructor, chainable methods and `toString`. The methods are shared through the `prototype`."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "O que acontece em `new Counter(5)`",
+                    "en": "What happens in `new Counter(5)`"
+                  },
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "kind": "start",
+                      "label": "new Counter(5)"
+                    },
+                    {
+                      "id": "n2",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Cria um objeto vazio",
+                        "en": "Create an empty object"
+                      }
+                    },
+                    {
+                      "id": "n3",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Liga o objeto a Counter.prototype",
+                        "en": "Link the object to Counter.prototype"
+                      }
+                    },
+                    {
+                      "id": "n4",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Executa o constructor com this = objeto",
+                        "en": "Run the constructor with this = object"
+                      }
+                    },
+                    {
+                      "id": "n5",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Devolve o objeto pronto",
+                        "en": "Return the finished object"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "n1",
+                      "to": "n2"
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n3"
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n4"
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n5"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Uma classe é como uma fôrma de biscoito: ela não é um biscoito, mas define o formato de todos. Cada `new` é um biscoito novo, que pode receber cobertura diferente (os valores das propriedades), enquanto a receita de como decorar (os métodos) fica em um só caderno, compartilhado.",
+                    "en": "A class is like a cookie cutter: it is not a cookie, but it defines the shape of all of them. Each `new` is a new cookie, which can get a different topping (the property values), while the decorating recipe (the methods) stays in a single shared notebook."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Use classes quando houver muitos objetos com o mesmo comportamento. Para um único objeto de configuração, um literal `{ ... }` continua mais simples. Nomeie classes com inicial maiúscula (`ShoppingCart`) e instâncias com minúscula (`cart`).",
+                    "en": "Use classes when there are many objects with the same behavior. For a single configuration object, a `{ ... }` literal is still simpler. Name classes with an uppercase initial (`ShoppingCart`) and instances in lowercase (`cart`)."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "javascript-classes-basico-ex1",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "javascript-classes",
+                  "prompt": {
+                    "pt-BR": "Dentro do `constructor` de uma classe, chamado com `new Produto(\"caneta\")`, o que é `this`?",
+                    "en": "Inside a class `constructor`, called with `new Produto(\"caneta\")`, what is `this`?"
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": {
+                        "pt-BR": "O novo objeto que está sendo criado.",
+                        "en": "The new object being created."
+                      }
+                    },
+                    {
+                      "id": "b",
+                      "text": {
+                        "pt-BR": "A própria classe `Produto`.",
+                        "en": "The `Produto` class itself."
+                      },
+                      "feedback": {
+                        "pt-BR": "A classe é a \"fôrma\"; `this` no construtor é o objeto que sai dela.",
+                        "en": "The class is the \"mold\"; `this` in the constructor is the object coming out of it."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "O objeto global (`globalThis`).",
+                        "en": "The global object (`globalThis`)."
+                      },
+                      "feedback": {
+                        "pt-BR": "Isso só aconteceria em uma função comum chamada sem `new` fora do modo estrito. Classes sempre rodam em modo estrito.",
+                        "en": "That would only happen in a plain function called without `new` outside strict mode. Classes always run in strict mode."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": {
+                        "pt-BR": "A string `\"caneta\"` recebida como argumento.",
+                        "en": "The string `\"caneta\"` received as an argument."
+                      },
+                      "feedback": {
+                        "pt-BR": "O argumento chega pelo parâmetro do construtor, não por `this`.",
+                        "en": "The argument arrives through the constructor parameter, not through `this`."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "javascript-classes-basico-ex1-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 1,
+                      "competency": "javascript-classes",
+                      "prompt": {
+                        "pt-BR": "Onde ficam os métodos declarados no corpo de uma classe, como `increment() { ... }`?",
+                        "en": "Where do the methods declared in a class body, such as `increment() { ... }`, live?"
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": {
+                            "pt-BR": "No `prototype` da classe, compartilhado por todas as instâncias.",
+                            "en": "On the class `prototype`, shared by all instances."
+                          }
+                        },
+                        {
+                          "id": "b",
+                          "text": {
+                            "pt-BR": "Copiados dentro de cada objeto criado.",
+                            "en": "Copied into each created object."
+                          },
+                          "feedback": {
+                            "pt-BR": "Isso acontece com propriedades atribuídas em `this` no construtor, não com métodos do corpo da classe.",
+                            "en": "That happens with properties assigned to `this` in the constructor, not with methods in the class body."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": {
+                            "pt-BR": "Em variáveis globais com o nome do método.",
+                            "en": "In global variables named after the method."
+                          },
+                          "feedback": {
+                            "pt-BR": "Métodos não viram variáveis globais; ficam ligados à classe.",
+                            "en": "Methods do not become global variables; they stay tied to the class."
+                          }
+                        }
+                      ],
+                      "answer": "a",
+                      "explanation": {
+                        "pt-BR": "Métodos da classe ficam em `Classe.prototype`, um único objeto compartilhado. Cada instância os encontra pela cadeia de protótipos, então mil objetos não criam mil cópias do método.",
+                        "en": "Class methods live on `Class.prototype`, a single shared object. Each instance finds them through the prototype chain, so a thousand objects do not create a thousand copies of the method."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "`new` cria um objeto vazio ligado ao `prototype` da classe e executa o `constructor` com `this` apontando para ele. No fim, esse objeto é devolvido e guardado na variável.",
+                    "en": "`new` creates an empty object linked to the class `prototype` and runs the `constructor` with `this` pointing to it. At the end, that object is returned and stored in the variable."
+                  }
+                },
+                {
+                  "id": "javascript-classes-basico-ex2",
+                  "type": "fill_blank",
+                  "difficulty": 1,
+                  "competency": "javascript-classes",
+                  "prompt": {
+                    "pt-BR": "Complete a classe e a criação do objeto.",
+                    "en": "Complete the class and the object creation."
+                  },
+                  "code": "class Point {\n  ___(x, y) {\n    this.x = x;\n    this.y = y;\n  }\n}\n\nconst p = ___ Point(1, 2);",
+                  "language": "javascript",
+                  "blanks": [
+                    {
+                      "accept": [
+                        "constructor"
+                      ],
+                      "caseSensitive": true
+                    },
+                    {
+                      "accept": [
+                        "new"
+                      ],
+                      "caseSensitive": true
+                    }
+                  ],
+                  "hint": {
+                    "pt-BR": "O nome do método especial é o mesmo em todas as classes.",
+                    "en": "The special method name is the same in every class."
+                  },
+                  "explanation": {
+                    "pt-BR": "O método especial `constructor` inicializa cada instância, e o operador `new` cria o objeto e chama esse construtor.",
+                    "en": "The special `constructor` method initializes each instance, and the `new` operator creates the object and calls that constructor."
+                  }
+                },
+                {
+                  "id": "javascript-classes-basico-ex3",
+                  "type": "true_false",
+                  "difficulty": 2,
+                  "competency": "javascript-classes",
+                  "prompt": {
+                    "pt-BR": "Uma classe pode ser chamada como função comum, sem `new`: `const p = Point(1, 2);`.",
+                    "en": "A class can be called as a plain function, without `new`: `const p = Point(1, 2);`."
+                  },
+                  "answer": false,
+                  "variants": [
+                    {
+                      "id": "javascript-classes-basico-ex3-v1",
+                      "type": "true_false",
+                      "difficulty": 2,
+                      "competency": "javascript-classes",
+                      "prompt": {
+                        "pt-BR": "`typeof` de uma classe, como `typeof Point`, é `\"function\"`.",
+                        "en": "`typeof` of a class, such as `typeof Point`, is `\"function\"`."
+                      },
+                      "answer": true,
+                      "explanation": {
+                        "pt-BR": "Verdadeiro. Classes são uma sintaxe mais clara sobre funções construtoras e protótipos, que já existiam no JavaScript. Por baixo, `Point` é uma função especial.",
+                        "en": "True. Classes are a clearer syntax over constructor functions and prototypes, which already existed in JavaScript. Underneath, `Point` is a special function."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "Falso. Chamar uma classe sem `new` lança `TypeError: Class constructor Point cannot be invoked without 'new'`. Funções construtoras antigas aceitavam isso e criavam bugs silenciosos; classes não aceitam.",
+                    "en": "False. Calling a class without `new` throws `TypeError: Class constructor Point cannot be invoked without 'new'`. Old constructor functions allowed it and caused silent bugs; classes do not."
+                  }
+                },
+                {
+                  "id": "javascript-classes-basico-ex4",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "javascript-classes",
+                  "prompt": {
+                    "pt-BR": "O que este programa imprime?",
+                    "en": "What does this program print?"
+                  },
+                  "code": "class Wallet {\n  constructor(owner) {\n    this.owner = owner;\n    this.balance = 0;\n  }\n  deposit(amount) {\n    this.balance += amount;\n    return this;\n  }\n}\n\nconst a = new Wallet(\"Ana\");\nconst b = new Wallet(\"Bia\");\na.deposit(50).deposit(25);\nb.deposit(10);\nconsole.log(a.balance, b.balance);\nconsole.log(a.deposit === b.deposit);",
+                  "language": "javascript",
+                  "accept": [
+                    "75 10\ntrue"
+                  ],
+                  "variants": [
+                    {
+                      "id": "javascript-classes-basico-ex4-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "javascript-classes",
+                      "prompt": {
+                        "pt-BR": "O que este programa imprime?",
+                        "en": "What does this program print?"
+                      },
+                      "code": "class Song {\n  constructor(title, seconds) {\n    this.title = title;\n    this.seconds = seconds;\n  }\n  duration() {\n    const m = Math.floor(this.seconds / 60);\n    const s = String(this.seconds % 60).padStart(2, \"0\");\n    return `${m}:${s}`;\n  }\n}\n\nconst s = new Song(\"Garota de Ipanema\", 185);\nconsole.log(s.duration());\nconsole.log(s instanceof Song, Object.keys(s).join(\",\"));",
+                      "language": "javascript",
+                      "accept": [
+                        "3:05\ntrue title,seconds"
+                      ],
+                      "explanation": {
+                        "pt-BR": "185 segundos são 3 minutos e 5 segundos, e `padStart` completa com zero. `instanceof` confirma a classe, e `Object.keys` lista só as propriedades próprias do objeto: `duration` fica no `prototype`, não aparece.",
+                        "en": "185 seconds are 3 minutes and 5 seconds, and `padStart` pads with a zero. `instanceof` confirms the class, and `Object.keys` lists only the object's own properties: `duration` lives on the `prototype`, so it does not appear."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "Cada instância tem seu próprio `balance`, então os depósitos de `a` não afetam `b`. Como `deposit` devolve `this`, as chamadas podem ser encadeadas. O método é o mesmo objeto para as duas instâncias, porque vive no `prototype`.",
+                    "en": "Each instance has its own `balance`, so `a`'s deposits do not affect `b`. Because `deposit` returns `this`, calls can be chained. The method is the same object for both instances, because it lives on the `prototype`."
+                  }
+                },
+                {
+                  "id": "javascript-classes-basico-ex5",
+                  "type": "debug",
+                  "difficulty": 3,
+                  "competency": "javascript-classes",
+                  "prompt": {
+                    "pt-BR": "O programa quebra com `TypeError: Cannot read properties of undefined (reading 'ticks')`. Marque a linha com o erro e escolha a correção.",
+                    "en": "The program crashes with `TypeError: Cannot read properties of undefined (reading 'ticks')`. Mark the line with the error and pick the fix."
+                  },
+                  "language": "javascript",
+                  "code": "class Timer {\n  constructor() {\n    this.ticks = 0;\n  }\n  tick() {\n    this.ticks++;\n  }\n}\n\nconst t = new Timer();\n[1, 2, 3].forEach(t.tick);\nconsole.log(t.ticks);",
+                  "bugLine": 11,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "[1, 2, 3].forEach(() => t.tick());"
+                    },
+                    {
+                      "id": "b",
+                      "text": "[1, 2, 3].forEach(t.tick());",
+                      "feedback": {
+                        "pt-BR": "Isso chama `tick` uma vez e passa o retorno (`undefined`) para o `forEach`, que lança `TypeError` por não receber uma função.",
+                        "en": "This calls `tick` once and passes its return value (`undefined`) to `forEach`, which throws `TypeError` for not receiving a function."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "[1, 2, 3].forEach(Timer.tick);",
+                      "feedback": {
+                        "pt-BR": "`tick` é um método de instância, não estático: `Timer.tick` é `undefined`.",
+                        "en": "`tick` is an instance method, not a static one: `Timer.tick` is `undefined`."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "hint": {
+                    "pt-BR": "Quem é `this` quando o `forEach` chama a função recebida?",
+                    "en": "Who is `this` when `forEach` calls the function it received?"
+                  },
+                  "variants": [
+                    {
+                      "id": "javascript-classes-basico-ex5-v1",
+                      "type": "debug",
+                      "difficulty": 3,
+                      "competency": "javascript-classes",
+                      "prompt": {
+                        "pt-BR": "O programa quebra com `ReferenceError: price is not defined`. Qual linha corrigir?",
+                        "en": "The program crashes with `ReferenceError: price is not defined`. Which line should be fixed?"
+                      },
+                      "language": "javascript",
+                      "code": "class Item {\n  constructor(price, qty) {\n    this.price = price;\n    this.qty = qty;\n  }\n  total() {\n    return price * this.qty;\n  }\n}\n\nconsole.log(new Item(5, 3).total());",
+                      "bugLine": 7,
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "    return this.price * this.qty;"
+                        },
+                        {
+                          "id": "b",
+                          "text": "    return Item.price * this.qty;",
+                          "feedback": {
+                            "pt-BR": "`Item.price` procuraria uma propriedade estática da classe, que não existe: o resultado seria `NaN`.",
+                            "en": "`Item.price` would look for a static property of the class, which does not exist: the result would be `NaN`."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "    let price; return price * this.qty;",
+                          "feedback": {
+                            "pt-BR": "Declara uma variável vazia: `undefined * 3` dá `NaN`.",
+                            "en": "It declares an empty variable: `undefined * 3` gives `NaN`."
+                          }
+                        }
+                      ],
+                      "answer": "a",
+                      "explanation": {
+                        "pt-BR": "Propriedades da instância são acessadas sempre por `this`. Sem `this.`, o JavaScript procura uma variável chamada `price`, que não existe.",
+                        "en": "Instance properties are always accessed through `this`. Without `this.`, JavaScript looks for a variable named `price`, which does not exist."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "Passar `t.tick` desconecta o método do objeto: o `forEach` chama a função sozinha, e dentro da classe (modo estrito) `this` fica `undefined`. Uma arrow function chama `t.tick()` com o objeto certo; `t.tick.bind(t)` também funcionaria.",
+                    "en": "Passing `t.tick` detaches the method from the object: `forEach` calls the function on its own, and inside the class (strict mode) `this` becomes `undefined`. An arrow function calls `t.tick()` with the right object; `t.tick.bind(t)` would also work."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "javascript-classes-encapsulamento",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Getters, setters, campos privados e static",
+                "en": "Getters, setters, private fields and static"
+              },
+              "objective": {
+                "pt-BR": "Proteger o estado com campos `#privados`, expor valores calculados com `get` e `set` e usar membros `static` para recursos da classe.",
+                "en": "Protect state with `#private` fields, expose computed values with `get` and `set` and use `static` members for class-level features."
+              },
+              "minutes": 10,
+              "competencies": [
+                "javascript-classes"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Se qualquer parte do programa pode fazer `conta.saldo = -1000`, a classe não protege nada. Desde o ES2022, campos com prefixo `#` são **privados de verdade**: só o código dentro da classe os enxerga, e tentar `conta.#saldo` de fora é um `SyntaxError`. A antiga convenção `_saldo` é só um aviso; a linguagem não impede o acesso.\n\nPara expor dados com controle, use **acessores**:\n\n- `get saldo() { ... }` roda ao ler `conta.saldo`, sem parênteses;\n- `set saldo(valor) { ... }` roda ao atribuir, e é o lugar ideal para validar.",
+                    "en": "If any part of the program can do `account.balance = -1000`, the class protects nothing. Since ES2022, fields prefixed with `#` are **truly private**: only code inside the class sees them, and trying `account.#balance` from outside is a `SyntaxError`. The old `_balance` convention is just a hint; the language does not block access.\n\nTo expose data with control, use **accessors**:\n\n- `get balance() { ... }` runs when reading `account.balance`, without parentheses;\n- `set balance(value) { ... }` runs on assignment, and is the ideal place to validate."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Membros `static` pertencem à **classe**, não às instâncias: `BankAccount.richest(lista)`. Servem para contadores compartilhados, constantes e métodos de fábrica, como `User.fromJSON(texto)`. Campos e métodos podem ser ao mesmo tempo `static` e privados (`static #nextId`).\n\nPara saber se um objeto tem um campo privado da sua classe, use `#campo in obj`.",
+                    "en": "`static` members belong to the **class**, not to instances: `BankAccount.richest(list)`. They are used for shared counters, constants and factory methods, such as `User.fromJSON(text)`. Fields and methods can be both `static` and private (`static #nextId`).\n\nTo check whether an object has one of your class's private fields, use `#field in obj`."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "javascript",
+                  "code": "class BankAccount {\n  static #nextId = 1;          // private and static: one counter for the whole class\n  #balance = 0;                // private field: invisible outside the class\n\n  constructor(owner) {\n    this.id = BankAccount.#nextId++;\n    this.owner = owner;\n  }\n\n  get balance() {              // read like a property: acc.balance\n    return this.#balance;\n  }\n\n  deposit(amount) {\n    if (amount <= 0) throw new RangeError(\"amount must be positive\");\n    this.#balance += amount;\n  }\n\n  static richest(accounts) {   // called on the class: BankAccount.richest(...)\n    return accounts.reduce((a, b) => (b.balance > a.balance ? b : a));\n  }\n}\n\nconst ana = new BankAccount(\"Ana\");\nconst rui = new BankAccount(\"Rui\");\nana.deposit(100);\nrui.deposit(250);\nconsole.log(ana.id, rui.id, ana.balance);           // 1 2 100\nconsole.log(BankAccount.richest([ana, rui]).owner); // Rui\nconsole.log(Object.keys(ana));                      // [ 'id', 'owner' ]\n// ana.#balance = 1e6;   // SyntaxError: private field outside the class",
+                  "caption": {
+                    "pt-BR": "Campo privado, getter, contador estático privado e método estático em uma conta bancária.",
+                    "en": "A private field, a getter, a private static counter and a static method in a bank account."
+                  }
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Pense no caixa de uma padaria: o cliente vê o total no visor (o getter), mas só o atendente abre a gaveta do dinheiro (o campo privado). Se alguém tenta pagar com valor negativo, o atendente recusa (a validação no setter ou no método).",
+                    "en": "Think of a bakery cash register: the customer sees the total on the display (the getter), but only the cashier opens the money drawer (the private field). If someone tries to pay a negative amount, the cashier refuses (the validation in the setter or method)."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Comece com campos privados e abra só o necessário. Não crie getter e setter para todo campo por reflexo: exponha operações com significado (`deposit`, `withdraw`) em vez de deixar qualquer um mudar o saldo.",
+                    "en": "Start with private fields and open only what is needed. Do not create a getter and setter for every field by reflex: expose meaningful operations (`deposit`, `withdraw`) instead of letting anyone change the balance."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "javascript-classes-encapsulamento-ex1",
+                  "type": "match",
+                  "difficulty": 1,
+                  "competency": "javascript-classes",
+                  "prompt": {
+                    "pt-BR": "Associe cada membro de classe ao seu comportamento.",
+                    "en": "Match each class member to its behavior."
+                  },
+                  "left": [
+                    {
+                      "id": "a",
+                      "text": "#total = 0;"
+                    },
+                    {
+                      "id": "b",
+                      "text": "get total() { ... }"
+                    },
+                    {
+                      "id": "c",
+                      "text": "set total(v) { ... }"
+                    },
+                    {
+                      "id": "d",
+                      "text": "static create() { ... }"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "w",
+                      "text": {
+                        "pt-BR": "Campo acessível só dentro da classe",
+                        "en": "Field accessible only inside the class"
+                      }
+                    },
+                    {
+                      "id": "x",
+                      "text": {
+                        "pt-BR": "Roda ao ler `obj.total`",
+                        "en": "Runs when reading `obj.total`"
+                      }
+                    },
+                    {
+                      "id": "y",
+                      "text": {
+                        "pt-BR": "Roda ao fazer `obj.total = 5`",
+                        "en": "Runs on `obj.total = 5`"
+                      }
+                    },
+                    {
+                      "id": "z",
+                      "text": {
+                        "pt-BR": "Chamado na própria classe, como `Cart.create()`",
+                        "en": "Called on the class itself, as in `Cart.create()`"
+                      }
+                    }
+                  ],
+                  "answer": {
+                    "a": "w",
+                    "b": "x",
+                    "c": "y",
+                    "d": "z"
+                  },
+                  "explanation": {
+                    "pt-BR": "`#` torna o campo privado de verdade. `get` e `set` criam propriedades calculadas, que rodam código ao ler e ao atribuir. `static` pertence à classe, não às instâncias.",
+                    "en": "`#` makes the field truly private. `get` and `set` create computed properties, which run code on read and on assignment. `static` belongs to the class, not to the instances."
+                  }
+                },
+                {
+                  "id": "javascript-classes-encapsulamento-ex2",
+                  "type": "true_false",
+                  "difficulty": 1,
+                  "competency": "javascript-classes",
+                  "prompt": {
+                    "pt-BR": "Fora da classe, `conta.#saldo` devolve `undefined`.",
+                    "en": "Outside the class, `account.#balance` returns `undefined`."
+                  },
+                  "answer": false,
+                  "variants": [
+                    {
+                      "id": "javascript-classes-encapsulamento-ex2-v1",
+                      "type": "true_false",
+                      "difficulty": 1,
+                      "competency": "javascript-classes",
+                      "prompt": {
+                        "pt-BR": "Uma propriedade chamada `_saldo` (com sublinhado) é privada e a linguagem impede o acesso de fora da classe.",
+                        "en": "A property named `_balance` (with an underscore) is private and the language blocks access from outside the class."
+                      },
+                      "answer": false,
+                      "explanation": {
+                        "pt-BR": "Falso. O sublinhado é só uma convenção: `obj._saldo` funciona normalmente de qualquer lugar. A privacidade garantida pela linguagem vem do prefixo `#`.",
+                        "en": "False. The underscore is just a convention: `obj._balance` works normally from anywhere. Language-enforced privacy comes from the `#` prefix."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "Falso. Acessar um campo privado fora da classe nem chega a rodar: é um `SyntaxError` detectado quando o código é lido. Essa é a diferença para a convenção `_saldo`, que é só um aviso entre programadores.",
+                    "en": "False. Accessing a private field outside the class does not even run: it is a `SyntaxError` detected when the code is parsed. That is the difference from the `_balance` convention, which is just a hint between programmers."
+                  }
+                },
+                {
+                  "id": "javascript-classes-encapsulamento-ex3",
+                  "type": "fill_blank",
+                  "difficulty": 2,
+                  "competency": "javascript-classes",
+                  "prompt": {
+                    "pt-BR": "Complete a classe para que `t.fahrenheit` seja lido como propriedade e `t.fahrenheit = 212` converta e guarde em Celsius.",
+                    "en": "Complete the class so that `t.fahrenheit` is read as a property and `t.fahrenheit = 212` converts and stores it in Celsius."
+                  },
+                  "code": "class Temperature {\n  #celsius = 0;\n\n  ___ fahrenheit() {\n    return this.#celsius * 9 / 5 + 32;\n  }\n\n  ___ fahrenheit(f) {\n    this.#celsius = (f - 32) * 5 / 9;\n  }\n}",
+                  "language": "javascript",
+                  "blanks": [
+                    {
+                      "accept": [
+                        "get"
+                      ],
+                      "caseSensitive": true
+                    },
+                    {
+                      "accept": [
+                        "set"
+                      ],
+                      "caseSensitive": true
+                    }
+                  ],
+                  "variants": [
+                    {
+                      "id": "javascript-classes-encapsulamento-ex3-v1",
+                      "type": "fill_blank",
+                      "difficulty": 2,
+                      "competency": "javascript-classes",
+                      "prompt": {
+                        "pt-BR": "Complete para que `fromJSON` seja chamado na própria classe: `User.fromJSON(texto)`.",
+                        "en": "Complete so that `fromJSON` is called on the class itself: `User.fromJSON(text)`."
+                      },
+                      "code": "class User {\n  constructor(name) {\n    this.name = name;\n  }\n  ___ fromJSON(text) {\n    return new User(JSON.parse(text).name);\n  }\n}",
+                      "language": "javascript",
+                      "blanks": [
+                        {
+                          "accept": [
+                            "static"
+                          ],
+                          "caseSensitive": true
+                        }
+                      ],
+                      "explanation": {
+                        "pt-BR": "Métodos `static` pertencem à classe. São úteis como \"fábricas\", que criam instâncias a partir de outros formatos, como texto JSON.",
+                        "en": "`static` methods belong to the class. They are useful as \"factories\" that create instances from other formats, such as JSON text."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "`get` define o que acontece ao ler `t.fahrenheit`, e `set` define o que acontece ao atribuir. Os dois podem ter o mesmo nome e juntos formam uma propriedade calculada sobre o campo privado `#celsius`.",
+                    "en": "`get` defines what happens when reading `t.fahrenheit`, and `set` defines what happens on assignment. Both may share the same name and together form a computed property over the private `#celsius` field."
+                  }
+                },
+                {
+                  "id": "javascript-classes-encapsulamento-ex4",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "javascript-classes",
+                  "prompt": {
+                    "pt-BR": "O que este programa imprime?",
+                    "en": "What does this program print?"
+                  },
+                  "code": "class Product {\n  static count = 0;\n  #price;\n\n  constructor(name, price) {\n    this.name = name;\n    this.#price = price;\n    Product.count++;\n  }\n  get price() {\n    return this.#price;\n  }\n  set price(value) {\n    if (value < 0) return;   // ignore negative prices\n    this.#price = value;\n  }\n}\n\nconst p = new Product(\"pen\", 3);\nnew Product(\"notebook\", 20);\np.price = -10;\np.price = 4;\nconsole.log(p.price, Product.count, p.count);\nconsole.log(JSON.stringify(p));",
+                  "language": "javascript",
+                  "accept": [
+                    "4 2 undefined\n{\"name\":\"pen\"}"
+                  ],
+                  "hint": {
+                    "pt-BR": "Membros `static` ficam na classe, não no objeto.",
+                    "en": "`static` members live on the class, not on the object."
+                  },
+                  "variants": [
+                    {
+                      "id": "javascript-classes-encapsulamento-ex4-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "javascript-classes",
+                      "prompt": {
+                        "pt-BR": "O que este programa imprime?",
+                        "en": "What does this program print?"
+                      },
+                      "code": "class Stock {\n  #qty = 0;\n  add(n) {\n    this.#qty += n;\n    return this;\n  }\n  get empty() {\n    return this.#qty === 0;\n  }\n  static has(obj) {\n    return #qty in obj;\n  }\n}\n\nconst s = new Stock();\nconsole.log(s.empty);\ns.add(2).add(3);\nconsole.log(s.empty, Stock.has(s), Stock.has({ qty: 5 }));",
+                      "language": "javascript",
+                      "accept": [
+                        "true\nfalse true false"
+                      ],
+                      "explanation": {
+                        "pt-BR": "No início `#qty` é 0, então `empty` é `true`. Depois de somar 5, vira `false`. `#qty in obj` verifica se o objeto tem o campo privado da classe: a instância tem, um objeto literal com `qty` público não tem.",
+                        "en": "At first `#qty` is 0, so `empty` is `true`. After adding 5, it becomes `false`. `#qty in obj` checks whether the object has the class's private field: the instance does, a literal object with a public `qty` does not."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "O setter ignora `-10` e aceita `4`. `count` é estático: vale 2 depois de duas criações e não existe nas instâncias, por isso `p.count` é `undefined`. `JSON.stringify` só enxerga propriedades públicas próprias, então `#price` e o getter ficam de fora.",
+                    "en": "The setter ignores `-10` and accepts `4`. `count` is static: it is 2 after two creations and does not exist on instances, so `p.count` is `undefined`. `JSON.stringify` only sees own public properties, so `#price` and the getter are left out."
+                  }
+                },
+                {
+                  "id": "javascript-classes-encapsulamento-ex5",
+                  "type": "multiple_choice",
+                  "difficulty": 2,
+                  "competency": "javascript-classes",
+                  "prompt": {
+                    "pt-BR": "Uma classe `Money` precisa de um jeito de criar valores a partir de centavos: `Money.fromCents(1999)`. Como declarar `fromCents`?",
+                    "en": "A `Money` class needs a way to create values from cents: `Money.fromCents(1999)`. How should `fromCents` be declared?"
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "static fromCents(cents) { return new Money(cents / 100); }"
+                    },
+                    {
+                      "id": "b",
+                      "text": "fromCents(cents) { return new Money(cents / 100); }",
+                      "feedback": {
+                        "pt-BR": "Sem `static`, o método fica no `prototype` e só pode ser chamado em uma instância já existente: `Money.fromCents` seria `undefined`.",
+                        "en": "Without `static`, the method lives on the `prototype` and can only be called on an existing instance: `Money.fromCents` would be `undefined`."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "get fromCents(cents) { return new Money(cents / 100); }",
+                      "feedback": {
+                        "pt-BR": "Getters não recebem parâmetros; isso é um `SyntaxError`.",
+                        "en": "Getters take no parameters; this is a `SyntaxError`."
+                      }
+                    },
+                    {
+                      "id": "d",
+                      "text": "#fromCents(cents) { return new Money(cents / 100); }",
+                      "feedback": {
+                        "pt-BR": "Um método privado não pode ser chamado de fora da classe.",
+                        "en": "A private method cannot be called from outside the class."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "javascript-classes-encapsulamento-ex5-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 2,
+                      "competency": "javascript-classes",
+                      "prompt": {
+                        "pt-BR": "Por que usar um setter em vez de uma propriedade pública comum para `idade`?",
+                        "en": "Why use a setter instead of a plain public property for `age`?"
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": {
+                            "pt-BR": "Para validar o valor (por exemplo, recusar idade negativa) sem mudar a forma de uso `p.idade = 30`.",
+                            "en": "To validate the value (for example, reject a negative age) without changing how it is used, `p.age = 30`."
+                          }
+                        },
+                        {
+                          "id": "b",
+                          "text": {
+                            "pt-BR": "Porque propriedades públicas não podem ser alteradas.",
+                            "en": "Because public properties cannot be changed."
+                          },
+                          "feedback": {
+                            "pt-BR": "Propriedades públicas podem ser alteradas livremente; esse é justamente o problema que o setter resolve.",
+                            "en": "Public properties can be changed freely; that is exactly the problem the setter solves."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": {
+                            "pt-BR": "Porque setters deixam o código mais rápido.",
+                            "en": "Because setters make code faster."
+                          },
+                          "feedback": {
+                            "pt-BR": "Setters adicionam uma chamada de função; o ganho é controle, não velocidade.",
+                            "en": "Setters add a function call; the gain is control, not speed."
+                          }
+                        }
+                      ],
+                      "answer": "a",
+                      "explanation": {
+                        "pt-BR": "O setter roda a cada atribuição, então é o lugar para validar ou normalizar o valor antes de guardá-lo no campo privado. Quem usa a classe continua escrevendo `p.idade = 30`.",
+                        "en": "The setter runs on every assignment, so it is the place to validate or normalize the value before storing it in the private field. Users of the class still write `p.age = 30`."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "Como `fromCents` é chamado na classe e devolve uma instância nova, ele é um método `static` que usa `new` internamente. É o padrão \"método de fábrica\".",
+                    "en": "Because `fromCents` is called on the class and returns a new instance, it is a `static` method that uses `new` internally. This is the \"factory method\" pattern."
+                  }
+                },
+                {
+                  "id": "javascript-classes-encapsulamento-ex6",
+                  "type": "debug",
+                  "difficulty": 3,
+                  "competency": "javascript-classes",
+                  "prompt": {
+                    "pt-BR": "O programa quebra com `TypeError: m.square is not a function`. Qual linha corrigir?",
+                    "en": "The program crashes with `TypeError: m.square is not a function`. Which line should be fixed?"
+                  },
+                  "language": "javascript",
+                  "code": "class MathUtil {\n  static square(n) {\n    return n * n;\n  }\n}\n\nconst m = new MathUtil();\nconsole.log(m.square(4));",
+                  "bugLine": 8,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "console.log(MathUtil.square(4));"
+                    },
+                    {
+                      "id": "b",
+                      "text": "console.log(MathUtil.prototype.square(4));",
+                      "feedback": {
+                        "pt-BR": "Métodos estáticos não ficam no `prototype`; o erro continua.",
+                        "en": "Static methods do not live on the `prototype`; the error remains."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "console.log(this.square(4));",
+                      "feedback": {
+                        "pt-BR": "Fora de qualquer classe, `this` não é `MathUtil`, então `square` não existe ali.",
+                        "en": "Outside any class, `this` is not `MathUtil`, so `square` does not exist there."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "javascript-classes-encapsulamento-ex6-v1",
+                      "type": "debug",
+                      "difficulty": 3,
+                      "competency": "javascript-classes",
+                      "prompt": {
+                        "pt-BR": "O programa quebra com `TypeError: acc.balance is not a function`. Qual linha corrigir?",
+                        "en": "The program crashes with `TypeError: acc.balance is not a function`. Which line should be fixed?"
+                      },
+                      "language": "javascript",
+                      "code": "class Account {\n  #balance = 50;\n  get balance() {\n    return this.#balance;\n  }\n}\n\nconst acc = new Account();\nconsole.log(acc.balance());",
+                      "bugLine": 9,
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "console.log(acc.balance);"
+                        },
+                        {
+                          "id": "b",
+                          "text": "console.log(acc.#balance);",
+                          "feedback": {
+                            "pt-BR": "Campos privados não podem ser acessados fora da classe: `SyntaxError`.",
+                            "en": "Private fields cannot be accessed outside the class: `SyntaxError`."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "console.log(acc.get.balance());",
+                          "feedback": {
+                            "pt-BR": "`get` é uma palavra da declaração, não uma propriedade do objeto.",
+                            "en": "`get` is a declaration keyword, not a property of the object."
+                          }
+                        }
+                      ],
+                      "answer": "a",
+                      "explanation": {
+                        "pt-BR": "Um getter é lido como propriedade, sem parênteses. `acc.balance` já executa o getter e devolve o número; os parênteses tentam chamar esse número como função.",
+                        "en": "A getter is read as a property, without parentheses. `acc.balance` already runs the getter and returns the number; the parentheses try to call that number as a function."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "`square` é `static`: pertence a `MathUtil`, não às instâncias e nem ao `prototype`. A chamada correta é `MathUtil.square(4)`, que imprime `16`.",
+                    "en": "`square` is `static`: it belongs to `MathUtil`, not to instances nor to the `prototype`. The correct call is `MathUtil.square(4)`, which prints `16`."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "javascript-classes-heranca",
+              "kind": "lesson",
+              "title": {
+                "pt-BR": "Herança, super e erros personalizados",
+                "en": "Inheritance, super and custom errors"
+              },
+              "objective": {
+                "pt-BR": "Estender classes com `extends`, chamar o construtor e os métodos da mãe com `super`, sobrescrever métodos e criar erros personalizados reconhecidos com `instanceof`.",
+                "en": "Extend classes with `extends`, call the parent constructor and methods with `super`, override methods and create custom errors recognized with `instanceof`."
+              },
+              "minutes": 12,
+              "competencies": [
+                "javascript-classes"
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Com `class Circle extends Shape`, `Circle` **herda** os métodos de `Shape` e pode acrescentar ou **sobrescrever** comportamentos. Regras principais:\n\n- se a filha tem construtor, ele precisa chamar `super(...)` antes de usar `this`;\n- se a filha não declara construtor, ganha um padrão que repassa os argumentos para `super`;\n- um método com o mesmo nome na filha substitui o da mãe; `super.metodo()` chama a versão original;\n- `obj instanceof Shape` é `true` para qualquer objeto de uma classe derivada de `Shape`.",
+                    "en": "With `class Circle extends Shape`, `Circle` **inherits** `Shape`'s methods and can add or **override** behavior. Main rules:\n\n- if the child has a constructor, it must call `super(...)` before using `this`;\n- if the child declares no constructor, it gets a default one that forwards the arguments to `super`;\n- a method with the same name in the child replaces the parent's; `super.method()` calls the original version;\n- `obj instanceof Shape` is `true` for any object of a class derived from `Shape`."
+                  }
+                },
+                {
+                  "type": "text",
+                  "body": {
+                    "pt-BR": "Um uso muito comum de herança é criar **erros personalizados**: `class ValidationError extends Error`. O construtor passa a mensagem para `super`, troca o `name` e pode guardar dados extras, como o campo inválido. No `catch`, `instanceof` separa os erros que você sabe tratar dos inesperados, que devem continuar subindo com `throw e`.",
+                    "en": "A very common use of inheritance is creating **custom errors**: `class ValidationError extends Error`. The constructor passes the message to `super`, changes `name` and can store extra data, such as the invalid field. In `catch`, `instanceof` separates the errors you know how to handle from unexpected ones, which should keep propagating with `throw e`."
+                  }
+                },
+                {
+                  "type": "code",
+                  "language": "javascript",
+                  "code": "class Shape {\n  constructor(name) {\n    this.name = name;\n  }\n  area() {\n    return 0;\n  }\n  describe() {\n    return `${this.name}: ${this.area().toFixed(2)}`;\n  }\n}\n\nclass Circle extends Shape {\n  constructor(r) {\n    super(\"circle\");          // calls Shape's constructor; must come before `this`\n    this.r = r;\n  }\n  area() {                    // override: replaces Shape's version\n    return Math.PI * this.r ** 2;\n  }\n}\n\nclass Square extends Shape {\n  constructor(side) {\n    super(\"square\");\n    this.side = side;\n  }\n  area() {\n    return this.side ** 2;\n  }\n  describe() {\n    return `${super.describe()} (4 sides)`;  // reuses the parent's version\n  }\n}\n\nfor (const s of [new Circle(1), new Square(2)]) {\n  console.log(s.describe());\n}\n// circle: 3.14\n// square: 4.00 (4 sides)\n\nclass ValidationError extends Error {\n  constructor(field, message) {\n    super(message);              // sets message and the stack trace\n    this.name = \"ValidationError\";\n    this.field = field;\n  }\n}\n\ntry {\n  throw new ValidationError(\"email\", \"invalid e-mail\");\n} catch (e) {\n  if (e instanceof ValidationError) {\n    console.log(`${e.name} [${e.field}]: ${e.message}`);\n  } else {\n    throw e;                     // unknown errors keep propagating\n  }\n}\n// ValidationError [email]: invalid e-mail",
+                  "caption": {
+                    "pt-BR": "Uma hierarquia de formas com sobrescrita e `super`, e um erro personalizado tratado com `instanceof`.",
+                    "en": "A shape hierarchy with overriding and `super`, and a custom error handled with `instanceof`."
+                  }
+                },
+                {
+                  "type": "flowchart",
+                  "caption": {
+                    "pt-BR": "Como `obj.describe()` encontra o método certo",
+                    "en": "How `obj.describe()` finds the right method"
+                  },
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "kind": "start",
+                      "label": "square.describe()"
+                    },
+                    {
+                      "id": "n2",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "Square.prototype tem describe?",
+                        "en": "Does Square.prototype have describe?"
+                      }
+                    },
+                    {
+                      "id": "n3",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Usa a versão de Square",
+                        "en": "Use the Square version"
+                      }
+                    },
+                    {
+                      "id": "n4",
+                      "kind": "decision",
+                      "label": {
+                        "pt-BR": "Shape.prototype tem describe?",
+                        "en": "Does Shape.prototype have describe?"
+                      }
+                    },
+                    {
+                      "id": "n5",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Usa a versão herdada de Shape",
+                        "en": "Use the version inherited from Shape"
+                      }
+                    },
+                    {
+                      "id": "n6",
+                      "kind": "process",
+                      "label": {
+                        "pt-BR": "Não encontrado: TypeError ao chamar",
+                        "en": "Not found: TypeError when calling"
+                      }
+                    },
+                    {
+                      "id": "n7",
+                      "kind": "end",
+                      "label": {
+                        "pt-BR": "Fim",
+                        "en": "End"
+                      }
+                    }
+                  ],
+                  "edges": [
+                    {
+                      "from": "n1",
+                      "to": "n2"
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n3",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n2",
+                      "to": "n4",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n5",
+                      "label": {
+                        "pt-BR": "sim",
+                        "en": "yes"
+                      }
+                    },
+                    {
+                      "from": "n4",
+                      "to": "n6",
+                      "label": {
+                        "pt-BR": "não",
+                        "en": "no"
+                      }
+                    },
+                    {
+                      "from": "n3",
+                      "to": "n7"
+                    },
+                    {
+                      "from": "n5",
+                      "to": "n7"
+                    },
+                    {
+                      "from": "n6",
+                      "to": "n7"
+                    }
+                  ]
+                },
+                {
+                  "type": "analogy",
+                  "body": {
+                    "pt-BR": "Herança lembra uma franquia: cada loja segue o manual da matriz (os métodos herdados), mas pode adaptar uma receita regional (sobrescrever). Quando quer manter a receita original e só acrescentar um toque, a loja consulta a matriz (`super.metodo()`).",
+                    "en": "Inheritance is like a franchise: each store follows headquarters' manual (the inherited methods), but can adapt a regional recipe (override). When it wants to keep the original recipe and just add a touch, the store checks with headquarters (`super.method()`)."
+                  }
+                },
+                {
+                  "type": "tip",
+                  "body": {
+                    "pt-BR": "Use herança só quando a relação é \"é um\" (um `Circle` é uma `Shape`) e mantenha as hierarquias rasas. Quando a relação é \"tem um\" (um carro tem um motor), prefira composição: guarde o outro objeto em uma propriedade.",
+                    "en": "Use inheritance only when the relationship is \"is a\" (a `Circle` is a `Shape`) and keep hierarchies shallow. When the relationship is \"has a\" (a car has an engine), prefer composition: keep the other object in a property."
+                  }
+                }
+              ],
+              "exercises": [
+                {
+                  "id": "javascript-classes-heranca-ex1",
+                  "type": "multiple_choice",
+                  "difficulty": 1,
+                  "competency": "javascript-classes",
+                  "prompt": {
+                    "pt-BR": "No construtor de `class Circle extends Shape`, o que faz `super(\"circle\")`?",
+                    "en": "In the constructor of `class Circle extends Shape`, what does `super(\"circle\")` do?"
+                  },
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": {
+                        "pt-BR": "Chama o construtor de `Shape`, que inicializa a parte herdada do objeto.",
+                        "en": "Calls `Shape`'s constructor, which initializes the inherited part of the object."
+                      }
+                    },
+                    {
+                      "id": "b",
+                      "text": {
+                        "pt-BR": "Cria um segundo objeto `Shape`, separado do `Circle`.",
+                        "en": "Creates a second `Shape` object, separate from the `Circle`."
+                      },
+                      "feedback": {
+                        "pt-BR": "Existe um único objeto; `super` apenas roda a inicialização da mãe sobre ele.",
+                        "en": "There is a single object; `super` just runs the parent's initialization on it."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": {
+                        "pt-BR": "Renomeia a classe para `\"circle\"`.",
+                        "en": "Renames the class to `\"circle\"`."
+                      },
+                      "feedback": {
+                        "pt-BR": "`\"circle\"` é só o argumento repassado ao construtor de `Shape`.",
+                        "en": "`\"circle\"` is just the argument passed to `Shape`'s constructor."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "javascript-classes-heranca-ex1-v1",
+                      "type": "multiple_choice",
+                      "difficulty": 1,
+                      "competency": "javascript-classes",
+                      "prompt": {
+                        "pt-BR": "Em um método da classe filha, o que faz `super.describe()`?",
+                        "en": "In a child class method, what does `super.describe()` do?"
+                      },
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": {
+                            "pt-BR": "Executa o `describe` da classe mãe usando o objeto atual.",
+                            "en": "Runs the parent class `describe` using the current object."
+                          }
+                        },
+                        {
+                          "id": "b",
+                          "text": {
+                            "pt-BR": "Executa o próprio `describe` da filha de novo, em recursão.",
+                            "en": "Runs the child's own `describe` again, recursively."
+                          },
+                          "feedback": {
+                            "pt-BR": "Isso seria `this.describe()`. `super` pula a versão da filha.",
+                            "en": "That would be `this.describe()`. `super` skips the child's version."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": {
+                            "pt-BR": "Apaga o método `describe` da classe mãe.",
+                            "en": "Deletes the `describe` method from the parent class."
+                          },
+                          "feedback": {
+                            "pt-BR": "`super` só lê e chama; não altera a classe mãe.",
+                            "en": "`super` only reads and calls; it does not change the parent class."
+                          }
+                        }
+                      ],
+                      "answer": "a",
+                      "explanation": {
+                        "pt-BR": "`super.metodo()` chama a versão da classe mãe, com o mesmo `this`. É o jeito de estender um comportamento herdado em vez de reescrevê-lo do zero.",
+                        "en": "`super.method()` calls the parent class version, with the same `this`. It is how you extend inherited behavior instead of rewriting it from scratch."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "`super(...)` executa o construtor da classe mãe com os argumentos dados, preparando o objeto (aqui, definindo `this.name`). Só depois disso a classe filha pode usar `this`.",
+                    "en": "`super(...)` runs the parent class constructor with the given arguments, preparing the object (here, setting `this.name`). Only after that can the child class use `this`."
+                  }
+                },
+                {
+                  "id": "javascript-classes-heranca-ex2",
+                  "type": "true_false",
+                  "difficulty": 1,
+                  "competency": "javascript-classes",
+                  "prompt": {
+                    "pt-BR": "No construtor de uma classe filha, usar `this` antes de chamar `super()` lança `ReferenceError`.",
+                    "en": "In a child class constructor, using `this` before calling `super()` throws `ReferenceError`."
+                  },
+                  "answer": true,
+                  "variants": [
+                    {
+                      "id": "javascript-classes-heranca-ex2-v1",
+                      "type": "true_false",
+                      "difficulty": 1,
+                      "competency": "javascript-classes",
+                      "prompt": {
+                        "pt-BR": "Se `Circle` estende `Shape`, então `new Circle(1) instanceof Shape` é `false`, porque o objeto foi criado com `Circle`.",
+                        "en": "If `Circle` extends `Shape`, then `new Circle(1) instanceof Shape` is `false`, because the object was created with `Circle`."
+                      },
+                      "answer": false,
+                      "explanation": {
+                        "pt-BR": "Falso. `instanceof` percorre toda a cadeia de protótipos: um `Circle` também é um `Shape`. Por isso `catch (e) { if (e instanceof Error) ... }` funciona para erros personalizados.",
+                        "en": "False. `instanceof` walks the whole prototype chain: a `Circle` is also a `Shape`. That is why `catch (e) { if (e instanceof Error) ... }` works for custom errors."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "Verdadeiro. Em classes derivadas, o objeto só passa a existir quando o construtor da mãe roda. Por isso `super(...)` precisa vir antes de qualquer `this`.",
+                    "en": "True. In derived classes, the object only comes into existence when the parent constructor runs. That is why `super(...)` must come before any `this`."
+                  }
+                },
+                {
+                  "id": "javascript-classes-heranca-ex3",
+                  "type": "order",
+                  "difficulty": 2,
+                  "competency": "javascript-classes",
+                  "prompt": {
+                    "pt-BR": "Ordene as linhas para criar um erro personalizado `NotFoundError` cuja mensagem seja `\"<recurso> not found\"`.",
+                    "en": "Order the lines to create a custom `NotFoundError` whose message is `\"<resource> not found\"`."
+                  },
+                  "items": [
+                    {
+                      "id": "l1",
+                      "text": "class NotFoundError extends Error {"
+                    },
+                    {
+                      "id": "l2",
+                      "text": "  constructor(resource) {"
+                    },
+                    {
+                      "id": "l3",
+                      "text": "    super(`${resource} not found`);"
+                    },
+                    {
+                      "id": "l4",
+                      "text": "    this.name = \"NotFoundError\";"
+                    },
+                    {
+                      "id": "l5",
+                      "text": "  }"
+                    },
+                    {
+                      "id": "l6",
+                      "text": "}"
+                    }
+                  ],
+                  "answer": [
+                    "l1",
+                    "l2",
+                    "l3",
+                    "l4",
+                    "l5",
+                    "l6"
+                  ],
+                  "explanation": {
+                    "pt-BR": "A classe estende `Error`; no construtor, `super(...)` vem primeiro e define a mensagem. Só depois é permitido usar `this` para trocar o `name`, que aparece em logs e em `String(erro)`.",
+                    "en": "The class extends `Error`; in the constructor, `super(...)` comes first and sets the message. Only then is it allowed to use `this` to change the `name`, which shows up in logs and in `String(error)`."
+                  }
+                },
+                {
+                  "id": "javascript-classes-heranca-ex4",
+                  "type": "output",
+                  "difficulty": 2,
+                  "competency": "javascript-classes",
+                  "prompt": {
+                    "pt-BR": "O que este programa imprime?",
+                    "en": "What does this program print?"
+                  },
+                  "code": "class Animal {\n  constructor(name) {\n    this.name = name;\n  }\n  speak() {\n    return `${this.name} makes a sound`;\n  }\n}\n\nclass Dog extends Animal {\n  speak() {\n    return `${super.speak()}: woof`;\n  }\n}\n\nconst d = new Dog(\"Rex\");\nconsole.log(d.speak());\nconsole.log(d instanceof Animal, d instanceof Dog);\nconsole.log(Object.getPrototypeOf(Dog) === Animal);",
+                  "language": "javascript",
+                  "accept": [
+                    "Rex makes a sound: woof\ntrue true\ntrue"
+                  ],
+                  "variants": [
+                    {
+                      "id": "javascript-classes-heranca-ex4-v1",
+                      "type": "output",
+                      "difficulty": 2,
+                      "competency": "javascript-classes",
+                      "prompt": {
+                        "pt-BR": "O que este programa imprime?",
+                        "en": "What does this program print?"
+                      },
+                      "code": "class AppError extends Error {\n  constructor(message, code) {\n    super(message);\n    this.name = \"AppError\";\n    this.code = code;\n  }\n}\n\ntry {\n  throw new AppError(\"disk full\", 507);\n} catch (e) {\n  console.log(e instanceof Error, e.name, e.code);\n  console.log(String(e));\n}",
+                      "language": "javascript",
+                      "accept": [
+                        "true AppError 507\nAppError: disk full"
+                      ],
+                      "explanation": {
+                        "pt-BR": "`AppError` é um `Error`, então `instanceof Error` é `true`. O `name` trocado aparece na conversão para texto, que segue o formato `nome: mensagem`. Campos extras, como `code`, carregam dados úteis para quem trata o erro.",
+                        "en": "`AppError` is an `Error`, so `instanceof Error` is `true`. The changed `name` shows up when converting to text, which follows the `name: message` format. Extra fields, such as `code`, carry useful data for whoever handles the error."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "`Dog` não declara construtor, então ganha um padrão que repassa os argumentos para `super`, e `name` vira `\"Rex\"`. O `speak` da filha reaproveita o da mãe com `super.speak()`. O objeto é instância das duas classes, e a própria classe `Dog` tem `Animal` como protótipo.",
+                    "en": "`Dog` declares no constructor, so it gets a default one that forwards the arguments to `super`, and `name` becomes `\"Rex\"`. The child's `speak` reuses the parent's with `super.speak()`. The object is an instance of both classes, and the `Dog` class itself has `Animal` as its prototype."
+                  }
+                },
+                {
+                  "id": "javascript-classes-heranca-ex5",
+                  "type": "debug",
+                  "difficulty": 3,
+                  "competency": "javascript-classes",
+                  "prompt": {
+                    "pt-BR": "Deveria imprimir `limit of 5 exceeded`, mas imprime uma linha vazia. Qual linha corrigir?",
+                    "en": "It should print `limit of 5 exceeded`, but it prints an empty line. Which line should be fixed?"
+                  },
+                  "language": "javascript",
+                  "code": "class QuotaError extends Error {\n  constructor(limit) {\n    super();\n    this.name = \"QuotaError\";\n    this.limit = limit;\n  }\n}\n\ntry {\n  throw new QuotaError(5);\n} catch (e) {\n  console.log(e.message);\n}",
+                  "bugLine": 3,
+                  "options": [
+                    {
+                      "id": "a",
+                      "text": "    super(`limit of ${limit} exceeded`);"
+                    },
+                    {
+                      "id": "b",
+                      "text": "    super(limit);",
+                      "feedback": {
+                        "pt-BR": "A mensagem passaria a ser só `\"5\"`.",
+                        "en": "The message would be just `\"5\"`."
+                      }
+                    },
+                    {
+                      "id": "c",
+                      "text": "    Error(`limit of ${limit} exceeded`);",
+                      "feedback": {
+                        "pt-BR": "Cria um erro separado que é descartado, e sem `super()` o uso de `this` na linha seguinte lança `ReferenceError`.",
+                        "en": "It creates a separate error that is discarded, and without `super()` the use of `this` on the next line throws `ReferenceError`."
+                      }
+                    }
+                  ],
+                  "answer": "a",
+                  "variants": [
+                    {
+                      "id": "javascript-classes-heranca-ex5-v1",
+                      "type": "debug",
+                      "difficulty": 3,
+                      "competency": "javascript-classes",
+                      "prompt": {
+                        "pt-BR": "`new Rect(2, 3).describe()` deveria imprimir `rect: 6`, mas imprime `rect: 0`. Qual linha corrigir?",
+                        "en": "`new Rect(2, 3).describe()` should print `rect: 6`, but it prints `rect: 0`. Which line should be fixed?"
+                      },
+                      "language": "javascript",
+                      "code": "class Shape {\n  area() { return 0; }\n  describe() { return `${this.constructor.name.toLowerCase()}: ${this.area()}`; }\n}\n\nclass Rect extends Shape {\n  constructor(w, h) {\n    super();\n    this.w = w;\n    this.h = h;\n  }\n  aera() { return this.w * this.h; }\n}\n\nconsole.log(new Rect(2, 3).describe());",
+                      "bugLine": 12,
+                      "options": [
+                        {
+                          "id": "a",
+                          "text": "  area() { return this.w * this.h; }"
+                        },
+                        {
+                          "id": "b",
+                          "text": "  super.area() { return this.w * this.h; }",
+                          "feedback": {
+                            "pt-BR": "`super.area()` é uma chamada, não uma declaração de método: `SyntaxError`.",
+                            "en": "`super.area()` is a call, not a method declaration: `SyntaxError`."
+                          }
+                        },
+                        {
+                          "id": "c",
+                          "text": "  static area() { return this.w * this.h; }",
+                          "feedback": {
+                            "pt-BR": "Um método estático pertence à classe e não sobrescreve o método de instância.",
+                            "en": "A static method belongs to the class and does not override the instance method."
+                          }
+                        }
+                      ],
+                      "answer": "a",
+                      "explanation": {
+                        "pt-BR": "O método da filha foi escrito como `aera`, então ele não sobrescreve `area`. O `describe` herdado chama `this.area()`, encontra a versão da mãe e devolve 0. Corrigir o nome faz a sobrescrita funcionar.",
+                        "en": "The child's method was written as `aera`, so it does not override `area`. The inherited `describe` calls `this.area()`, finds the parent's version and returns 0. Fixing the name makes the override work."
+                      }
+                    }
+                  ],
+                  "explanation": {
+                    "pt-BR": "A mensagem de um `Error` é definida pelo argumento de `super(...)`. Sem argumento, `message` fica vazia. Chamar `Error(...)` solto cria outro objeto, descartado, e deixa o construtor sem `super`, o que gera `ReferenceError`.",
+                    "en": "An `Error`'s message is set by the argument to `super(...)`. With no argument, `message` stays empty. Calling a bare `Error(...)` creates another object, which is discarded, and leaves the constructor without `super`, causing a `ReferenceError`."
+                  }
+                },
+                {
+                  "id": "javascript-classes-heranca-ex6",
+                  "type": "code",
+                  "difficulty": 3,
+                  "competency": "javascript-classes",
+                  "prompt": {
+                    "pt-BR": "**Desafio prático: estoque da livraria.** Uma livraria registra movimentações de estoque, uma por linha: `add <item> <qtd>`, `remove <item> <qtd>` e `stock <item>`. O laço que lê os comandos e imprime os resultados já está pronto. Complete:\n\n- `OutOfStockError`, que estende `Error`, com `name` igual a `\"OutOfStockError\"` e mensagem `only <disponível> of <item>`;\n- `Inventory`, guardando as quantidades no campo privado `#items`: `add` soma, `remove` subtrai ou lança `OutOfStockError` se faltar quantidade (sem alterar o estoque), `count` devolve a quantidade (0 se o item nunca apareceu) e o getter `total` soma todas as quantidades.\n\nExemplo: `add pen 2`, `remove pen 3` e `stock pen` imprimem `error: OutOfStockError: only 2 of pen`, `pen: 2` e, no fim, `total: 2`.",
+                    "en": "**Hands-on challenge: bookstore inventory.** A bookstore records stock movements, one per line: `add <item> <qty>`, `remove <item> <qty>` and `stock <item>`. The loop that reads the commands and prints the results is ready. Complete:\n\n- `OutOfStockError`, which extends `Error`, with `name` equal to `\"OutOfStockError\"` and the message `only <available> of <item>`;\n- `Inventory`, keeping the quantities in the private `#items` field: `add` adds, `remove` subtracts or throws `OutOfStockError` if there is not enough (without changing the stock), `count` returns the quantity (0 if the item never appeared) and the `total` getter adds up all quantities.\n\nExample: `add pen 2`, `remove pen 3` and `stock pen` print `error: OutOfStockError: only 2 of pen`, `pen: 2` and, at the end, `total: 2`."
+                  },
+                  "language": "javascript",
+                  "starter": "const lines = require(\"fs\").readFileSync(0, \"utf8\").trim().split(\"\\n\");\n\nclass OutOfStockError extends Error {\n  // complete: name \"OutOfStockError\" e mensagem \"only <disponível> of <item>\"\n}\n\nclass Inventory {\n  #items = new Map();\n\n  add(item, qty) {\n    // some qty ao estoque do item\n  }\n\n  remove(item, qty) {\n    // lance OutOfStockError se não houver quantidade suficiente\n  }\n\n  count(item) {\n    return 0;\n  }\n\n  get total() {\n    return 0;\n  }\n}\n\nconst inv = new Inventory();\nfor (const line of lines) {\n  const [cmd, item, qty] = line.trim().split(/\\s+/);\n  try {\n    if (cmd === \"add\") inv.add(item, Number(qty));\n    else if (cmd === \"remove\") inv.remove(item, Number(qty));\n    else if (cmd === \"stock\") console.log(`${item}: ${inv.count(item)}`);\n  } catch (e) {\n    if (e instanceof OutOfStockError) console.log(`error: ${e.name}: ${e.message}`);\n    else throw e;\n  }\n}\nconsole.log(`total: ${inv.total}`);",
+                  "tests": [
+                    {
+                      "stdin": "add book 5\nremove book 2\nstock book\n",
+                      "expected": "book: 3\ntotal: 3"
+                    },
+                    {
+                      "stdin": "add pen 2\nremove pen 3\nstock pen\nadd pen 4\nstock pen\n",
+                      "expected": "error: OutOfStockError: only 2 of pen\npen: 2\npen: 6\ntotal: 6"
+                    },
+                    {
+                      "stdin": "remove map 1\nadd map 1\nadd globe 3\nremove globe 3\nstock globe\nstock map\n",
+                      "expected": "error: OutOfStockError: only 0 of map\nglobe: 0\nmap: 1\ntotal: 1"
+                    }
+                  ],
+                  "hint": {
+                    "pt-BR": "No construtor do erro: `super(`only ${available} of ${item}`)` e depois `this.name = \"OutOfStockError\"`.",
+                    "en": "In the error constructor: `super(`only ${available} of ${item}`)` and then `this.name = \"OutOfStockError\"`."
+                  },
+                  "alternative": {
+                    "id": "javascript-classes-heranca-ex6-alt",
+                    "type": "multiple_choice",
+                    "difficulty": 3,
+                    "competency": "javascript-classes",
+                    "prompt": {
+                      "pt-BR": "Qual implementação de `remove` (com `count(item)` devolvendo 0 para itens desconhecidos) lança o erro certo e só altera o estoque quando há quantidade suficiente?",
+                      "en": "Which `remove` implementation (with `count(item)` returning 0 for unknown items) throws the right error and only changes the stock when there is enough?"
+                    },
+                    "options": [
+                      {
+                        "id": "a",
+                        "text": "remove(item, qty) { const available = this.count(item); if (qty > available) throw new OutOfStockError(item, available); this.#items.set(item, available - qty); }"
+                      },
+                      {
+                        "id": "b",
+                        "text": "remove(item, qty) { this.#items.set(item, this.count(item) - qty); if (this.count(item) < 0) throw new OutOfStockError(item, this.count(item)); }",
+                        "feedback": {
+                          "pt-BR": "Grava antes de validar: o estoque fica negativo mesmo com o erro, e a mensagem mostra o valor negativo, não o disponível.",
+                          "en": "It stores before validating: the stock goes negative even with the error, and the message shows the negative value, not the available one."
+                        }
+                      },
+                      {
+                        "id": "c",
+                        "text": "remove(item, qty) { const available = this.count(item); if (qty > available) throw new Error(`only ${available} of ${item}`); this.#items.set(item, available - qty); }",
+                        "feedback": {
+                          "pt-BR": "Um `Error` genérico não passa em `e instanceof OutOfStockError`: o laço o relança e o programa termina com erro.",
+                          "en": "A generic `Error` does not pass `e instanceof OutOfStockError`: the loop rethrows it and the program ends with an error."
+                        }
+                      }
+                    ],
+                    "answer": "a",
+                    "explanation": {
+                      "pt-BR": "Primeiro lemos a quantidade disponível, depois validamos e só então gravamos o novo valor. Lançar um `OutOfStockError` (e não um `Error` genérico) permite que o laço o reconheça com `instanceof` e mostre a mensagem esperada.",
+                      "en": "First we read the available quantity, then we validate and only then store the new value. Throwing an `OutOfStockError` (not a generic `Error`) lets the loop recognize it with `instanceof` and show the expected message."
+                    }
+                  },
+                  "explanation": {
+                    "pt-BR": "O erro personalizado chama `super` com a mensagem e troca o `name`, então o laço consegue reconhecê-lo com `instanceof`. O `Map` privado guarda as quantidades; `count` usa `?? 0` para itens desconhecidos, `remove` valida antes de alterar e o getter `total` percorre `#items.values()`.",
+                    "en": "The custom error calls `super` with the message and changes `name`, so the loop can recognize it with `instanceof`. The private `Map` stores the quantities; `count` uses `?? 0` for unknown items, `remove` validates before changing anything and the `total` getter walks `#items.values()`."
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "finalAssessment": {
