@@ -1,0 +1,71 @@
+/* Opções do estúdio: paletas, estilos de botão, cantos e tamanho de texto. Aplicadas por atributos em .lab-mix. */
+
+/* ---------- Paletas (todas escuras, texto com contraste AA) ---------- */
+.lab-mix[data-pal='galaxia'] .v2 {
+  --bg0: #070b1d; --bg1: #0d1330; --bg2: #141c42; --bg3: #1d2756; --bg4: #27336b; --line: #2c3a70; --line2: #43549a;
+  --tx: #eef1ff; --tx2: #bcc5ee; --tx3: #9ea9d8;
+  --violet: #5b5bf0; --violet-edge: #2e2a9e; --violet-hi: #a9b4ff; --violet-soft: #1d2160;
+  --gold: #ffc94d; --gold-edge: #a7780f; --gold-tx: #ffd77a; --gold-soft: #2c2610;
+}
+.lab-mix[data-pal='synthwave'] .v2 {
+  --bg0: #12051c; --bg1: #1b0829; --bg2: #260c38; --bg3: #33114a; --bg4: #42185e; --line: #4b1c66; --line2: #6f2c92;
+  --tx: #fff0fb; --tx2: #e7c0e4; --tx3: #c99fd0;
+  --violet: #d6249f; --violet-edge: #7a0f5b; --violet-hi: #ff8ad8; --violet-soft: #44123d;
+  --gold: #2de2e6; --gold-edge: #127c80; --gold-tx: #7ff3f6; --gold-soft: #0c3036;
+}
+.lab-mix[data-pal='matrix'] .v2 {
+  --bg0: #020a05; --bg1: #06120a; --bg2: #0a1b10; --bg3: #102617; --bg4: #16331f; --line: #1c3b26; --line2: #2c5a3a;
+  --tx: #dcffe7; --tx2: #a3d9b4; --tx3: #85bd98;
+  --violet: #15803d; --violet-edge: #0b4a23; --violet-hi: #6ef29d; --violet-soft: #0d2b18;
+  --gold: #d7f542; --gold-edge: #7c8f12; --gold-tx: #e4fa7d; --gold-soft: #252c08;
+}
+.lab-mix[data-pal='brasa'] .v2 {
+  --bg0: #140608; --bg1: #1e0a0d; --bg2: #2a0f13; --bg3: #38151a; --bg4: #471c22; --line: #4f1f26; --line2: #77333c;
+  --tx: #fff1ec; --tx2: #e9c2b8; --tx3: #d0a397;
+  --violet: #c2410c; --violet-edge: #7a2606; --violet-hi: #ffa47a; --violet-soft: #44160c;
+  --gold: #ffb020; --gold-edge: #a3690a; --gold-tx: #ffc65a; --gold-soft: #33220a;
+}
+.lab-mix[data-pal='contraste'] .v2 {
+  --bg0: #000; --bg1: #000; --bg2: #0d0d0d; --bg3: #1a1a1a; --bg4: #262626; --line: #8a8a8a; --line2: #d0d0d0;
+  --tx: #fff; --tx2: #f0f0f0; --tx3: #dcdcdc;
+  --violet: #1d4ed8; --violet-edge: #0b2a7a; --violet-hi: #9ec0ff; --violet-soft: #0b1a3d;
+  --gold: #ffe600; --gold-edge: #8f8100; --gold-tx: #ffe600; --gold-soft: #262200;
+  --ok: #3dff8a; --ok-tx: #3dff8a; --bad: #ff6b6b; --bad-tx: #ff9b9b;
+  --focus: #00e5ff;
+}
+.lab-mix[data-pal='contraste'] .v2 .fo-opt, .lab-mix[data-pal='contraste'] .v2 .cl-lines, .lab-mix[data-pal='contraste'] .v2 .streak-chip { border-color: #d0d0d0; }
+
+/* ---------- Estilos de botão ---------- */
+/* Pílula: totalmente arredondado, base fina e brilho na face. */
+.lab-mix[data-btn='pilula'] .pb { --d: 3px; border-radius: 999px; }
+.lab-mix[data-btn='pilula'] .pb-face { border-radius: 999px; background: linear-gradient(180deg, color-mix(in srgb, var(--pb-face) 78%, #fff), var(--pb-face) 55%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), 0 8px 18px -8px var(--pb-face); }
+.lab-mix[data-btn='pilula'] .pb:disabled .pb-face { background: var(--bg3); box-shadow: inset 0 0 0 2px var(--line); }
+.lab-mix[data-btn='pilula'] .pb[data-down] .pb-face { box-shadow: inset 0 2px 6px rgb(0 0 0 / .35); }
+
+/* Neon: face escura, contorno luminoso; ao apertar o brilho cresce. */
+.lab-mix[data-btn='neon'] .pb { --d: 0px; box-shadow: none; }
+.lab-mix[data-btn='neon'] .pb-face {
+  background: rgb(8 4 14 / .85); color: color-mix(in srgb, var(--pb-face) 45%, #ffffff); border: 2px solid var(--pb-face);
+  box-shadow: 0 0 10px -2px var(--pb-face), inset 0 0 12px -6px var(--pb-face); text-shadow: 0 0 8px color-mix(in srgb, var(--pb-face) 60%, transparent);
+  transition: box-shadow 120ms, transform 90ms;
+}
+.lab-mix[data-btn='neon'] .pb[data-down] { transform: none; box-shadow: none; }
+.lab-mix[data-btn='neon'] .pb[data-down] .pb-face { transform: scale(.97); box-shadow: 0 0 24px 2px var(--pb-face), inset 0 0 18px -4px var(--pb-face); background: color-mix(in srgb, var(--pb-face) 22%, #08040e); }
+.lab-mix[data-btn='neon'] .pb.is-release { animation: none; }
+.lab-mix[data-btn='neon'] .pb:disabled .pb-face { color: var(--tx3); border-color: var(--line2); box-shadow: none; text-shadow: none; }
+.lab-mix[data-btn='neon'][data-press='reduzido'] .pb[data-down] .pb-face { transform: none; }
+
+/* Pixel: cantos retos em degrau, sombra dura deslocada para baixo e para a direita. */
+.lab-mix[data-btn='pixel'] .pb { --d: 5px; border-radius: 0; box-shadow: var(--d) var(--d) 0 var(--pb-edge); margin-right: var(--d); }
+.lab-mix[data-btn='pixel'] .pb-face {
+  border-radius: 0; box-shadow: inset 0 3px 0 rgb(255 255 255 / .25), inset 0 -3px 0 rgb(0 0 0 / .2);
+  clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px));
+}
+.lab-mix[data-btn='pixel'] .pb[data-down] { transform: translate(var(--d), var(--d)); box-shadow: 0 0 0 var(--pb-edge); }
+.lab-mix[data-btn='pixel'] .pb.is-release { animation: pb-release-pixel 200ms steps(3); }
+@keyframes pb-release-pixel { 0% { transform: translate(var(--d), var(--d)); box-shadow: 0 0 0 var(--pb-edge); } 100% { transform: translate(0, 0); box-shadow: var(--d) var(--d) 0 var(--pb-edge); } }
+.lab-mix[data-btn='pixel'][data-press='reduzido'] .pb[data-down] { transform: none; box-shadow: var(--d) var(--d) 0 var(--pb-edge); }
+
+/* ---------- Tamanho de texto e cantos ---------- */
+.lab-mix[data-text='grande'] .v2 { zoom: 1.15; }
+.lab-mix[data-corner='reto'] .v2 :is(.pb, .pb-face, .fo-opt, .fo-key, .cl-lines, .fb, .hint, .sr, .sr-streak, .streak-chip, .sp, .sp-stats > div, .sp-day, .lc-stat, .lc-ring, .ab-hint, .fb-link, .fix-tag, .fb-badge) { border-radius: 4px; }

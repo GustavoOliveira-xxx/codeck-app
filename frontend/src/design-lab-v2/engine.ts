@@ -47,6 +47,8 @@ export type State = {
   notice: string | null;
   fx: { kind: 'press' | 'correct' | 'wrong' | 'celebrate'; n: number };
   xpToday: number;
+  /** O código já aparece corrigido (depois do raio ou da animação de conserto). */
+  codeFixed: boolean;
 };
 
 type Action =
@@ -58,7 +60,8 @@ type Action =
   | { type: 'scenario'; id: ScenarioId }
   | { type: 'panel'; open: boolean }
   | { type: 'fx'; kind: State['fx']['kind'] }
-  | { type: 'dismissCelebration' };
+  | { type: 'dismissCelebration' }
+  | { type: 'showFix' };
 
 function streakOf(s: Pick<State, 'studied'>): Streak {
   return compute(new Set(s.studied), DEMO_TODAY);
@@ -75,7 +78,7 @@ function scenarioState(id: ScenarioId): Pick<State, 'scenario' | 'studied' | 'le
 }
 const addDay = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 
-const lessonReset = { line: 0, option: '', check: null, attempts: 0, hintShown: false, solved: false, gaze: null } as const;
+const lessonReset = { line: 0, option: '', check: null, attempts: 0, hintShown: false, solved: false, gaze: null, codeFixed: false } as const;
 
 export function initialState(scenario: ScenarioId = 'pendente'): State {
   return { screen: 'home', moment: 'home', ...lessonReset, ...scenarioState(scenario), panel: false, fx: { kind: 'press', n: 0 } };
@@ -104,7 +107,7 @@ function complete(s: State): State {
     pendingStreak: after.current !== s.shownStreak ? after.current : null,
     celebration: isMilestone ? 'milestone' : after.current !== before.current ? 'increment' : 'kept',
     celebrated: isMilestone ? [...s.celebrated, after.current] : s.celebrated,
-    notice: null, panel: false, fx: { kind: 'celebrate', n: s.fx.n + 1 },
+    notice: null, panel: false, fx: { kind: 'celebrate', n: s.fx.n + 1 }, codeFixed: true,
   };
 }
 
@@ -130,6 +133,7 @@ function reducer(s: State, a: Action): State {
     case 'continue': return s.solved ? complete(s) : s;
     case 'extra': return complete({ ...s, solved: true, check: grade(GRADER.bugLine, GRADER.correct), line: GRADER.bugLine, option: GRADER.correct });
     case 'commitStreak': return s.pendingStreak === null ? s : { ...s, shownStreak: s.pendingStreak, pendingStreak: null };
+    case 'showFix': return s.solved ? { ...s, codeFixed: true } : s;
     case 'dismissCelebration': return { ...s, celebration: s.celebration === 'milestone' ? 'increment' : s.celebration };
     case 'scenario': return { ...s, ...scenarioState(a.id), ...lessonReset, screen: 'home', moment: 'home', panel: false };
     case 'panel': return { ...s, panel: a.open };
@@ -171,9 +175,12 @@ export function useDemo(scenario: ScenarioId = 'pendente') {
     panel: (open: boolean) => dispatch({ type: 'panel', open }),
     fx: (kind: State['fx']['kind']) => dispatch({ type: 'fx', kind }),
     dismissCelebration: () => dispatch({ type: 'dismissCelebration' }),
+    showFix: () => dispatch({ type: 'showFix' }),
   }), []);
   const streak = useMemo(() => streakOf(state), [state.studied]); // eslint-disable-line react-hooks/exhaustive-deps
   return { state, actions, streak };
 }
+
+export const FIXED_LINES = ['<!DOCTYPE html>', '<html lang="pt-BR">', '  <head>', '    <meta charset="utf-8">', '    <title>Receitas</title>', '  </head>', '  <body>', '    <h1>Receitas da vó</h1>', '  </body>', '</html>'];
 
 export const NEXT_LESSON = () => pt(LAB.module.lessons[1]?.title);

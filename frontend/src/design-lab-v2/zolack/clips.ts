@@ -1,8 +1,8 @@
 import { Euler, MathUtils, Quaternion } from 'three';
 import { legBend, type JointName, type Rig } from './rig';
-import { CLIPS, type ClipDef, type ClipId, type Ease, type Rot } from './clipData';
+import { CLIPS, type ClipDef, type ClipId, type Ease, type FxChannel, type Rot } from './clipData';
 
-export { CLIPS, type ClipId } from './clipData';
+export { CLIPS, CLIP_ORDER, type ClipId, type FxChannel } from './clipData';
 
 const ease: Record<Ease, (x: number) => number> = {
   linear: (x) => x,
@@ -14,16 +14,17 @@ const ease: Record<Ease, (x: number) => number> = {
   snap: (x) => 1 - Math.pow(1 - x, 5),
 };
 
-type Full = { rot: Partial<Record<JointName, Rot>>; crouch: number; lift: number; lens: number; glow: number; squash: number };
+export type Full = { rot: Partial<Record<JointName, Rot>>; crouch: number; lift: number; lens: number; glow: number; squash: number; fx: Partial<Record<FxChannel, number>> };
 
 function resolveKeys(def: ClipDef): { t: number; ease: Ease; full: Full }[] {
   const out: { t: number; ease: Ease; full: Full }[] = [];
-  let prev: Full = { rot: {}, crouch: 0, lift: 0, lens: 1, glow: 1, squash: 0 };
+  let prev: Full = { rot: {}, crouch: 0, lift: 0, lens: 1, glow: 1, squash: 0, fx: {} };
   for (const k of def.keys) {
-    const { crouch, lift, focus, glow, squash, ...rot } = k.pose;
+    const { crouch, lift, focus, glow, squash, fx, ...rot } = k.pose;
     const full: Full = {
       rot: { ...prev.rot, ...(rot as Partial<Record<JointName, Rot>>) },
       crouch: crouch ?? prev.crouch, lift: lift ?? prev.lift, lens: focus ?? prev.lens, glow: glow ?? prev.glow, squash: squash ?? prev.squash,
+      fx: { ...prev.fx, ...(fx || {}) },
     };
     out.push({ t: k.t, ease: k.ease ?? 'inOut', full });
     prev = full;
@@ -59,7 +60,19 @@ export function evaluate(id: ClipId, t: number, amp = 1): Full {
     lens: 1 + (mix(a.full.lens, b.full.lens) - 1) * amp,
     glow: 1 + (mix(a.full.glow, b.full.glow) - 1) * amp,
     squash: mix(a.full.squash, b.full.squash) * amp,
+    fx: mixFx(a.full.fx, b.full.fx, e),
   };
+}
+
+/** Canais de efeito interpolam sem amplificação (o raio não fica "mais comprido" no exagerado). */
+function mixFx(a: Partial<Record<FxChannel, number>>, b: Partial<Record<FxChannel, number>>, e: number) {
+  const out: Partial<Record<FxChannel, number>> = {};
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)]) as Set<FxChannel>) {
+    const p = a[k] ?? 0, q = b[k] ?? 0;
+    // Canais de gatilho (burst) não interpolam: valem o da chave seguinte assim que ela começa.
+    out[k] = k === 'burst' ? (e > 0 ? q : p) : p + (q - p) * Math.min(1, Math.max(0, e));
+  }
+  return out;
 }
 
 const D2R = Math.PI / 180;

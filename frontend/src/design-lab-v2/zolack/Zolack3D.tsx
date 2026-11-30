@@ -9,6 +9,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { buildRig, type Rig } from './rig';
 import { applyPose, CLIPS, evaluate, type ClipId } from './clips';
+import { ZolackFx } from './fx';
+import { Vector3 } from 'three';
 
 export type Zolack3DHandle = {
   play: (clip: ClipId) => void;
@@ -29,6 +31,11 @@ type Props = {
   autoplay?: boolean;
   label: string;
   onTime?: (t: number, playing: boolean) => void;
+  /** Sem painel 3D: o raio sai da lente e o app desenha o resto até o alvo na tela. Recebe a lente em pixels do canvas. */
+  externalTarget?: boolean;
+  onBeam?: (info: { x: number; y: number; beam: number; impact: number; fix: number; charge: number }) => void;
+  /** Chamado quando a cena termina (não chamado em cenas em laço). */
+  onEnd?: () => void;
   onReady?: () => void;
   onError?: (message: string) => void;
 };
@@ -67,7 +74,7 @@ function contactShadow() {
 }
 
 /** Palco 3D do Zolack: carrega o GLB aprovado sob demanda, monta as articulações e toca as poses-chave. */
-export const Zolack3D = forwardRef<Zolack3DHandle, Props>(function Zolack3D({ clip, amp, speed, framing = 'full', interactive = true, autoplay = false, label, onTime, onReady, onError }, ref) {
+export const Zolack3D = forwardRef<Zolack3DHandle, Props>(function Zolack3D({ clip, amp, speed, framing = 'full', interactive = true, autoplay = false, label, onTime, onReady, onError, externalTarget = false, onBeam, onEnd }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const state = useRef({ t: 0, playing: false, clip, amp, speed, dirty: true });
   const api = useRef<{ resetView: () => void } | null>(null);
@@ -98,6 +105,7 @@ export const Zolack3D = forwardRef<Zolack3DHandle, Props>(function Zolack3D({ cl
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
+    renderer.localClippingEnabled = true;
     renderer.domElement.setAttribute('aria-hidden', 'true');
     el.prepend(renderer.domElement);
 
@@ -111,7 +119,7 @@ export const Zolack3D = forwardRef<Zolack3DHandle, Props>(function Zolack3D({ cl
     const shadow = contactShadow(); scene.add(shadow);
 
     const camera = new PerspectiveCamera(30, 1, 0.1, 100);
-    const views = { full: { pos: [4.6, 3.9, 13.6], target: [0.3, 2.95, 0] }, bust: { pos: [0.6, 3.6, 6.2], target: [0, 3.2, 0] } } as const;
+    const views = { full: { pos: [4.6, 3.9, 13.6], target: [0.3, 2.95, 0] }, bust: { pos: [0.6, 3.6, 6.2], target: [0, 3.2, 0] }, wide: { pos: [7.2, 4.5, 18.4], target: [1.75, 3.1, 0.5] } } as const;
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.enablePan = false;
@@ -121,7 +129,7 @@ export const Zolack3D = forwardRef<Zolack3DHandle, Props>(function Zolack3D({ cl
     controls.maxPolarAngle = 1.75;
     controls.enabled = interactive;
     const resetView = () => {
-      const v = views[framing];
+      const v = views[!externalTarget && CLIPS[state.current.clip].view === 'wide' && framing === 'full' ? 'wide' : framing];
       camera.position.set(v.pos[0], v.pos[1], v.pos[2]);
       controls.target.set(v.target[0], v.target[1], v.target[2]);
       controls.update();
@@ -143,13 +151,19 @@ export const Zolack3D = forwardRef<Zolack3DHandle, Props>(function Zolack3D({ cl
     resize();
 
     let rig: Rig | null = null;
+    let model: any = null;
+    let fx: ZolackFx | null = null;
+    let fxClip: ClipId | null = null;
+    let lastT = 0;
+    const proj = new Vector3();
     loadModel().then((gltf) => {
       if (disposed) return;
-      const model = gltf.scene.clone(true);
+      const loaded = gltf.scene.clone(true);
       // Materiais próprios por instância: o brilho da lente é animado sem afetar outras cenas.
-      model.traverse((o: any) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map((m: any) => m.clone()) : o.material.clone(); });
-      scene.add(model);
-      rig = buildRig(model);
+      loaded.traverse((o: any) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map((m: any) => m.clone()) : o.material.clone(); });
+      scene.add(loaded);
+      rig = buildRig(loaded);
+      model = rig.root;
       if (autoplay) Object.assign(state.current, { t: 0, playing: true });
       setStatus('ready');
       onReady?.();
@@ -164,24 +178,45 @@ export const Zolack3D = forwardRef<Zolack3DHandle, Props>(function Zolack3D({ cl
       const dt = Math.min(0.05, clock.getDelta());
       const s = state.current;
       const def = CLIPS[s.clip];
+      let ended = false;
       if (s.playing) {
         s.t += dt * s.speed;
         if (s.t >= def.duration) {
-          if (def.loop) s.t %= def.duration; else { s.t = def.duration; s.playing = false; }
+          if (def.loop) s.t %= def.duration; else { s.t = def.duration; s.playing = false; ended = true; }
         }
         s.dirty = true;
       }
+      if (rig && fxClip !== s.clip) {
+        fx?.dispose();
+        fx = new ZolackFx(scene, rig, CLIPS[s.clip].props ?? [], model, { externalTarget, stamp: CLIPS[s.clip].stamp });
+        fxClip = s.clip;
+        resetView();
+      }
+      // Partículas continuam assentando por um instante depois do fim da cena.
+      const particlesBusy = !!fx && (s.playing || ended || fx.busy());
       const damping = controls.update();
-      if (!s.dirty && !damping) return;
+      if (!s.dirty && !damping && !particlesBusy) return;
       s.dirty = false;
       if (rig) {
         const pose = evaluate(s.clip, s.t, s.amp);
         applyPose(rig, pose);
+        if (fx) {
+          if (s.t < lastT - 1e-4) fx.reset();
+          rig.root.updateMatrixWorld(true);
+          fx.update(pose.fx, s.t, dt);
+          if (onBeam) {
+            proj.copy(fx.lensWorld).project(camera);
+            const w = el.clientWidth, h = el.clientHeight;
+            onBeam({ x: (proj.x * 0.5 + 0.5) * w, y: (-proj.y * 0.5 + 0.5) * h, beam: pose.fx.beam ?? 0, impact: pose.fx.impact ?? 0, fix: pose.fx.fix ?? 0, charge: pose.fx.charge ?? 0 });
+          }
+        }
+        lastT = s.t;
         const lift = rig.joints.root.position.y;
         shadow.scale.setScalar(1 - Math.min(0.45, lift * 0.45));
         (shadow.material as MeshBasicMaterial).opacity = 1 - Math.min(0.6, lift * 0.6);
       }
       renderer.render(scene, camera);
+      if (ended) onEnd?.();
       const rounded = Math.round(s.t * 30);
       if (onTime && (rounded !== lastReport || !s.playing)) { lastReport = rounded; onTime(s.t, s.playing); }
     };
@@ -190,6 +225,7 @@ export const Zolack3D = forwardRef<Zolack3DHandle, Props>(function Zolack3D({ cl
     return () => {
       disposed = true;
       cancelAnimationFrame(raf);
+      fx?.dispose();
       ro.disconnect();
       controls.dispose();
       pmrem.dispose();

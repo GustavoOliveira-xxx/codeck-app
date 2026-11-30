@@ -1,27 +1,63 @@
-# Laboratório de design 2: tema escuro, movimento e ofensiva
+# Laboratório de design: estúdio do CodeCK
 
 Rota no app: `/design-lab/v2` (sem login, nada é gravado). O lab 1 continua em `/design-lab` e o Laboratório de programação em `/laboratorio`.
 
-## O que dá para testar
+A aula é a mesma em todas as opções: Estrutura de um documento HTML, exercício 5 de 5 (depuração). Trocar qualquer opção mantém o exercício no mesmo ponto.
 
-- **Três direções no tema escuro**, com a mesma aula real de HTML (`html-estrutura`, exercício 5 de 5, depuração). Trocar de direção mantém o exercício no mesmo ponto.
-  - Manual de campo: sumário na margem, esqueleto anotado, fita dourada de "onde parei".
-  - Bancada de programação: código, aba do navegador, validador e árvore do documento juntos, também no celular.
-  - Oficina do Zolack: o visor do peito do personagem mostra o diagnóstico e a pista marca a região do erro sem entregar a linha.
-- **Cenas com repetição**: Aprender, Retomar, Erro, Dica, Acerto e Ofensiva, mais "Repetir cena".
-- **Botões com espessura** (Verificar, Continuar, Tentar de novo): a face desce e a sombra encurta ao apertar; volta com impulso. Funciona com toque, mouse e teclado (Espaço e Enter).
-- **Erro que dirige o olhar**: a parte corrigível (linha ou correção) balança, ganha anel dourado e o rótulo "Corrija aqui". "Tentar de novo" limpa só a parte errada e põe o foco nela.
-- **Intensidades por evento** (clique, acerto, erro, comemoração): expressivo, exagerado ou reduzido, escolhidos de forma independente. A seção "Movimento" mostra as intensidades lado a lado, com botões para repetir cada evento e a sequência inteira. O movimento reduzido mantém o significado por texto, ícone e estado do controle, e é o padrão quando o sistema pede movimento reduzido.
-- **Ofensiva**: bloco único em Aprender (contador, ícone, estado de hoje e Continuar aula). Tocar no contador abre histórico de 5 semanas, recorde e proteções. O simulador cobre dia pendente, primeira atividade (o contador muda na tela de conclusão, não antes), segunda aula no mesmo dia, uso de proteção e marco de 30 dias (comemoração grande uma vez por marco). O cálculo é um porte fiel de `StreakService.compute` (V1) com dados de demonstração.
-- **Ícone próprio da ofensiva**: chama com o prompt `>_` recortado; os estados mudam de forma (cheio, vazado e tracejado, dentro do escudo, com raios, riscado) e continuam legíveis a 16 px e em preto e branco.
-- **Zolack**: GIFs do projeto na maior parte das aparições (aceno em Aprender, pensando no erro e na dica, comemorando na conclusão, coração no acerto da Oficina; nada durante a leitura e a escolha da resposta). 3D só nos grandes momentos: pista (inclina, foca a lente e aponta) e marco de ofensiva (flexiona, ganha impulso, salta e abre os braços). A seção "Zolack" tem as duas cenas com rotação, linha do tempo com os tempos fortes, ritmo, intensidade, lugar (palco ou na tela) e o GIF equivalente ao lado.
+## Como usar
 
-## Zolack articulado
+1. Na aba **Estúdio**, escolha uma combinação pronta ou monte a sua.
+2. Toque em **Tocar o fluxo completo**, ou faça a aula você mesmo: erre, peça a dica e acerte.
+3. Ajuste **Animações** e **Zolack 3D**. Depois, em **Minha escolha**, copie o resumo ou o link.
 
-- O modelo aprovado `assets/brand/Zolack.glb` chega em 16 peças rígidas, sem esqueleto. `frontend/src/design-lab-v2/zolack/rig.ts` cria 17 articulações (raiz, quadril, cintura, pescoço, lente, ombros, punhos, dedos, quadris, joelhos e tornozelos) nos pontos de giro medidos nas peças e prende cada peça com `attach`, sem alterar a pose de repouso.
-- As animações são poses-chave com curvas de antecipação, impulso e acomodação (`zolack/clipData.ts`); as pernas usam cálculo de flexão com o pé plantado.
-- Para a web, o modelo é comprimido com meshopt (`frontend/public/zolack3d/zolack.glb`, 1,2 MB, mesma geometria e materiais) e o three.js só carrega quando a cena 3D abre. Sem WebGL, com economia de dados, pouca memória ou movimento reduzido, a cena usa o GIF ou a pose estática.
-- `assets/brand/Zolack-articulado.glb` é o modelo com as articulações e as três animações (`pista`, `marco`, `repouso`) embutidas, para abrir em ferramentas 3D. Para regerar: com o Vite em 5173, `node frontend/e2e/export-zolack-rig.mjs`.
+O botão "Tela cheia (celular)" abre só a prévia. Nela, o botão **Lab** troca a combinação, a interface, a cena, o cenário da ofensiva e o fundo.
+
+## O que dá para escolher
+
+- **Combinações prontas (8):** Foco no estudo (recomendada), Duolingo total, Hacker noturno, Fliperama, Oficina do Zolack, Bancada serena, Brasa e Mínimo e acessível. Cada uma aplica interface, paleta, botões, fundo, animações e Zolack de uma vez.
+- **Interfaces (6):**
+  - Manual de campo: sumário na margem, código anotado e marca de leitura.
+  - Bancada de programação: código, aba do navegador, validador e árvore juntos.
+  - Oficina do Zolack: o visor do personagem mostra a pista.
+  - Trilha: caminho de aulas em zigue-zague e lição em tela de foco.
+  - Terminal: console com comandos e validador em log.
+  - Arcade: HUD neon com nível, combo e fases.
+- **Paletas (6):** ametista, galáxia, synthwave, matrix, brasa e alto contraste.
+- **Botões (4):** espesso, pílula, neon e pixel. Funcionam com toque, mouse e teclado.
+- **Texto e cantos:** tamanho normal ou grande; cantos arredondados ou retos.
+- **Fundos animados (9):** nenhum, chuva de código, constelação (grafo), grade synthwave, aurora, símbolos de código, circuito, galáxia e fluxo binário.
+  - O fundo reage ao clique, à escolha, ao acerto (onda verde), ao erro (glitch), à dica e à comemoração.
+  - Tem intensidade suave, média ou intensa e pode se acalmar durante a aula.
+- **Animações (12 eventos, com vários estilos cada):**
+  - Eventos: clique, escolha de opção, acerto, erro, dica, barra de progresso, XP, contador da ofensiva, comemoração, troca de tela, entrada dos elementos e entrada do Zolack.
+  - Estilos com tema de programação (marcados com `</>`): compilou, glitch, sublinhado do compilador, bug caminhando, digitação, scanner, carregamento retrô, odômetro, chaves voando, chuva de código, raios e varredura de código.
+  - Ajustes globais: intensidade (suave, expressiva, exagerada), velocidade (lenta, normal, rápida) e movimento reduzido.
+  - O movimento reduzido mantém o significado por texto, ícone e estado do controle.
+- **Ofensiva:**
+  - Bloco único em Aprender com contador, ícone próprio, estado de hoje e Continuar.
+  - Tocar no contador abre histórico, recorde e proteções.
+  - Simulador com as regras da V1: dia pendente, primeira aula do dia, segunda aula, uso de proteção e marco de 30 dias.
+
+## Zolack 3D
+
+O modelo aprovado (`assets/brand/Zolack.glb`) ganhou 17 articulações em tempo de execução (`zolack/rig.ts`), sem alterar a pose de repouso. As cenas ficam em `zolack/clipData.ts`, e os efeitos de programação (painel holográfico, raio, teclado, escudo, bug, teletransporte e símbolos) em `zolack/fx.ts`.
+
+| Cena | O que acontece | Momento sugerido |
+|---|---|---|
+| Raio compilador | Carrega a lente, dispara no bug, o código se conserta e aparece "BUG CORRIGIDO" | Acerto na depuração |
+| Varredura | A lente escaneia o código e marca a região, sem entregar a linha | Dica |
+| Compilar | Digita no teclado holográfico; trechos de código sobem e o carimbo diz "COMPILADO" | Aula concluída |
+| Pega o bug | Um besouro voa até ele e é capturado entre as mãos | Erro |
+| Escudo | Escudo hexagonal de proteção se forma em volta dele | Proteção usada |
+| Deploy | Aparece por varredura, como um deploy, aterrissa e acena | Abrir o app |
+| Marco | Flexiona, salta e abre os braços com chaves de código explodindo | Marco de ofensiva |
+| Pista, Aceno, Repouso | Aponta a pista, cumprimenta, respira | Dica, Aprender, telas calmas |
+
+- **Raio na prévia:** no acerto, o raio sai da lente do Zolack 3D e atravessa a tela até a linha 7. No impacto, o `<title>` sobe para dentro do `<head>`.
+- **Onde ele aparece:** a aba Zolack 3D escolhe, para cada momento (Aprender, erro, dica, acerto, conclusão, marco e proteção), entre nenhum, GIF ou 3D.
+- **Quando o 3D não abre:** sem WebGL, com economia de dados, pouca memória ou movimento reduzido, o app usa o GIF ou uma pose parada.
+- **Carregamento:** o three.js e o modelo (1,2 MB comprimido) só carregam quando uma cena 3D aparece.
+- **GLB exportado:** `assets/brand/Zolack-articulado.glb` traz as articulações e as 10 animações (só o movimento do corpo; os efeitos são do app). Para regerar, com o Vite em 5173: `node frontend/e2e/export-zolack-rig.mjs`.
 
 ## Abrir localmente
 
@@ -33,26 +69,34 @@ cd frontend && npm ci && npm run lab2:build
 cd frontend/dist-lab2 && python3 -m http.server 4181
 ```
 
-Abra `http://127.0.0.1:4181/`. No celular na mesma rede, use o IP do computador no lugar de 127.0.0.1. O link "Abrir em tela cheia" (ou `#full=1` no endereço) mostra só a proposta, com o botão "Lab" para trocar direção, cena, cenário da ofensiva e movimento.
-
-Pelo app: `cd frontend && npm run dev` e abra `http://127.0.0.1:5173/design-lab/v2`.
+Abra `http://127.0.0.1:4181/`. Para abrir no celular na mesma rede, use o IP do computador. Pelo app: `cd frontend && npm run dev` e abra `http://127.0.0.1:5173/design-lab/v2`.
 
 ## Verificação e capturas
 
-- `BASE_URL=http://127.0.0.1:4181/ npm run lab2:check`: fluxo completo nas três direções (celular com toque e desktop com mouse e teclado), cenários da ofensiva, repetição de eventos, movimento reduzido e axe (WCAG 2.1 AA).
-- `BASE_URL=http://127.0.0.1:4181/ node e2e/design-lab-v2-shots.mjs`: gera as capturas desta pasta.
-- Dados da aula: `node scripts/build-design-lab-v2-data.mjs` (modelo do estudante sem gabarito; a resposta do corretor fica separada e só o simulador de correção a lê).
+- `BASE_URL=http://127.0.0.1:4181/ npm run lab2:check` cobre:
+  - o fluxo completo nas seis interfaces (celular com toque, desktop com mouse e teclado);
+  - o raio 3D consertando o código;
+  - combinações prontas, fluxo automático, galeria, teatro 3D e cenários da ofensiva;
+  - o movimento reduzido;
+  - o axe (WCAG 2.1 AA) nas cinco abas e nas telas principais das seis interfaces.
+- `BASE_URL=http://127.0.0.1:4181/ node e2e/design-lab-v2-shots.mjs` gera as capturas desta pasta.
 
-| Captura | O que compara |
+| Captura | O que mostra |
 |---|---|
-| `comparar-aprender-celular.png` | Bloco da ofensiva com Continuar aula |
-| `comparar-erro-celular.png` | Olhar dirigido à parte corrigível |
-| `comparar-dica-celular.png` | Dica (visor do Zolack na Oficina) |
-| `comparar-ofensiva-celular.png` | Conclusão com o contador passando de 18 para 19 |
-| `comparar-erro-pb.png` | As três direções em preto e branco |
-| `comparar-erro-desktop.png`, `comparar-dica-desktop.png` | Desktop, com o Zolack 3D na pista da Oficina |
+| `interfaces-aprender.png`, `interfaces-erro.png`, `interfaces-conclusao.png` | As seis interfaces lado a lado em cada momento |
+| `interfaces-pb.png` | As seis em preto e branco |
+| `combinacoes-prontas.png` | As oito combinações prontas aplicadas |
+| `raio-na-aula.png` | Sequência do raio compilador na aula |
+| `zolack-cenas-3d.png` | As cenas 3D no momento forte de cada uma |
+| `aba-estudio.png`, `aba-animacoes.png`, `aba-ofensiva.png` | O lab em si |
 | `marco-3d-e-gif.png` | Marco de 30 dias em 3D e em GIF |
 
 ## Recomendação
 
-Manual de campo como base, com a faixa de resultado da Bancada nos exercícios de código e depuração e o visor da Oficina só para a pista. Movimento: clique, acerto e erro expressivos; comemoração exagerada, reservada para fim de aula e marcos. Zolack em GIF no dia a dia e em 3D no marco de ofensiva. O redesign do restante do app espera a escolha do proprietário.
+A combinação **Foco no estudo**:
+
+- **Interface e fundo:** Manual de campo em ametista, com fundo aurora suave que se acalma na aula.
+- **Animações:** base espessa, escolha com brilho, check desenhado, erro que só balança, holofote na dica, orbes de XP, chama na ofensiva e confete no fim.
+- **Zolack:** GIF no dia a dia e 3D em três momentos: raio compilador, salto do marco e escudo.
+
+O redesign do restante do app espera a escolha do proprietário.

@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Icon, type IconName } from '../design-lab/icons';
-import { CODE_LINES, DEBUG, LESSON, pt, XP_LESSON, type Demo, type State } from './engine';
-import { Burst, PressButton, RollingNumber, useMix } from './motion';
+import { CODE_LINES, DEBUG, FIXED_LINES, LAB, LESSON, pt, XP_LESSON, type Demo, type State } from './engine';
+import { Burst, PressButton, RollingNumber, Typewriter, useAnim, useStyle } from './motion';
+import { Celebration, CorrectDecor, CrawlingBug, ProgressBar, StreakFlourish, StreakNumber, XpNumber } from './effects';
 import { FreezeIcon, StreakIcon, type StreakState } from './StreakIcon';
 import { history, plural, RULES, type Streak } from './streak';
 
@@ -18,9 +19,9 @@ const GIF: Record<GifMove, { n: number; alt: string }> = {
 const base = () => import.meta.env.BASE_URL;
 
 export function ZGif({ move, size = 96, still = false, decorative = false, className = '' }: { move: GifMove; size?: number; still?: boolean; decorative?: boolean; className?: string }) {
-  const mix = useMix();
+  const anim = useAnim();
   const g = GIF[move];
-  const staticOnly = still || mix.celebrate === 'reduzido';
+  const staticOnly = still || anim.reduced;
   return (
     <img className={`zgif ${className}`} src={`${base()}zolack/zolack${g.n}${staticOnly ? '-static.png' : '.gif'}`} alt={decorative ? '' : g.alt}
       width={size} height={size} loading="lazy" decoding="async" style={{ width: size, height: size }} />
@@ -151,16 +152,34 @@ export function CodeLines({ demo, className = '', numbers = true }: { demo: Demo
   const name = useId();
   const locked = s.solved;
   const gaze = s.gaze === 'line';
+  if (s.codeFixed) {
+    // Documento corrigido: o title subiu para dentro do head (linha 5).
+    return (
+      <fieldset className={`cl cl-fixed ${className}`} disabled>
+        <legend className="cl-legend">Documento corrigido <span className="cl-ok"><Icon name="check" size={14} /> validador sem erros</span></legend>
+        <div className="cl-lines">
+          {FIXED_LINES.map((code, i) => (
+            <div key={i} className={`cl-line${i === 4 ? ' is-moved' : ''}`} data-n={i + 1} data-verdict={i === 4 ? 'ok' : undefined}>
+              {numbers && <span className="cl-n" aria-hidden="true">{i + 1}</span>}
+              <code className="cl-code">{code || ' '}</code>
+              {i === 4 && <span className="cl-mark"><Icon name="check" size={16} /><span className="sr-only">linha movida para o head</span></span>}
+            </div>
+          ))}
+        </div>
+      </fieldset>
+    );
+  }
   return (
     <fieldset className={`cl ${className}${gaze ? ' gaze' : ''}`} data-fix="line" disabled={locked} key={gaze ? `g${s.fx.n}` : 'n'}>
       <legend className="cl-legend">1. Toque na linha com problema {gaze && <FixTag />}</legend>
+      {gaze && <CrawlingBug />}
       <div className="cl-lines">
         {CODE_LINES.map((code, i) => {
           const n = i + 1;
           const picked = s.line === n;
           const verdict = s.check && picked ? (s.check.lineOk ? 'ok' : 'bad') : s.solved && picked ? 'ok' : undefined;
           return (
-            <label key={n} className="cl-line" data-picked={picked ? '' : undefined} data-verdict={verdict}>
+            <label key={n} className="cl-line" data-n={n} data-picked={picked ? '' : undefined} data-verdict={verdict}>
               <input type="radio" name={name} value={n} checked={picked} onChange={() => actions.pickLine(n)} />
               {numbers && <span className="cl-n" aria-hidden="true">{n}</span>}
               <code className="cl-code"><span className="sr-only">Linha {n}: </span>{code || ' '}</code>
@@ -191,6 +210,7 @@ export function FixOptions({ demo, className = '' }: { demo: Demo; className?: s
   return (
     <fieldset className={`fo ${className}${gaze ? ' gaze' : ''}`} data-fix="option" disabled={s.solved} key={gaze ? `g${s.fx.n}` : 'n'}>
       <legend className="fo-legend">2. Escolha a correção {gaze && <FixTag />}</legend>
+      {gaze && <CrawlingBug />}
       {DEBUG.options.map((o: any) => {
         const picked = s.option === o.id;
         const verdict = s.check && picked ? (s.check.optionOk ? 'ok' : 'bad') : s.solved && picked ? 'ok' : undefined;
@@ -239,12 +259,11 @@ export function scrollIntoContainer(el: HTMLElement, pad = 16) {
 export function ActionBar({ demo, className = '', hintLabel = 'Dica', children }: { demo: Demo; className?: string; hintLabel?: string; children?: ReactNode }) {
   const { state: s, actions } = demo;
   const c = s.check;
-  const mix = useMix();
   const ready = !!s.line && !!s.option;
   if (c) {
     return (
-      <div className={`fb ${className} fb-${c.ok ? 'ok' : 'bad'}`} key={`fb${s.fx.n}`} role="status" aria-live="polite" data-level={c.ok ? mix.correct : mix.wrong}>
-        {c.ok && mix.correct === 'exagerado' && <Burst count={14} spread={0.7} />}
+      <div className={`fb ${className} fb-${c.ok ? 'ok' : 'bad'}`} key={`fb${s.fx.n}`} role="status" aria-live="polite">
+        {c.ok && <CorrectDecor />}
         <div className="fb-row">
           <span className="fb-badge"><Icon name={c.ok ? 'check' : 'cross'} size={26} /></span>
           <div className="fb-text">
@@ -283,13 +302,14 @@ export const HINT = () => pt(DEBUG.hint);
  */
 export function LessonComplete({ demo, variant, zolack }: { demo: Demo; variant: string; zolack?: (kind: 'milestone' | 'lesson') => ReactNode }) {
   const { state: s, streak: st, actions } = demo;
-  const mix = useMix();
-  const [step, setStep] = useState(mix.celebrate === 'reduzido' ? 3 : 0);
+  const anim = useAnim();
+  const reduced = anim.reduced;
+  const [step, setStep] = useState(reduced ? 3 : 0);
   useEffect(() => {
-    if (mix.celebrate === 'reduzido') { setStep(3); actions.commitStreak(); return; }
+    if (reduced) { setStep(3); actions.commitStreak(); return; }
     setStep(0);
-    const slow = mix.celebrate === 'exagerado' ? 1.25 : 1;
-    const t = [setTimeout(() => setStep(1), 250 * slow), setTimeout(() => setStep(2), 700 * slow), setTimeout(() => { setStep(3); actions.commitStreak(); }, 1250 * slow)];
+    const k = (anim.level === 'exagerado' ? 1.25 : anim.level === 'suave' ? 0.8 : 1) / anim.speed;
+    const t = [setTimeout(() => setStep(1), 250 * k), setTimeout(() => setStep(2), 700 * k), setTimeout(() => { setStep(3); actions.commitStreak(); }, 1300 * k)];
     return () => t.forEach(clearTimeout);
   }, [s.fx.n]); // eslint-disable-line react-hooks/exhaustive-deps
   const kind = s.celebration;
@@ -297,10 +317,11 @@ export function LessonComplete({ demo, variant, zolack }: { demo: Demo; variant:
   const msg = kind === 'kept' ? `Hoje já estava garantido. Continua em ${plural(s.shownStreak, 'dia', 'dias')}.`
     : kind === 'milestone' ? `${s.shownStreak} dias seguidos. Novo marco!`
     : step >= 3 ? `Dia garantido. ${plural(s.shownStreak, 'dia seguido', 'dias seguidos')}.` : 'Ofensiva de hoje';
+  const lessons = LAB.module.lessons.length;
   return (
     <div className={`lc lc-${variant}`} data-step={step} key={`lc${s.fx.n}`}>
+      <Celebration run={step >= 1} />
       <div className="lc-seal">
-        {mix.celebrate === 'exagerado' && step >= 1 && <Burst count={26} spread={1.2} />}
         <span className="lc-ring"><Icon name="check" size={44} /></span>
       </div>
       <p className="lc-kicker">Aula concluída</p>
@@ -308,12 +329,17 @@ export function LessonComplete({ demo, variant, zolack }: { demo: Demo; variant:
       <div className="lc-row">
         <div className="lc-stat lc-xp" data-on={step >= 2 ? '' : undefined}>
           <Icon name="star" size={22} />
-          <span><strong>+{XP_LESSON} XP</strong><small>{s.xpToday} XP hoje</small></span>
+          <span><strong><XpNumber value={XP_LESSON} run={step >= 2} /></strong><small>{s.xpToday} XP hoje</small></span>
         </div>
         <div className={`lc-stat lc-streak${kind === 'kept' ? ' is-kept' : ''}`} data-on={step >= 3 ? '' : undefined} aria-live="polite">
+          <StreakFlourish on={step >= 3 && kind !== 'kept'} />
           <StreakIcon state={ts} size={kind === 'kept' ? 30 : 38} />
-          <span><strong><RollingNumber value={s.shownStreak} /> {s.shownStreak === 1 ? 'dia' : 'dias'}</strong><small>{msg}</small></span>
+          <span><strong><StreakNumber value={s.shownStreak} /> {s.shownStreak === 1 ? 'dia' : 'dias'}</strong><small>{msg}</small></span>
         </div>
+      </div>
+      <div className="lc-progress">
+        <p className="lc-progress-k">Estrutura: 1 de {lessons} aulas</p>
+        {step >= 2 ? <ProgressBar value={1} total={lessons} label={`Módulo Estrutura: 1 de ${lessons} aulas concluídas`} /> : <div className="pg pg-bar" />}
       </div>
       {zolack && kind !== 'milestone' && step >= 1 && <div className="lc-z">{zolack('lesson')}</div>}
       <div className="lc-actions">
@@ -321,8 +347,8 @@ export function LessonComplete({ demo, variant, zolack }: { demo: Demo; variant:
       </div>
       {kind === 'milestone' && step >= 3 && (
         <div className="ms" role="dialog" aria-modal="false" aria-label={`Marco de ${s.shownStreak} dias`}>
-          <div className="ms-card" data-level={mix.celebrate}>
-            {mix.celebrate !== 'reduzido' && <Burst count={mix.celebrate === 'exagerado' ? 34 : 18} spread={mix.celebrate === 'exagerado' ? 1.6 : 1} />}
+          <div className="ms-card">
+            {!reduced && <Burst count={anim.level === 'exagerado' ? 34 : 18} spread={anim.level === 'exagerado' ? 1.6 : 1} />}
             <div className="ms-stage">{zolack?.('milestone')}</div>
             <p className="ms-num"><StreakIcon state="milestone" size={40} /> {s.shownStreak}</p>
             <p className="ms-title">dias seguidos</p>
@@ -364,12 +390,18 @@ export function Bell({ count = 1 }: { count?: number }) {
   return <button type="button" className="bell" aria-label={`Avisos: ${count} novo`}><Icon name="bell" size={20} />{count > 0 && <span className="bell-n" aria-hidden="true">{count}</span>}</button>;
 }
 
+function HintText() {
+  const st = useStyle('hint');
+  if (st === 'digitacao') return <Typewriter text={HINT().replace(/`/g, '')} cps={55} />;
+  return <Inline text={HINT()} />;
+}
+
 export function HintBox({ demo, className = '', withZolack = true }: { demo: Demo; className?: string; withZolack?: boolean }) {
   if (!demo.state.hintShown || demo.state.solved) return null;
   return (
     <aside className={`hint ${className}`} aria-label="Dica">
       {withZolack && <ZGif move="think" size={64} decorative />}
-      <div><p className="hint-k"><Icon name="hint" size={16} /> Dica</p><p><Inline text={HINT()} /></p></div>
+      <div><p className="hint-k"><Icon name="hint" size={16} /> Dica</p><p><HintText /></p></div>
     </aside>
   );
 }

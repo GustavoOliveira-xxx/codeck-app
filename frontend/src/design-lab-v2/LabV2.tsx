@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import '@fontsource/nunito/latin-600.css';
 import '@fontsource/nunito/latin-800.css';
 import '@fontsource/nunito/latin-900.css';
@@ -14,75 +14,78 @@ import '@fontsource/chakra-petch/latin-500.css';
 import '@fontsource/chakra-petch/latin-700.css';
 import { Icon } from '../design-lab/icons';
 import { MOMENTS, useDemo, type Demo, type Moment } from './engine';
-import { decodeMix, DEFAULT_MIX, encodeMix, EVENTS, motionAttrs, MotionContext, prefersReducedMotion, REDUCED_MIX, type Mix } from './motion';
-import { MixTable, MotionBench } from './MotionBench';
+import { animAttrs, AnimContext, CATALOG, LEVELS, prefersReducedMotion } from './motion';
+import { AnimGallery } from './AnimGallery';
+import { StreakSim } from './StreakSim';
 import { Manual } from './proposals/Manual';
 import { Bancada } from './proposals/Bancada';
 import { Oficina } from './proposals/Oficina';
-import { FreezeIcon, StreakIcon, type StreakState } from './StreakIcon';
-import { SCENARIOS, plural, type ScenarioId } from './streak';
-import { ZolackMoment, type ZolackMode } from './zolack/ZolackMoment';
+import { Trilha } from './proposals/Trilha';
+import { Terminal } from './proposals/Terminal';
+import { Arcade } from './proposals/Arcade';
+import { AnimatedBackground, BackgroundPreview, BACKGROUNDS, type BgKind, type BgPulse } from './backgrounds/Backgrounds';
+import { BUTTON_STYLES, CORNERS, NEW_PROPOSALS, PALETTES, TEXT_SIZES } from './options';
+import { PressButton } from './motion';
+import { SCENARIOS } from './streak';
+import { DEFAULT_STUDIO, PRESETS, readHash, studioParams, type Device, type ProposalId, type Studio, type Tab } from './studio-state';
 import { ZGif } from './ui';
-import { ZolackStage } from './zolack/ZolackStage';
+import { ZolackMoment } from './zolack/ZolackMoment';
+import { ZolackOverlay } from './zolack/ZolackOverlay';
+import { ZolackTheater } from './zolack/ZolackTheater';
+import { Z_SPOTS, zOption } from './zolack/spots';
 import './base.css';
+import './motion-catalog.css';
+import './options.css';
 import './lab.css';
 
-type ProposalId = 'manual' | 'bancada' | 'oficina';
-type Device = 'mobile' | 'desktop' | 'both';
 type ZFn = (k: 'milestone' | 'lesson' | 'hint') => ReactNode;
+type PDef = { id: ProposalId; name: string; mark: string; best: string; tradeoff: string; render: (d: Demo, z: ZFn) => ReactNode };
 
-export const PROPOSALS: { id: ProposalId; name: string; mark: string; best: string; tradeoff: string; render: (d: Demo, z: ZFn) => ReactNode }[] = [
-  {
-    id: 'manual', name: 'Manual de campo', mark: 'Índice na margem, código anotado e marca de leitura',
-    best: 'Faz melhor a leitura e a retomada: serifa confortável para a aula inteira, o sumário fica na margem e a fita dourada mostra onde você parou.',
-    tradeoff: 'Em troca, o resultado do código fica menos evidente e no celular a página é mais longa de rolar.',
-    render: (d, z) => <Manual demo={d} zolack={z} />,
-  },
-  {
-    id: 'bancada', name: 'Bancada de programação', mark: 'Editor, resultado e linha do erro juntos',
-    best: 'Faz melhor o ciclo testar e corrigir: a aba do navegador, o validador e a árvore do documento ficam colados ao código, também no celular.',
-    tradeoff: 'Em troca, a explicação vira um item recolhido e a densidade de ferramenta pesa para quem está começando.',
-    render: (d, z) => <Bancada demo={d} zolack={z} />,
-  },
-  {
-    id: 'oficina', name: 'Oficina do Zolack', mark: 'Visor do personagem mostra a pista',
-    best: 'Faz melhor a personalidade: o visor do peito do Zolack vira a tela de diagnóstico e a pista marca a região do erro sem entregar a linha.',
-    tradeoff: 'Em troca, molduras e mascote ocupam espaço e o visual pesado cansa mais em sessões longas de leitura.',
-    render: (d, z) => <Oficina demo={d} zolack={z} />,
-  },
+const BASE_PROPOSALS: PDef[] = [
+  { id: 'manual', name: 'Manual de campo', mark: 'Índice na margem, código anotado e marca de leitura',
+    best: 'Faz melhor a leitura e a retomada: serifa confortável e a fita dourada de onde você parou.',
+    tradeoff: 'Em troca, o resultado do código fica menos evidente e a página é mais longa no celular.',
+    render: (d, z) => <Manual demo={d} zolack={z} /> },
+  { id: 'bancada', name: 'Bancada de programação', mark: 'Editor, resultado e linha do erro juntos',
+    best: 'Faz melhor o ciclo testar e corrigir: aba do navegador, validador e árvore colados ao código.',
+    tradeoff: 'Em troca, a explicação vira um item recolhido e a densidade pesa para iniciantes.',
+    render: (d, z) => <Bancada demo={d} zolack={z} /> },
+  { id: 'oficina', name: 'Oficina do Zolack', mark: 'Visor do personagem mostra a pista',
+    best: 'Faz melhor a personalidade: o visor do Zolack vira a tela de diagnóstico.',
+    tradeoff: 'Em troca, molduras e mascote ocupam espaço e cansam mais em leituras longas.',
+    render: (d, z) => <Oficina demo={d} zolack={z} /> },
+];
+const RENDER_NEW: Record<string, (d: Demo, z: ZFn) => ReactNode> = {
+  trilha: (d, z) => <Trilha demo={d} zolack={z} />,
+  terminal: (d, z) => <Terminal demo={d} zolack={z} />,
+  arcade: (d, z) => <Arcade demo={d} zolack={z} />,
+};
+export const PROPOSALS: PDef[] = [...BASE_PROPOSALS, ...NEW_PROPOSALS.map((p) => ({ ...p, id: p.id as ProposalId, render: RENDER_NEW[p.id] }))];
+
+const TABS: { id: Tab; label: string; icon: Parameters<typeof Icon>[0]['name']; hint: string }[] = [
+  { id: 'estudio', label: 'Estúdio', icon: 'eye', hint: 'Monte a aparência: combinação pronta, interface, paleta, botões e fundo animado. A prévia muda na hora.' },
+  { id: 'animacoes', label: 'Animações', icon: 'play', hint: 'Escolha um estilo para cada evento. Toque nos estilos para ver cada um; a prévia ao lado usa a sua escolha.' },
+  { id: 'zolack', label: 'Zolack 3D', icon: 'star', hint: 'Assista às cenas 3D, gire o modelo, percorra a linha do tempo e escolha onde ele aparece no app.' },
+  { id: 'ofensiva', label: 'Ofensiva', icon: 'review', hint: 'Simule a sequência diária com as regras da V1: dia pendente, primeira aula, segunda aula, proteção e marco.' },
+  { id: 'escolha', label: 'Minha escolha', icon: 'check', hint: 'Revise tudo o que escolheu e copie o resumo ou o link para me enviar.' },
 ];
 
-function readHash() {
-  const h = new URLSearchParams(location.hash.replace(/^#/, ''));
-  const pick = <T extends string>(k: string, list: readonly T[], def: T) => (list.includes(h.get(k) as T) ? (h.get(k) as T) : def);
-  return {
-    p: pick('p', ['manual', 'bancada', 'oficina'] as const, 'manual'),
-    d: pick('d', ['mobile', 'desktop', 'both'] as const, 'both'),
-    m: pick('m', MOMENTS.map((x) => x.id), 'home' as Moment),
-    s: pick('s', SCENARIOS.map((x) => x.id), 'pendente' as ScenarioId),
-    z: pick('z', ['3d', 'gif'] as const, '3d'),
-    mix: decodeMix(h.get('mx')),
-    full: h.get('full') === '1',
-    bw: h.get('bw') === '1',
-  };
-}
-
 /** Moldura com a largura real do aparelho; as propostas respondem à largura da moldura (container queries). */
-function Frame({ device, children, label }: { device: 'mobile' | 'desktop'; children: ReactNode; label: string }) {
+function Frame({ device, children, label, max }: { device: 'mobile' | 'desktop'; children: ReactNode; label: string; max?: number }) {
   const outer = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   const W = device === 'mobile' ? 410 : 1280, H = device === 'mobile' ? 864 : 820;
   useLayoutEffect(() => {
     const el = outer.current; if (!el) return;
-    const fit = () => setScale(Math.min(1, el.clientWidth / W));
+    const fit = () => setScale(Math.min(max ?? 1, el.clientWidth / W));
     const ro = new ResizeObserver(fit);
     fit();
     ro.observe(el);
     return () => ro.disconnect();
-  }, [W]);
+  }, [W, max]);
   return (
     <figure className={`lab-frame lab-frame-${device}`} ref={outer} aria-label={label}>
-      <figcaption>{device === 'mobile' ? 'Celular · 390 px' : 'Desktop · 1280 px'}{scale < 1 ? ` · exibido a ${Math.round(scale * 100)}%` : ''}</figcaption>
+      <figcaption>{device === 'mobile' ? 'Celular' : 'Desktop'}{scale < 1 ? ` · ${Math.round(scale * 100)}%` : ''}</figcaption>
       <div className="lab-scaler" style={{ height: H * scale }}>
         <div className="lab-viewport" style={{ width: W, height: H, transform: `scale(${scale})` }}>{children}</div>
       </div>
@@ -90,79 +93,249 @@ function Frame({ device, children, label }: { device: 'mobile' | 'desktop'; chil
   );
 }
 
-function StreakSim({ demo, go }: { demo: Demo; go: (m: Moment) => void }) {
-  const { state: s, streak: st, actions } = demo;
-  const run = (id: ScenarioId) => {
-    actions.setScenario(id);
-    if (id === 'primeira' || id === 'segunda' || id === 'marco') setTimeout(() => go('correct'), 0);
+function pulseOf(demo: Demo): BgPulse {
+  const k = demo.state.fx.kind;
+  return { kind: k === 'press' ? 'press' : k, n: demo.state.fx.n } as BgPulse;
+}
+
+/** A prévia: fundo animado, proposta (com troca de tela animada) e a camada do Zolack. */
+function Preview({ demo, st, replays }: { demo: Demo; st: Studio; replays: number }) {
+  const p = PROPOSALS.find((x) => x.id === st.p) ?? PROPOSALS[0];
+  const zfn: ZFn = (k) => {
+    const spot = k === 'milestone' ? 'milestone' : k === 'hint' ? 'hint' : 'complete';
+    const o = zOption(st.z, spot);
+    if (o.kind === 'none') return null;
+    const amp = st.anim.level === 'exagerado' ? 1.3 : 1;
+    if (o.kind === '3d' && o.clip) return <ZolackMoment clip={o.clip} mode="3d" size={k === 'milestone' ? 190 : 150} amp={amp} reduced={st.anim.reduced} />;
+    return <ZGif move={o.gif ?? 'think'} size={k === 'milestone' ? 170 : 110} still={st.anim.reduced} />;
   };
-  const sizes = [16, 20, 24, 32, 48];
-  const states: { id: StreakState; label: string }[] = [
-    { id: 'active', label: 'Hoje garantido' }, { id: 'pending', label: 'Hoje pendente' }, { id: 'frozen', label: 'Dia coberto por proteção' },
-    { id: 'milestone', label: 'Marco' }, { id: 'off', label: 'Sem sequência' },
-  ];
+  const attrs = animAttrs(st.anim);
   return (
-    <section className="lab-sec" aria-labelledby="of-h" id="ofensiva">
-      <h2 id="of-h">Ofensiva: simulador com as regras da V1</h2>
-      <p className="lab-lead">Os dados são de demonstração e ficam só nesta página; o cálculo é o mesmo do backend (2 proteções no máximo, uma consumida por dia sem estudo, reposição a cada 7 dias estudados). Escolha um cenário: a prévia acima vai para o ponto certo e você termina a ação.</p>
-      <div className="of-grid">
-        {SCENARIOS.map((sc, i) => (
-          <article key={sc.id} className="of-card" data-on={s.scenario === sc.id ? '' : undefined}>
-            <h3><span aria-hidden="true">{i + 1}</span> {sc.label}</h3>
-            <p>{sc.detail}</p>
-            <button type="button" className="lab-btn lab-btn-strong" onClick={() => run(sc.id)} aria-pressed={s.scenario === sc.id}>
-              <Icon name="play" size={16} /> Simular
-            </button>
-            {(sc.id === 'primeira' || sc.id === 'segunda' || sc.id === 'marco') && <p className="of-step">Depois, toque em <strong>Continuar</strong> na faixa verde.</p>}
-          </article>
-        ))}
-      </div>
-      <div className="of-status" aria-live="polite">
-        <p><strong>Agora:</strong> {plural(s.shownStreak, 'dia', 'dias')} · {st.studiedToday && s.pendingStreak === null ? 'hoje garantido' : 'hoje pendente'} · recorde {plural(Math.max(st.best, s.shownStreak), 'dia', 'dias')} · {st.freezes} de 2 proteções · {s.lessonsToday} {s.lessonsToday === 1 ? 'aula' : 'aulas'} hoje · marcos já comemorados: {s.celebrated.join(', ')}</p>
-        <div className="of-actions">
-          <button type="button" className="lab-btn" onClick={() => actions.extraLesson()}><Icon name="check" size={16} /> Concluir outra aula hoje</button>
-          <button type="button" className="lab-btn" onClick={() => actions.panel(true)}><StreakIcon state="active" size={16} /> Abrir histórico</button>
+    <AnimContext.Provider value={st.anim}>
+      <div className="lab-mix" {...attrs} data-pal={st.pal} data-btn={st.btn} data-corner={st.corner} data-text={st.text} data-bg={st.bg}>
+        <div className="v2 lab-bgwrap">
+          <AnimatedBackground kind={st.bg as BgKind} intensity={st.bgi} calm={st.calm && demo.state.screen === 'lesson'} pulse={pulseOf(demo)} reduced={st.anim.reduced} />
         </div>
-        <p className="of-hint">"Concluir outra aula hoje" mostra a regra do marco: depois da comemoração dos 30 dias, a segunda aula soma XP e só confirma o dia.</p>
+        <div className="scr" key={`${st.p}-${demo.state.screen}-${replays}`}>{p.render(demo, zfn)}</div>
+        <ZolackOverlay demo={demo} cfg={st.z} proposal={st.p} />
       </div>
-      <div className="of-icons">
-        <h3>Ícone da ofensiva</h3>
-        <p className="lab-lead">Chama com o prompt de terminal recortado. Os estados mudam de forma, não só de cor: cheio, vazado e tracejado, dentro do escudo, com raios, riscado.</p>
-        <table className="of-table">
-          <caption className="sr-only">Estados do ícone em vários tamanhos</caption>
-          <thead><tr><th scope="col">Estado</th>{sizes.map((z) => <th key={z} scope="col">{z} px</th>)}<th scope="col">Preto e branco</th></tr></thead>
-          <tbody>
-            {states.map((x) => (
-              <tr key={x.id}><th scope="row">{x.label}</th>{sizes.map((z) => <td key={z}><StreakIcon state={x.id} size={z} /></td>)}<td className="of-bw"><StreakIcon state={x.id} size={24} /></td></tr>
-            ))}
-            <tr><th scope="row">Proteção disponível / usada</th>{sizes.map((z) => <td key={z}><FreezeIcon size={z} /> <FreezeIcon size={z} used /></td>)}<td className="of-bw"><FreezeIcon size={24} /> <FreezeIcon size={24} used /></td></tr>
-          </tbody>
-        </table>
+    </AnimContext.Provider>
+  );
+}
+
+/** Roteiro automático do fluxo da aula (retomar, errar, dica, tentar de novo, acertar, ofensiva). */
+function useAutoplay(demo: Demo, bump: () => void) {
+  const timers = useRef<number[]>([]);
+  const [running, setRunning] = useState(false);
+  const stop = () => { timers.current.forEach(clearTimeout); timers.current = []; setRunning(false); };
+  const play = () => {
+    stop();
+    setRunning(true);
+    const a = demo.actions;
+    const steps: [number, () => void][] = [
+      [0, () => { a.setScenario('primeira'); bump(); }],
+      [1700, () => a.open()],
+      [3000, () => a.pickLine(7)],
+      [3700, () => a.pickOption('b')],
+      [4400, () => a.verify()],
+      [7000, () => a.hint()],
+      [9400, () => a.retry()],
+      [10100, () => a.pickOption('a')],
+      [10800, () => a.verify()],
+      [15400, () => a.next()],
+      [20500, () => setRunning(false)],
+    ];
+    let acc = 0;
+    for (const [t, f] of steps) { acc = t; timers.current.push(window.setTimeout(f, t)); }
+    void acc;
+  };
+  useEffect(() => stop, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return { running, play, stop };
+}
+
+function ScenePlayer({ demo, go, auto, compact = false }: { demo: Demo; go: (m: Moment) => void; auto: ReturnType<typeof useAutoplay>; compact?: boolean }) {
+  return (
+    <div className={`sp3${compact ? ' sp3-compact' : ''}`}>
+      <div className="sp3-row">
+        <button type="button" className={`lab-btn lab-btn-strong sp3-play${auto.running ? ' is-on' : ''}`} onClick={auto.running ? auto.stop : auto.play}>
+          <Icon name={auto.running ? 'cross' : 'play'} size={18} /> {auto.running ? 'Parar o fluxo' : 'Tocar o fluxo completo'}
+        </button>
+        <button type="button" className="lab-btn" onClick={() => go(demo.state.moment)}><Icon name="reset" size={16} /> Repetir cena</button>
       </div>
+      <ol className="sp3-steps" aria-label="Cenas da aula">
+        {MOMENTS.map((m, i) => (
+          <li key={m.id}>
+            <button type="button" aria-pressed={demo.state.moment === m.id} title={m.detail} onClick={() => { auto.stop(); go(m.id); }}>
+              <span className="sp3-n" aria-hidden="true">{i + 1}</span>{m.label}
+            </button>
+          </li>
+        ))}
+      </ol>
+      {!compact && <p className="sp3-detail" aria-live="polite"><strong>{MOMENTS.find((m) => m.id === demo.state.moment)?.label}:</strong> {MOMENTS.find((m) => m.id === demo.state.moment)?.detail}. Tudo é interativo: toque na linha, escolha a correção e aperte Verificar.</p>}
+    </div>
+  );
+}
+
+function Group({ n, title, hint, children }: { n: number; title: string; hint?: string; children: ReactNode }) {
+  return (
+    <section className="cg">
+      <h3 className="cg-h"><span className="cg-n" aria-hidden="true">{n}</span>{title}</h3>
+      {hint && <p className="cg-hint">{hint}</p>}
+      {children}
     </section>
   );
 }
 
-function useZolack(mode: ZolackMode, mix: Mix): ZFn {
-  return (k) => {
-    if (k === 'milestone') return <ZolackMoment clip="marco" mode={mode} size={190} amp={mix.celebrate === 'exagerado' ? 1.3 : 1} reduced={mix.celebrate === 'reduzido'} />;
-    if (k === 'hint') return <ZolackMoment clip="pista" mode={mode} size={150} reduced={mix.wrong === 'reduzido'} />;
-    return <ZGif move="celebrate" size={mix.celebrate === 'exagerado' ? 120 : 96} still={mix.celebrate === 'reduzido'} />;
-  };
+function StudioControls({ st, set, device, setDevice, bw, setBw }: { st: Studio; set: (p: Partial<Studio>) => void; device: Device; setDevice: (d: Device) => void; bw: boolean; setBw: (v: boolean) => void }) {
+  return (
+    <div className="ctl">
+      <Group n={1} title="Combinações prontas" hint="Um toque aplica interface, fundo, animações e Zolack juntos. Depois ajuste o que quiser.">
+        <div className="ctl-presets">
+          {PRESETS.map((p) => {
+            const pal = PALETTES.find((x) => x.id === p.studio.pal);
+            const on = JSON.stringify(studioParams(p.studio)) === JSON.stringify(studioParams(st));
+            return (
+              <button key={p.id} type="button" className="ctl-preset" aria-pressed={on} onClick={() => set(p.studio)}>
+                <span className="ctl-sw" aria-hidden="true">{(pal?.swatch ?? ['#7c3aed', '#f5b829', '#15101e']).map((c, i) => <i key={i} style={{ background: c }} />)}</span>
+                <span className="ctl-preset-name">{p.name}{p.recommended && <span className="ctl-reco">recomendada</span>}</span>
+                <span className="ctl-preset-detail">{p.detail}</span>
+              </button>
+            );
+          })}
+        </div>
+      </Group>
+      <Group n={2} title="Interface" hint="Seis direções para a mesma aula. Trocar no meio do exercício mantém o mesmo ponto.">
+        <div className="ctl-cards">
+          {PROPOSALS.map((p) => (
+            <label key={p.id} className="ctl-card" title={`${p.best} ${p.tradeoff}`}>
+              <input type="radio" name="ctl-p" checked={st.p === p.id} onChange={() => set({ p: p.id })} />
+              <span className={`ctl-thumb th-${p.id}`} aria-hidden="true"><i /><i /><i /></span>
+              <span className="ctl-card-name">{p.name}</span>
+              <span className="ctl-card-mark">{p.mark}</span>
+            </label>
+          ))}
+        </div>
+      </Group>
+      <Group n={3} title="Paleta">
+        <div className="ctl-swatches">
+          {PALETTES.map((p) => (
+            <label key={p.id} className="ctl-swatch" title={p.detail}>
+              <input type="radio" name="ctl-pal" checked={st.pal === p.id} onChange={() => set({ pal: p.id })} />
+              <span className="ctl-sw" aria-hidden="true">{p.swatch.map((c, i) => <i key={i} style={{ background: c }} />)}</span>
+              <span>{p.label}</span>
+            </label>
+          ))}
+        </div>
+      </Group>
+      <Group n={4} title="Botões" hint="Aperte para sentir: toque, mouse ou Espaço.">
+        <div className="ctl-buttons">
+          {BUTTON_STYLES.map((b) => (
+            <div key={b.id} className={`ctl-btn${st.btn === b.id ? ' is-on' : ''}`}>
+              <div className="lab-mix ctl-btn-demo" data-btn={b.id} data-pal={st.pal} {...animAttrs(st.anim)}>
+                <div className="v2 ctl-btn-v2"><PressButton tone="primary" onClick={() => set({ btn: b.id })} aria-label={`Botão ${b.label}: escolher`}>{b.label}</PressButton></div>
+              </div>
+              <span className="ctl-btn-detail">{st.btn === b.id ? <><Icon name="check" size={14} /> Escolhido</> : b.detail}</span>
+            </div>
+          ))}
+        </div>
+      </Group>
+      <Group n={5} title="Fundo animado" hint="Reage ao acerto, ao erro e à comemoração. Durante a leitura ele pode se acalmar.">
+        <div className="ctl-bgs">
+          {BACKGROUNDS.map((b) => (
+            <button key={b.id} type="button" className="ctl-bg" aria-pressed={st.bg === b.id} onClick={() => set({ bg: b.id })} title={b.detail}>
+              <BackgroundPreview kind={b.id} label={b.label} />
+            </button>
+          ))}
+        </div>
+        <div className="ctl-row">
+          <fieldset className="seg"><legend>Intensidade do fundo</legend>
+            {(['suave', 'medio', 'intenso'] as const).map((v) => <label key={v}><input type="radio" name="ctl-bgi" checked={st.bgi === v} onChange={() => set({ bgi: v })} /><span>{v === 'medio' ? 'Médio' : v[0].toUpperCase() + v.slice(1)}</span></label>)}
+          </fieldset>
+          <label className="lab-toggle"><input type="checkbox" checked={st.calm} onChange={(e) => set({ calm: e.target.checked })} /> Acalmar durante a aula</label>
+        </div>
+      </Group>
+      <Group n={6} title="Texto, cantos e aparelho">
+        <div className="ctl-row">
+          <fieldset className="seg"><legend>Texto</legend>
+            {TEXT_SIZES.map((t) => <label key={t.id}><input type="radio" name="ctl-text" checked={st.text === t.id} onChange={() => set({ text: t.id })} /><span>{t.label}</span></label>)}
+          </fieldset>
+          <fieldset className="seg"><legend>Cantos</legend>
+            {CORNERS.map((c) => <label key={c.id}><input type="radio" name="ctl-corner" checked={st.corner === c.id} onChange={() => set({ corner: c.id })} /><span>{c.label}</span></label>)}
+          </fieldset>
+          <fieldset className="seg"><legend>Aparelho</legend>
+            {([['mobile', 'Celular'], ['desktop', 'Desktop'], ['both', 'Os dois']] as const).map(([id, l]) => <label key={id}><input type="radio" name="ctl-dev" checked={device === id} onChange={() => setDevice(id)} /><span>{l}</span></label>)}
+          </fieldset>
+          <label className="lab-toggle"><input type="checkbox" checked={bw} onChange={(e) => setBw(e.target.checked)} /> Preto e branco</label>
+        </div>
+      </Group>
+    </div>
+  );
 }
 
-/** Controles do modo tela cheia (para usar no celular): proposta, momento, cenário e movimento. */
-function FullControls({ proposal, setProposal, demo, mix, setMix, go }: { proposal: ProposalId; setProposal: (p: ProposalId) => void; demo: Demo; mix: Mix; setMix: (m: Mix) => void; go: (m: Moment) => void }) {
+function summaryRows(st: Studio) {
+  const p = PROPOSALS.find((x) => x.id === st.p)!;
+  const z3d = Z_SPOTS.filter((s) => zOption(st.z, s.id).kind === '3d').length;
+  return [
+    { k: 'Interface', v: p.name, tab: 'estudio' as Tab },
+    { k: 'Paleta', v: PALETTES.find((x) => x.id === st.pal)?.label ?? st.pal, tab: 'estudio' as Tab },
+    { k: 'Botões', v: BUTTON_STYLES.find((x) => x.id === st.btn)?.label ?? st.btn, tab: 'estudio' as Tab },
+    { k: 'Fundo', v: `${BACKGROUNDS.find((x) => x.id === st.bg)?.label ?? st.bg} (${st.bgi === 'medio' ? 'médio' : st.bgi}${st.calm ? ', acalma na aula' : ''})`, tab: 'estudio' as Tab },
+    { k: 'Texto e cantos', v: `${TEXT_SIZES.find((x) => x.id === st.text)?.label ?? st.text}, ${CORNERS.find((x) => x.id === st.corner)?.label ?? st.corner}`, tab: 'estudio' as Tab },
+    { k: 'Animações', v: st.anim.reduced ? 'Movimento reduzido' : `${LEVELS.find((l) => l.id === st.anim.level)?.label}, velocidade ${st.anim.speed === 1 ? 'normal' : st.anim.speed < 1 ? 'lenta' : 'rápida'}`, tab: 'animacoes' as Tab },
+    ...CATALOG.map((c) => ({ k: `· ${c.label}`, v: st.anim.reduced ? 'parado' : c.styles.find((s) => s.id === st.anim.s[c.id])?.label ?? '', tab: 'animacoes' as Tab })),
+    { k: 'Zolack', v: `${z3d} de ${Z_SPOTS.length} momentos em 3D`, tab: 'zolack' as Tab },
+    ...Z_SPOTS.map((s) => ({ k: `· ${s.label}`, v: zOption(st.z, s.id).label, tab: 'zolack' as Tab })),
+  ];
+}
+
+function MyChoice({ st, setTab, link, apply }: { st: Studio; setTab: (t: Tab) => void; link: string; apply: (s: Studio) => void }) {
+  const rows = summaryRows(st);
+  const text = `Minha escolha para o CodeCK:\n${rows.map((r) => `${r.k.replace('· ', '  - ')}: ${r.v}`).join('\n')}\nLink: ${link}`;
+  const [copied, setCopied] = useState<string | null>(null);
+  const copy = async (what: 'texto' | 'link') => {
+    try { await navigator.clipboard.writeText(what === 'texto' ? text : link); setCopied(what); } catch { setCopied('erro'); }
+    setTimeout(() => setCopied(null), 2200);
+  };
+  const reco = PRESETS.find((p) => p.recommended)!;
+  return (
+    <div className="mc">
+      <div className="mc-actions">
+        <button type="button" className="lab-btn lab-btn-strong" onClick={() => copy('texto')}><Icon name="brief" size={16} /> Copiar resumo</button>
+        <button type="button" className="lab-btn" onClick={() => copy('link')}><Icon name="arrow" size={16} /> Copiar link desta combinação</button>
+        <span className="mc-copied" aria-live="polite">{copied === 'texto' ? 'Resumo copiado.' : copied === 'link' ? 'Link copiado.' : copied === 'erro' ? 'Não foi possível copiar; selecione o texto abaixo.' : ''}</span>
+      </div>
+      <table className="lab-table mc-table">
+        <caption className="sr-only">Resumo da sua combinação</caption>
+        <tbody>{rows.map((r, i) => <tr key={i} className={r.k.startsWith('·') ? 'mc-sub' : ''}><th scope="row">{r.k.replace('· ', '')}</th><td>{r.v}</td><td><button type="button" className="mc-edit" onClick={() => setTab(r.tab)}>Alterar</button></td></tr>)}</tbody>
+      </table>
+      <details className="mc-text"><summary>Ver o resumo em texto</summary><pre>{text}</pre></details>
+      <section className="lab-reco" aria-labelledby="reco-h">
+        <h3 id="reco-h">Minha recomendação: {reco.name}</h3>
+        <p>Para estudar, o que mais importa é ler sem cansar, entender o erro rápido e sentir que avançou. Por isso recomendo o Manual de campo na paleta ametista, com fundo aurora suave que se acalma durante a aula: a tela fica viva na entrada e na comemoração, mas não disputa atenção com o texto.</p>
+        <p>Nas animações: botão de base espessa (dá para sentir o clique sem atrasar), escolha com brilho, acerto com o check desenhado, erro que só balança e aponta a parte corrigível, dica com holofote, XP em orbes, ofensiva com a chama explodindo e confete no fim. É expressivo como o Duolingo, mas o exagero fica reservado para o que é raro.</p>
+        <p>O Zolack em GIF no dia a dia, com três momentos em 3D: o raio compilador no acerto da depuração (ele conserta o bug na sua frente e liga o acerto ao código), o salto do marco de ofensiva e o escudo quando uma proteção salva a sequência. Se quiser mais energia, a combinação Duolingo total mostra o outro extremo.</p>
+        <button type="button" className="lab-btn lab-btn-strong" onClick={() => apply(reco.studio)}><Icon name="check" size={16} /> Aplicar a recomendada</button>
+      </section>
+    </div>
+  );
+}
+
+function FullControls({ st, set, demo, go, auto }: { st: Studio; set: (p: Partial<Studio>) => void; demo: Demo; go: (m: Moment) => void; auto: ReturnType<typeof useAutoplay> }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <button type="button" className="fc-fab" aria-expanded={open} onClick={() => setOpen((o) => !o)}><Icon name="list" size={18} /> Lab</button>
       {open && (
         <div className="fc" role="dialog" aria-label="Controles do laboratório">
-          <div className="fc-row"><span>Proposta</span>{PROPOSALS.map((p) => <button key={p.id} type="button" aria-pressed={proposal === p.id} onClick={() => setProposal(p.id)}>{p.name.split(' ')[0]}</button>)}</div>
-          <div className="fc-row"><span>Momento</span>{MOMENTS.map((m) => <button key={m.id} type="button" aria-pressed={demo.state.moment === m.id} onClick={() => go(m.id)}>{m.label}</button>)}</div>
+          <div className="fc-row"><span>Combinação pronta</span>{PRESETS.map((p) => <button key={p.id} type="button" onClick={() => set(p.studio)}>{p.name}</button>)}</div>
+          <div className="fc-row"><span>Interface</span>{PROPOSALS.map((p) => <button key={p.id} type="button" aria-pressed={st.p === p.id} onClick={() => set({ p: p.id })}>{p.name.split(' ')[0]}</button>)}</div>
+          <div className="fc-row"><span>Cena</span>
+            <button type="button" onClick={auto.running ? auto.stop : auto.play}>{auto.running ? 'Parar fluxo' : 'Tocar fluxo'}</button>
+            {MOMENTS.map((m) => <button key={m.id} type="button" aria-pressed={demo.state.moment === m.id} onClick={() => go(m.id)}>{m.label}</button>)}
+          </div>
           <div className="fc-row"><span>Ofensiva</span>{SCENARIOS.map((s) => <button key={s.id} type="button" aria-pressed={demo.state.scenario === s.id} onClick={() => demo.actions.setScenario(s.id)}>{s.label}</button>)}</div>
-          <MixTable mix={mix} setMix={setMix} compact />
+          <div className="fc-row"><span>Fundo</span>{BACKGROUNDS.map((b) => <button key={b.id} type="button" aria-pressed={st.bg === b.id} onClick={() => set({ bg: b.id })}>{b.label}</button>)}</div>
+          <label className="lab-toggle"><input type="checkbox" checked={st.anim.reduced} onChange={(e) => set({ anim: { ...st.anim, reduced: e.target.checked } })} /> Movimento reduzido</label>
           <button type="button" className="lab-btn" onClick={() => setOpen(false)}>Fechar</button>
         </div>
       )}
@@ -171,126 +344,108 @@ function FullControls({ proposal, setProposal, demo, mix, setMix, go }: { propos
 }
 
 export default function LabV2({ standalone = false }: { standalone?: boolean }) {
-  const initial = useRef(readHash()).current;
-  const demo = useDemo(initial.s);
-  const [proposal, setProposal] = useState<ProposalId>(initial.p);
-  const [device, setDevice] = useState<Device>(initial.d);
-  const [bw, setBw] = useState(initial.bw);
-  const [zmode, setZmode] = useState<ZolackMode>(initial.z);
-  const [mix, setMix] = useState<Mix>(initial.mix ?? (prefersReducedMotion() ? REDUCED_MIX : DEFAULT_MIX));
+  const init = useRef(readHash()).current;
+  const demo = useDemo(init.s ?? 'pendente');
+  const [tab, setTab] = useState<Tab>(init.tab);
+  const [st, setSt] = useState<Studio>(() => (location.hash.includes('a=') || !prefersReducedMotion() ? init.studio : { ...init.studio, anim: { ...init.studio.anim, reduced: true } }));
+  const [device, setDevice] = useState<Device>(init.d);
+  const [bw, setBw] = useState(init.bw);
   const [replays, setReplays] = useState(0);
-  const lastMix = useRef<Mix>(DEFAULT_MIX);
-  const full = initial.full;
-  const current = PROPOSALS.find((p) => p.id === proposal)!;
-  const reduced = EVENTS.every((e) => mix[e.id] === 'reduzido');
-  const zolack = useZolack(zmode, mix);
-  const go = (m: Moment) => { demo.actions.goTo(m); setReplays((n) => n + 1); };
+  const set = (p: Partial<Studio>) => setSt((s) => ({ ...s, ...p }));
+  const bump = () => setReplays((n) => n + 1);
+  const go = (m: Moment) => { demo.actions.goTo(m); bump(); };
+  const auto = useAutoplay(demo, bump);
+  const full = init.full;
 
-  useEffect(() => { document.title = 'Laboratório de design 2 · CodeCK'; if (initial.m !== 'home') demo.actions.goTo(initial.m); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    const h = new URLSearchParams({ p: proposal, d: device, m: demo.state.moment, s: demo.state.scenario, z: zmode, mx: encodeMix(mix) });
+  useEffect(() => { document.title = 'Laboratório de design · CodeCK'; if (init.m && init.m !== 'home') demo.actions.goTo(init.m); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const params = useMemo(() => {
+    const h = new URLSearchParams({ tab, ...studioParams(st), d: device, m: demo.state.moment, s: demo.state.scenario });
     if (bw) h.set('bw', '1');
     if (full) h.set('full', '1');
-    try { history.replaceState(null, '', `${location.pathname}${location.search}#${h}`); } catch { /* moldura que não permite alterar o endereço */ }
-  }, [proposal, device, demo.state.moment, demo.state.scenario, zmode, mix, bw, full]);
+    return h;
+  }, [tab, st, device, demo.state.moment, demo.state.scenario, bw, full]);
+  useEffect(() => { try { history.replaceState(null, '', `${location.pathname}${location.search}#${params}`); } catch { /* moldura sem permissão */ } }, [params]);
+  const link = (() => { try { const u = new URL(location.href); const h = new URLSearchParams(params); h.delete('tab'); u.hash = h.toString(); return u.toString(); } catch { return ''; } })();
 
-  const view = (
-    <MotionContext.Provider value={mix}>
-      <div className="lab-mix" {...motionAttrs(mix)} key={`${proposal}-${replays}`}>{current.render(demo, zolack)}</div>
-    </MotionContext.Provider>
-  );
+  const view = <Preview demo={demo} st={st} replays={replays} />;
+  const current = PROPOSALS.find((p) => p.id === st.p)!;
 
   if (full) {
     return (
       <div className={`lab-full${bw ? ' lab-bw' : ''}`}>
         <div className="lab-viewport lab-viewport-full">{view}</div>
-        <FullControls proposal={proposal} setProposal={setProposal} demo={demo} mix={mix} setMix={setMix} go={go} />
+        <FullControls st={st} set={set} demo={demo} go={go} auto={auto} />
       </div>
     );
   }
 
-  const fullHref = `#${new URLSearchParams({ p: proposal, m: demo.state.moment, s: demo.state.scenario, z: zmode, mx: encodeMix(mix), full: '1' })}`;
+  const fullHref = `#${(() => { const h = new URLSearchParams(params); h.set('full', '1'); h.delete('tab'); return h; })()}`;
+  const stage = (
+    <section id="lab-stage" className={`lab-stage lab-stage-${device}`} aria-label={`Prévia: ${current.name}`} tabIndex={-1}>
+      {(device === 'mobile' || device === 'both') && <Frame device="mobile" label={`${current.name} no celular`}>{view}</Frame>}
+      {(device === 'desktop' || device === 'both') && <Frame device="desktop" label={`${current.name} no desktop`}>{view}</Frame>}
+    </section>
+  );
+  const side = (
+    <aside className="lab-side" aria-label="Prévia no celular">
+      <Frame device="mobile" label={`${current.name} no celular`} max={0.82}>{view}</Frame>
+      <ScenePlayer demo={demo} go={go} auto={auto} compact />
+    </aside>
+  );
+  const info = TABS.find((t) => t.id === tab)!;
+
   return (
-    <div className={`lab${bw ? ' lab-bw' : ''}`}>
-      <a href="#lab-stage" className="lab-skip">Pular para a prévia</a>
+    <div className={`lab lab3${bw ? ' lab-bw' : ''}`}>
+      <a href="#lab-tabpanel" className="lab-skip">Pular para o conteúdo</a>
       <header className="lab-head">
         <div>
-          <p className="lab-eyebrow">CodeCK · laboratório de design 2</p>
-          <h1>Tema escuro, movimento e ofensiva</h1>
-          <p className="lab-lead">Aula real do catálogo: <strong>Estrutura de um documento HTML</strong>, exercício 5 de 5 (depuração). As três direções usam o mesmo estado: troque de proposta no meio do exercício e continue do mesmo ponto. Nada é gravado.</p>
+          <p className="lab-eyebrow">CodeCK · laboratório de design</p>
+          <h1>Monte o CodeCK do seu jeito</h1>
+          <ol className="lab-steps" aria-label="Como usar">
+            <li><b>1</b> Escolha uma combinação pronta ou monte a sua no Estúdio.</li>
+            <li><b>2</b> Toque em "Tocar o fluxo completo" ou faça a aula: erre, peça dica, acerte.</li>
+            <li><b>3</b> Ajuste animações e Zolack e copie a sua escolha em "Minha escolha".</li>
+          </ol>
         </div>
         <nav className="lab-links" aria-label="Atalhos">
-          <a href={fullHref} target="_blank" rel="noopener"><Icon name="arrow" size={16} /> Abrir em tela cheia (celular)</a>
+          <a href={fullHref} target="_blank" rel="noopener"><Icon name="arrow" size={16} /> Tela cheia (celular)</a>
           {!standalone && <a href="/design-lab">Lab de design 1</a>}
           {!standalone && <a href="/laboratorio">Laboratório de programação</a>}
         </nav>
       </header>
 
-      <section className="lab-controls" aria-label="Controles da prévia">
-        <fieldset className="lab-proposals">
-          <legend>Direção visual</legend>
-          {PROPOSALS.map((p, i) => (
-            <label key={p.id} className="lab-proposal">
-              <input type="radio" name="lab-proposal" checked={proposal === p.id} onChange={() => setProposal(p.id)} />
-              <span className="lab-proposal-name"><span className="lab-num" aria-hidden="true">{i + 1}</span> {p.name}</span>
-              <span className="lab-proposal-mark">{p.mark}</span>
-              <span className="lab-proposal-text">{p.best} {p.tradeoff}</span>
-            </label>
-          ))}
-        </fieldset>
-        <div className="lab-row">
-          <div role="group" aria-label="Momento da aula" className="lab-seg lab-moments">
-            <span className="lab-group-label">Cena</span>
-            {MOMENTS.map((m, i) => (
-              <button key={m.id} type="button" aria-pressed={demo.state.moment === m.id} title={m.detail} onClick={() => go(m.id)}><span aria-hidden="true">{i + 1}</span> {m.label}</button>
-            ))}
-            <button type="button" className="lab-replay" onClick={() => go(demo.state.moment)}><Icon name="reset" size={16} /> Repetir cena</button>
-          </div>
-        </div>
-        <div className="lab-row">
-          <div role="group" aria-label="Dispositivo" className="lab-seg">
-            <span className="lab-group-label">Aparelho</span>
-            {([['mobile', 'Celular'], ['desktop', 'Desktop'], ['both', 'Lado a lado']] as const).map(([id, label]) => (
-              <button key={id} type="button" aria-pressed={device === id} onClick={() => setDevice(id)}>{label}</button>
-            ))}
-          </div>
-          <div role="group" aria-label="Zolack nos grandes momentos" className="lab-seg">
-            <span className="lab-group-label">Zolack no marco e na pista</span>
-            <button type="button" aria-pressed={zmode === '3d'} onClick={() => setZmode('3d')}>3D</button>
-            <button type="button" aria-pressed={zmode === 'gif'} onClick={() => setZmode('gif')}>GIF</button>
-          </div>
-          <label className="lab-toggle"><input type="checkbox" checked={reduced} onChange={(e) => { if (e.target.checked) { lastMix.current = mix; setMix(REDUCED_MIX); } else setMix(lastMix.current.press === 'reduzido' ? DEFAULT_MIX : lastMix.current); }} /> Movimento reduzido</label>
-          <label className="lab-toggle"><input type="checkbox" checked={bw} onChange={(e) => setBw(e.target.checked)} /> Preto e branco</label>
-          <button type="button" className="lab-btn" onClick={() => { demo.actions.setScenario('pendente'); setReplays((n) => n + 1); }}><Icon name="reset" size={16} /> Reiniciar</button>
-        </div>
-        <details className="lab-mixbox">
-          <summary>Animação por evento: {EVENTS.map((e) => `${e.label} ${mix[e.id]}`).join(' · ')}</summary>
-          <MixTable mix={mix} setMix={setMix} />
-        </details>
-        <p className="lab-detail" aria-live="polite"><strong>{MOMENTS.find((m) => m.id === demo.state.moment)?.label}:</strong> {MOMENTS.find((m) => m.id === demo.state.moment)?.detail}. Cenário da ofensiva: {SCENARIOS.find((x) => x.id === demo.state.scenario)?.label.toLowerCase()}.</p>
-      </section>
+      <div className="lab-tabs" role="tablist" aria-label="Seções do laboratório">
+        {TABS.map((t) => (
+          <button key={t.id} type="button" role="tab" id={`tab-${t.id}`} aria-selected={tab === t.id} aria-controls="lab-tabpanel" onClick={() => setTab(t.id)}>
+            <Icon name={t.icon} size={18} /> {t.label}
+          </button>
+        ))}
+      </div>
+      <div className="lab-summary" aria-label="Sua combinação atual">
+        <span className="lab-summary-k">Sua combinação:</span>
+        {summaryRows(st).filter((r) => !r.k.startsWith('·')).map((r) => <button key={r.k} type="button" className="lab-chip" onClick={() => setTab(r.tab)}><b>{r.k}</b> {r.v}</button>)}
+      </div>
 
-      <section id="lab-stage" className={`lab-stage lab-stage-${device}`} aria-label={`Prévia: ${current.name}`} tabIndex={-1}>
-        {(device === 'mobile' || device === 'both') && <Frame device="mobile" label={`${current.name} no celular`}>{view}</Frame>}
-        {(device === 'desktop' || device === 'both') && <Frame device="desktop" label={`${current.name} no desktop`}>{view}</Frame>}
-      </section>
-
-      <MotionBench mix={mix} setMix={setMix} />
-      <StreakSim demo={demo} go={go} />
-      <ZolackStage />
-
-      <section className="lab-sec lab-reco" aria-labelledby="reco-h" id="recomendacao">
-        <h2 id="reco-h">Recomendação: Manual de campo, com o resultado da Bancada e o visor da Oficina na pista</h2>
-        <p>Estudar no CodeCK é, na maior parte do tempo, ler uma explicação curta e responder exercícios objetivos. O Manual dá a melhor leitura no escuro (serifa grande, linhas curtas, sumário na margem) e a fita dourada responde "onde eu parei" sem procurar. Para os exercícios de código e depuração, vale trazer da Bancada a faixa de resultado colada ao código, porque ela mostra o efeito do erro sem trocar de tela. Do visor da Oficina, vale usar só a pista: ele marca a região do problema e deixa o estudante achar a linha.</p>
-        <p>No movimento, a combinação recomendada é clique expressivo, acerto expressivo, erro expressivo e comemoração exagerada (a que abre esta página). O clique curto não atrasa quem responde rápido; o erro balança pouco, aponta a parte corrigível e oferece "Tentar de novo" na hora, sem punir; a comemoração exagerada fica reservada para fim de aula e marcos, que são raros e merecidos. O movimento reduzido mantém tudo legível por texto, ícone e estado.</p>
-        <p>Na ofensiva, o bloco que junta contador, ícone, estado de hoje e "Continuar aula" deixa o próximo passo a um toque, e o contador só muda quando a aula termina, para o estudante ligar o esforço ao resultado. O Zolack aparece em GIF na maior parte do tempo e em 3D só no marco, onde o salto com antecipação justifica o carregamento.</p>
-        <table className="lab-table">
-          <caption className="sr-only">Resumo das três propostas</caption>
-          <thead><tr><th scope="col">Proposta</th><th scope="col">Faz melhor</th><th scope="col">Concessão</th></tr></thead>
-          <tbody>{PROPOSALS.map((p) => <tr key={p.id}><th scope="row">{p.name}</th><td>{p.best}</td><td>{p.tradeoff}</td></tr>)}</tbody>
-        </table>
-        <p className="lab-note">Fontes empacotadas no app: Nunito nos botões e contadores das três propostas; Newsreader e IBM Plex Mono no Manual; IBM Plex Sans Condensed e JetBrains Mono na Bancada; Chakra Petch e JetBrains Mono na Oficina. Mascote: GIFs do projeto e o modelo assets/brand/Zolack.glb, comprimido para a web e articulado em tempo de execução.</p>
-      </section>
+      <div id="lab-tabpanel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="lab-panel" tabIndex={-1}>
+        <p className="lab-panel-hint"><Icon name="hint" size={16} /> {info.hint}</p>
+        {tab === 'estudio' && (
+          <div className="st-layout">
+            <div className="st-preview">
+              {stage}
+              <ScenePlayer demo={demo} go={go} auto={auto} />
+            </div>
+            <div className="st-controls"><StudioControls st={st} set={set} device={device} setDevice={setDevice} bw={bw} setBw={setBw} /></div>
+          </div>
+        )}
+        {tab === 'animacoes' && <div className="tab-split"><AnimGallery anim={st.anim} setAnim={(anim) => set({ anim })} />{side}</div>}
+        {tab === 'zolack' && <div className="tab-split"><ZolackTheater z={st.z} setZ={(z) => set({ z })} />{side}</div>}
+        {tab === 'ofensiva' && <div className="tab-split"><StreakSim demo={demo} go={go} />{side}</div>}
+        {tab === 'escolha' && <div className="tab-split"><MyChoice st={st} setTab={setTab} link={link} apply={(s) => setSt(s)} />{side}</div>}
+      </div>
+      <footer className="lab-foot">
+        <p>Aula real do catálogo: Estrutura de um documento HTML, exercício 5 de 5. Nada é gravado. O redesign do restante do app espera a sua escolha.</p>
+        <button type="button" className="lab-btn" onClick={() => { setSt(DEFAULT_STUDIO); demo.actions.setScenario('pendente'); bump(); }}><Icon name="reset" size={16} /> Restaurar padrão</button>
+      </footer>
     </div>
   );
 }

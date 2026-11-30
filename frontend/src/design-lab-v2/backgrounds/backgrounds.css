@@ -1,0 +1,15 @@
+/* Fundos animados do lab 2. O conteúdo fica por cima (z-index maior que 0). */
+.abg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; display: block; }
+.abg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity 600ms ease; }
+.abg-flash { position: absolute; inset: 0; display: block; opacity: 0; background: var(--abg-flash, #ffd36a); }
+.abg-flash.on { animation: abg-flash 700ms ease-out; }
+@keyframes abg-flash { 0% { opacity: 0; } 25% { opacity: var(--abg-peak, .1); } 100% { opacity: 0; } }
+
+.abg-preview-wrap { display: inline-grid; gap: 6px; justify-items: center; }
+.abg-preview {
+  position: relative; display: block; width: 120px; height: 72px; border-radius: 12px; overflow: hidden;
+  background: var(--bg0, #0d0914); border: 1px solid rgb(255 255 255 / .14);
+}
+.abg-preview.is-none { display: grid; place-items: center; }
+.abg-preview-none { font-size: 12px; font-weight: 800; color: var(--tx2, #c3b8d8); }
+.abg-preview-label { font-size: 13px; font-weight: 800; color: inherit; text-align: center; }

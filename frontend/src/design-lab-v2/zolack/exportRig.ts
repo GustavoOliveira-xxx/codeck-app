@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { Scene } from 'three';
 import { buildRig, type JointName } from './rig';
-import { applyPose, CLIPS, evaluate, type ClipId } from './clips';
+import { applyPose, CLIPS, CLIP_ORDER, evaluate } from './clips';
 
 export async function exportRig(url: string): Promise<string> {
   const gltf = await new GLTFLoader().loadAsync(url);
@@ -14,7 +14,7 @@ export async function exportRig(url: string): Promise<string> {
   const rig = buildRig(gltf.scene);
   const names = Object.keys(rig.joints) as JointName[];
   const clips: AnimationClip[] = [];
-  for (const id of ['pista', 'marco', 'repouso'] as ClipId[]) {
+  for (const id of CLIP_ORDER) {
     const def = CLIPS[id];
     const fps = 30;
     const n = Math.round(def.duration * fps) + 1;

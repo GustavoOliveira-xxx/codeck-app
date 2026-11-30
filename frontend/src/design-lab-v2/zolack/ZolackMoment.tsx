@@ -31,7 +31,9 @@ export function capability(): { ok: boolean; reason: string | null } {
   return { ok: true, reason: null };
 }
 
-const GIF_FOR: Record<ClipId, 'think' | 'celebrate' | 'idle'> = { pista: 'think', marco: 'celebrate', repouso: 'idle' };
+const GIF_FOR: Record<ClipId, 'think' | 'celebrate' | 'idle' | 'wave' | 'heart'> = {
+  pista: 'think', varredura: 'think', bug: 'think', marco: 'celebrate', compilar: 'celebrate', raio: 'heart', escudo: 'idle', deploy: 'wave', aceno: 'wave', repouso: 'idle',
+};
 
 /** Aparição do Zolack num grande momento: 3D quando a cena pede e o aparelho aguenta; GIF nos outros casos. */
 export function ZolackMoment({ clip, mode, size = 180, amp = 1, reduced = false }: { clip: ClipId; mode: ZolackMode; size?: number; amp?: number; reduced?: boolean }) {
