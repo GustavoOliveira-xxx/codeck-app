@@ -161,20 +161,22 @@ public class MeController {
         User u = CurrentUser.require();
         String learner = u.learnerId();
         Map<String, Object> out = new LinkedHashMap<>();
-        out.put("recommendation", recommendations.next(learner));
+        var prog = progress.forLearner(learner);
+        var enrolled = recommendations.enrolledIds(learner);
+        int due = reviews.dueCount(learner);
+        out.put("recommendation", recommendations.next(learner, prog, () -> due, () -> enrolled));
         out.put("totalXp", xp.total(learner));
         out.put("streak", streaks.get(learner, preferences.zone(u.id())));
-        out.put("dueReviews", reviews.dueCount(learner));
-        out.put("courses", enrolledCourses(learner));
+        out.put("dueReviews", due);
+        out.put("courses", enrolledCourses(enrolled, prog));
         out.put("achievements", achievements.list(learner).size());
         out.put("diagnostic", db.sql("SELECT status, result_level FROM diagnostic_states WHERE user_id = ?").param(u.id()).query().listOfRows().stream().findFirst().orElse(Map.of("status", "NOT_STARTED")));
         return out;
     }
 
-    private List<Map<String, Object>> enrolledCourses(String learner) {
-        var prog = progress.forLearner(learner);
+    private List<Map<String, Object>> enrolledCourses(List<String> enrolled, Map<String, ProgressService.LessonProgress> prog) {
         List<Map<String, Object>> out = new ArrayList<>();
-        for (String courseId : db.sql("SELECT course_id FROM enrollments WHERE learner_id = ? ORDER BY last_activity_at DESC, course_id").param(learner).query(String.class).list()) {
+        for (String courseId : enrolled) {
             content.publishedCourse(courseId).filter(c -> !content.archived(c.id())).ifPresent(c -> {
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("id", c.id());

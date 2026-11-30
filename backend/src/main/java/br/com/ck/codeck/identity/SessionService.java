@@ -43,16 +43,23 @@ public class SessionService {
         return Ids.sha256(token);
     }
 
-    public Optional<ActiveSession> resolve(String token) {
+    public record AuthenticatedSession(User user, CurrentUser.SessionInfo info, Instant lastSeenAt) {}
+
+    public Optional<AuthenticatedSession> resolve(String token) {
         Instant now = clock.instant();
-        Optional<ActiveSession> s = db.sql("SELECT * FROM sessions WHERE id = ? AND revoked_at IS NULL AND expires_at > ?")
+        Optional<AuthenticatedSession> s = db.sql("""
+                SELECT u.*, s.id AS session_id, s.auth_at, s.last_seen_at
+                FROM sessions s JOIN users u ON u.id = s.user_id
+                WHERE s.id = ? AND s.revoked_at IS NULL AND s.expires_at > ?
+                """)
                 .params(Ids.sha256(token), Times.ts(now))
-                .query((rs, i) -> new ActiveSession(rs.getString("id"), rs.getString("user_id"), Times.instant(rs.getTimestamp("created_at")),
-                        Times.instant(rs.getTimestamp("last_seen_at")), Times.instant(rs.getTimestamp("auth_at")), rs.getString("user_agent")))
+                .query((rs, i) -> new AuthenticatedSession(UserRepository.MAPPER.mapRow(rs, i),
+                        new CurrentUser.SessionInfo(rs.getString("session_id"), Times.instant(rs.getTimestamp("auth_at"))),
+                        Times.instant(rs.getTimestamp("last_seen_at"))))
                 .optional();
         s.ifPresent(x -> {
             if (x.lastSeenAt() == null || Duration.between(x.lastSeenAt(), now).toMinutes() >= 5) {
-                db.sql("UPDATE sessions SET last_seen_at = ? WHERE id = ?").params(Times.ts(now), x.id()).update();
+                db.sql("UPDATE sessions SET last_seen_at = ? WHERE id = ?").params(Times.ts(now), x.info().id()).update();
             }
         });
         return s;

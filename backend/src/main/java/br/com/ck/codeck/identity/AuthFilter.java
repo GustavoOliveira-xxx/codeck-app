@@ -31,11 +31,10 @@ public class AuthFilter extends OncePerRequestFilter {
     private static final List<String> CSRF_EXEMPT = List.of("/api/demo/webhooks/stripe");
 
     private final SessionService sessions;
-    private final UserRepository users;
     private final Cookies cookies;
 
-    public AuthFilter(SessionService sessions, UserRepository users, Cookies cookies) {
-        this.sessions = sessions; this.users = users; this.cookies = cookies;
+    public AuthFilter(SessionService sessions, Cookies cookies) {
+        this.sessions = sessions; this.cookies = cookies;
     }
 
     @Override
@@ -58,11 +57,10 @@ public class AuthFilter extends OncePerRequestFilter {
                     return;
                 }
             }
-            Cookies.read(req, Cookies.SESSION).flatMap(sessions::resolve).ifPresent(s ->
-                    users.findById(s.userId()).ifPresent(u -> {
-                        req.setAttribute(CurrentUser.USER_ATTR, u);
-                        req.setAttribute(CurrentUser.SESSION_ATTR, new CurrentUser.SessionInfo(s.id(), s.authAt()));
-                    }));
+            Cookies.read(req, Cookies.SESSION).flatMap(sessions::resolve).ifPresent(s -> {
+                req.setAttribute(CurrentUser.USER_ATTR, s.user());
+                req.setAttribute(CurrentUser.SESSION_ATTR, s.info());
+            });
         }
         chain.doFilter(req, res);
     }
