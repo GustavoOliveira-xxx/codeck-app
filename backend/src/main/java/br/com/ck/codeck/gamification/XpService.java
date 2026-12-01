@@ -1,5 +1,6 @@
 package br.com.ck.codeck.gamification;
 
+import br.com.ck.codeck.common.Savepoints;
 import br.com.ck.codeck.common.Ids;
 import br.com.ck.codeck.common.Times;
 import br.com.ck.codeck.config.CodeckProperties;
@@ -19,10 +20,12 @@ import java.util.Map;
 @Service
 public class XpService {
     private final JdbcClient db;
+    private final Savepoints savepoints;
     private final Clock clock;
     private final CodeckProperties.Xp table;
 
-    public XpService(JdbcClient db, Clock clock, CodeckProperties props) {
+    public XpService(JdbcClient db, Clock clock, CodeckProperties props, Savepoints savepoints) {
+        this.savepoints = savepoints;
         this.db = db; this.clock = clock; this.table = props.xp();
     }
 
@@ -46,8 +49,8 @@ public class XpService {
         Integer exists = db.sql("SELECT COUNT(*) FROM xp_events WHERE learner_id = ? AND event_key = ?").params(learnerId, eventKey).query(Integer.class).single();
         if (exists > 0) return 0;
         try {
-            db.sql("INSERT INTO xp_events (id, learner_id, event_key, amount, reason, ref, occurred_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-                    .params(Ids.uuid(), learnerId, eventKey, amount, reason, ref, Times.ts(occurredAt), Times.ts(clock.instant())).update();
+            savepoints.isolate(() -> db.sql("INSERT INTO xp_events (id, learner_id, event_key, amount, reason, ref, occurred_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+                    .params(Ids.uuid(), learnerId, eventKey, amount, reason, ref, Times.ts(occurredAt), Times.ts(clock.instant())).update());
             return amount;
         } catch (DuplicateKeyException e) {
             return 0;

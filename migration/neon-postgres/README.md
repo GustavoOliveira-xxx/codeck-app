@@ -2,7 +2,7 @@
 
 Arquivos para levar o banco do CodeCK do TiDB Cloud para o Neon sem perder progresso. A origem só é lida. No destino, cada carga é uma única transação: se qualquer conferência falhar, nada fica gravado.
 
-Nada aqui altera o Render. A aplicação passa a usar o Neon só quando alguém trocar a configuração do serviço (passo 7).
+Nada aqui altera o Render. A aplicação passa a usar o Neon só quando alguém trocar a configuração do serviço (passo 7 e "O que mudar no Render na troca").
 
 ## O que tem nesta pasta
 
@@ -181,21 +181,45 @@ Ensaio completo em ambiente isolado, sem nenhum dado real:
 | Coluna desconhecida na origem | `conferir-antes` recusou antes de gravar |
 | `03_conferencia_postgres.sql` e `03_conferencia_tidb.sql` | Mesmos valores nos dois bancos |
 
-## Notas para a adaptação do app ao PostgreSQL
+## O app no PostgreSQL
 
-Isto não faz parte da migração de dados, mas decide se o app funciona sobre a estrutura acima.
+O backend já roda no PostgreSQL com o perfil `postgres`, sem perder a compatibilidade com o TiDB e o H2:
 
-1. **Duplicatas dentro de transação (bloqueante).** O backend evita duplicatas inserindo e capturando `DuplicateKeyException` em `AttemptService`, `XpService`, `StreakService`, `AchievementService`, `ProgressService`, `MasteryService`, `ReviewService`, `NotificationService`, `CertificateService` e `DemoCommerceService`. `AttemptService.submit` é `@Transactional` e chama vários deles.
-   - No MySQL, só a instrução que falhou é descartada.
-   - No PostgreSQL, a transação inteira fica abortada ("current transaction is aborted"). A correção de uma resposta falharia, por exemplo, quando uma conquista já existe.
-   - Troque esses pontos por `INSERT ... ON CONFLICT DO NOTHING`, verificando as linhas afetadas, ou isole-os com savepoints.
-2. **Flyway.** Não copie `flyway_schema_history`. As versões PostgreSQL de V1 a V3 precisam produzir exatamente `01_estrutura_postgres.sql`.
-   - Num banco já carregado, use `spring.flyway.baseline-on-migrate=true` e `spring.flyway.baseline-version=3`, para que só V4 em diante rode.
-   - `FlywayConfig` tem um desvio só para MySQL e pode continuar como está.
-   - `V2__LessonProgressColumns` (Java) só deve rodar em banco novo.
-3. **Datas.** Com `TIMESTAMPTZ`, `Times.instant` já aceita `Timestamp` e `OffsetDateTime`. Mantenha a JVM em UTC, como no Render hoje. `CAST(occurred_at AS DATE)` em `AdminController` usa o fuso da sessão.
-4. **Conexão.** Use o driver `org.postgresql:postgresql` com `sslmode=verify-full`. A URL e a senha ficam só no cofre do Render. Prefira o endpoint direto para o Flyway e o pooler para o app.
-5. **SQL do backend.** Não encontrei `ON DUPLICATE KEY`, `INSERT IGNORE`, crases, `IFNULL` nem `LIMIT a, b`. Os booleanos são comparados como booleanos (`CASE WHEN correct`), o que é portável. Rode os testes do backend contra PostgreSQL real antes da troca.
+- **Driver e conexão.** `org.postgresql:postgresql` com `sslmode=verify-full`, validando pelo truststore do Java, que confia na CA do Neon. As funções de data rodam com a sessão em UTC. O pool é pequeno e não tem keepalive, para o Neon gratuito poder suspender.
+- **Migrações.** As migrações do PostgreSQL ficam em `backend/src/main/resources/db/postgresql`: V1 e V3, iguais a `01_estrutura_postgres.sql`, e o `PostgresSchemaParityTest` confere. O `FlywayConfig` escolhe a pasta pelo banco conectado.
+  - Num Neon carregado por estes scripts (tabelas presentes, sem histórico do Flyway), ele marca a linha de base na versão 3 e não recria nada.
+  - Num Neon vazio, cria tudo sozinho.
+- **Duplicatas.** As 13 gravações que capturam chave duplicada rodam num savepoint quando há transação (`Savepoints.isolate`). No PostgreSQL, sem isso, um reenvio simultâneo da mesma resposta ou um webhook repetido abortava a transação inteira.
+- **Ordenação.** As aulas em andamento sem `updated_at` (linhas antigas) continuam no fim da lista, como no TiDB.
+
+### Se o Flyway criar a estrutura antes da cópia
+
+Funciona também. A V3 já semeia os produtos demo, e a primeira partida publica os cursos, então o destino não está vazio. Nesse caso, use `copiar --substituir`: ele esvazia só as tabelas do CodeCK e mantém o histórico do Flyway.
+
+### O que mudar no Render na troca (passo 7)
+
+No serviço `codeck` (Environment), com as gravações paradas e o `verificar` dando zero diferenças:
+
+| Variável | Valor |
+|---|---|
+| `SPRING_PROFILES_ACTIVE` | `postgres,prod` |
+| `CODECK_DB_HOST` | endpoint direto do Neon (`ep-....aws.neon.tech`, sem `-pooler`) |
+| `CODECK_DB_PORT` | `5432` |
+| `CODECK_DB_NAME`, `CODECK_DB_USER`, `CODECK_DB_PASSWORD` | dados do Neon, só no cofre do Render |
+
+Para voltar ao TiDB antes de o Neon receber respostas novas, restaure os quatro valores antigos e `tidb,prod`. O `render.yaml` continua com o TiDB de propósito. Se ele fosse trocado antes da carga dos dados, o deploy automático apontaria o app para um banco vazio.
+
+### Como foi testado
+
+| Teste | Resultado |
+|---|---|
+| `./mvnw verify` (H2) | 50 testes passaram |
+| Mesma suíte contra PostgreSQL 16 real | 49 passaram (o teste do protótipo legado é só para o H2) |
+| Mesma suíte contra TiDB 8.5.1 | 49 passaram |
+| Teste da duplicata em transação, com o savepoint desligado | Falha no PostgreSQL com "current transaction is aborted"; com a correção, passa |
+| App com `postgres` sobre um banco carregado por `copiar` | Linha de base 3. Login com hash migrado, painel, diagnóstico retomado, novas respostas gravadas, reenvio sem XP duplicado |
+| TLS `verify-full` | Conecta com certificado válido (TLS 1.3); recusa nome fora do certificado e CA fora do truststore |
+| e2e (`frontend/e2e/run.mjs`) com a API no PostgreSQL | 21 de 22 cenários, idêntico ao H2. A única falha é o Laboratório com Python, que precisa do executor, ausente também em produção |
 
 ## Segurança
 

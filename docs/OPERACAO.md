@@ -97,7 +97,9 @@ O `verify` compara contagem e checksum de cada tabela. Depois de conferir, apont
 
 ## Migrações
 
-Flyway com `V1` (schema base, preserva `lesson_progress` do protótipo), `V2` (colunas novas em `lesson_progress`, migração Java idempotente) e `V3` (comércio demo). Em banco existente sem histórico, a aplicação cria a tabela de histórico com DDL compatível com TiDB e aplica as migrações. Rollback: as colunas de `V2` podem ser removidas sem perda dos dados originais; tabelas novas podem ser descartadas. Valide migrações novas primeiro em um banco de teste (`codeck_ci` no CI ou uma cópia restaurada).
+PostgreSQL (Neon, perfil `postgres`): as migrações ficam em `db/postgresql`, com `V1` (schema base, já com as colunas de `V2`) e `V3` (comércio demo). O `FlywayConfig` escolhe a pasta pelo banco conectado. Num banco carregado pela migração de dados (`migration/neon-postgres`), sem histórico do Flyway, a linha de base é a versão 3. Toda migração nova entra nas duas pastas com o mesmo número.
+
+TiDB/MySQL e H2: Flyway com `V1` (schema base, preserva `lesson_progress` do protótipo), `V2` (colunas novas em `lesson_progress`, migração Java idempotente) e `V3` (comércio demo). Em banco existente sem histórico, a aplicação cria a tabela de histórico com DDL compatível com TiDB e aplica as migrações. Rollback: as colunas de `V2` podem ser removidas sem perda dos dados originais; tabelas novas podem ser descartadas. Valide migrações novas primeiro em um banco de teste (`codeck_ci` no CI ou uma cópia restaurada).
 
 ## Conteúdo
 

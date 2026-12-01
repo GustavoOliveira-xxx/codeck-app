@@ -1,5 +1,6 @@
 package br.com.ck.codeck.gamification;
 
+import br.com.ck.codeck.common.Savepoints;
 import br.com.ck.codeck.common.Times;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -19,9 +20,11 @@ public class AchievementService {
             "course_completed", "certificate", "reviews_10", "dedication_50", "dedication_200", "streak_7", "streak_30", "streak_100", "streak_365");
 
     private final JdbcClient db;
+
+    private final Savepoints savepoints;
     private final Clock clock;
 
-    public AchievementService(JdbcClient db, Clock clock) { this.db = db; this.clock = clock; }
+    public AchievementService(JdbcClient db, Clock clock, Savepoints savepoints) { this.db = db; this.clock = clock; this.savepoints = savepoints; }
 
     /** Avalia regras e concede as conquistas novas. Idempotente (chave learner_id + code). */
     public List<String> evaluate(String learnerId, int bestStreak) {
@@ -62,7 +65,7 @@ public class AchievementService {
         rules.forEach((code, ok) -> {
             if (ok && !owned.contains(code)) {
                 try {
-                    db.sql("INSERT INTO achievements (learner_id, code, awarded_at) VALUES (?, ?, ?)").params(learnerId, code, Times.ts(now)).update();
+                    savepoints.isolate(() -> db.sql("INSERT INTO achievements (learner_id, code, awarded_at) VALUES (?, ?, ?)").params(learnerId, code, Times.ts(now)).update());
                     awarded.add(code);
                 } catch (DuplicateKeyException ignored) { }
             }

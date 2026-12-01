@@ -13,14 +13,15 @@ Produto: **CodeCK** (Conscious Knowledge). Textos de produto em PT-BR e inglês.
   - `gamification/`: XP (chaves idempotentes), ofensiva por replay, conquistas, certificados, compartilhamento
   - `notify/`: preferências, lembretes, Web Push (JDK puro)
   - `privacy/`, `admin/`, `executor/` (cliente e Laboratório), `demo/` (comércio isolado, tabelas `demo_*`)
-- `backend/src/main/resources/db/migration`: Flyway. Nunca edite uma migração já aplicada; crie `V<n>__descricao`. Mantenha compatível com TiDB (sem `CREATE TABLE ... SELECT`, sem FKs obrigatórias) e com H2 em modo MySQL.
+- `backend/src/main/resources/db/migration`: Flyway do TiDB/MySQL e do H2. `backend/src/main/resources/db/postgresql`: Flyway do PostgreSQL (Neon), escolhido sozinho pelo `FlywayConfig`. Nunca edite uma migração já aplicada; toda mudança de schema entra nas duas pastas com o mesmo `V<n>__descricao`. Mantenha compatível com TiDB (sem `CREATE TABLE ... SELECT`, sem FKs obrigatórias), com H2 em modo MySQL e com PostgreSQL (`TIMESTAMPTZ(3)` no lugar de `DATETIME(3)`, `BOOLEAN`, `TEXT`). Mudou a estrutura até V3? Atualize também `migration/neon-postgres/01_estrutura_postgres.sql` (o `PostgresSchemaParityTest` confere).
+- `migration/neon-postgres/`: backup do TiDB, cópia para o Neon e conferência linha a linha (veja o README da pasta).
 - `frontend/src`: `pages/` (telas), `components/` (ExerciseView/Runner, editor, Zolack), `lib/` (api, offline IndexedDB por conta, sync, correção offline), `i18n/` (catálogos com fallback para pt-BR).
 - `executor/`: servidor HTTP sem dependências; cada execução roda em contêiner descartável.
 
 ## Regras que não podem regredir
 
 1. Progresso: nunca rebaixar uma aula concluída; `lesson_progress (learner_id, lesson_id)` é a chave do protótipo.
-2. Idempotência: toda tentativa e evento usa `clientEventId`; XP usa `xp_events.event_key` único; ofensiva é recalculada a partir de `activity_days`.
+2. Idempotência: toda tentativa e evento usa `clientEventId`; XP usa `xp_events.event_key` único; ofensiva é recalculada a partir de `activity_days`. Gravação que pode colidir com chave única passa por `Savepoints.isolate(...)` antes do `catch (DuplicateKeyException)`: no PostgreSQL, uma duplicata sem savepoint aborta a transação inteira.
 3. Isolamento: todo dado do estudante sai de `CurrentUser`; nunca aceite `learnerId`/`userId` vindo do cliente.
 4. Modelos do estudante não expõem `answer`, `accept`, `bugLine`, `feedback` nem testes ocultos.
 5. Comércio demo não altera acesso educacional e só aceita chaves `sk_test_`.
@@ -41,4 +42,4 @@ Produto: **CodeCK** (Conscious Knowledge). Textos de produto em PT-BR e inglês.
 - `cd backend && ./mvnw verify`
 - `cd frontend && npx tsc -b && npm test && npm run build`
 - Com API + executor + Vite no ar: `cd frontend && npm run e2e && node e2e/a11y.mjs`
-- Mudanças de SQL: repita os testes do backend contra TiDB (comando no job `backend-tidb` de `.github/workflows/ci.yml`).
+- Mudanças de SQL: repita os testes do backend contra TiDB e contra PostgreSQL (comandos nos jobs `backend-tidb` e `backend-postgres` de `.github/workflows/ci.yml`). SQL portável: nada de `ON DUPLICATE KEY`, `INSERT IGNORE`, `IFNULL`, crases ou `LIMIT a, b`; booleano compara com `TRUE`/`FALSE`; em ordenação por coluna que aceita nulo, deixe a posição do nulo explícita.

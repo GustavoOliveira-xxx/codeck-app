@@ -1,5 +1,6 @@
 package br.com.ck.codeck.gamification;
 
+import br.com.ck.codeck.common.Savepoints;
 import br.com.ck.codeck.common.ApiException;
 import br.com.ck.codeck.common.Ids;
 import br.com.ck.codeck.common.Times;
@@ -30,11 +31,13 @@ import java.util.Set;
 public class CertificateService {
     public static final Set<String> OPTIONAL_PUBLIC = Set.of("name", "score");
     private final JdbcClient db;
+    private final Savepoints savepoints;
     private final Clock clock;
     private final ContentService content;
     private final ProgressService progress;
 
-    public CertificateService(JdbcClient db, Clock clock, ContentService content, ProgressService progress) {
+    public CertificateService(JdbcClient db, Clock clock, ContentService content, ProgressService progress, Savepoints savepoints) {
+        this.savepoints = savepoints;
         this.db = db; this.clock = clock; this.content = content; this.progress = progress;
     }
 
@@ -62,8 +65,8 @@ public class CertificateService {
         String fields = String.join(",", publicFields == null ? List.of("name") : publicFields.stream().filter(OPTIONAL_PUBLIC::contains).toList());
         Instant now = clock.instant();
         try {
-            db.sql("INSERT INTO certificates (id, code, user_id, course_id, course_version, student_name, score, public_fields, issued_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-                    .params(Ids.uuid(), Ids.verificationCode(), user.id(), courseId, course.version(), user.displayName(), score, fields, Times.ts(now)).update();
+            savepoints.isolate(() -> db.sql("INSERT INTO certificates (id, code, user_id, course_id, course_version, student_name, score, public_fields, issued_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+                    .params(Ids.uuid(), Ids.verificationCode(), user.id(), courseId, course.version(), user.displayName(), score, fields, Times.ts(now)).update());
         } catch (DuplicateKeyException ignored) { }
         return findForUser(user.id(), courseId).orElseThrow();
     }

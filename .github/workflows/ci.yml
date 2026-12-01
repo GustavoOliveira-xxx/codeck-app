@@ -47,6 +47,29 @@ jobs:
           -Dspring.datasource.username=root -Dspring.datasource.password=
           -Dtest='*Test,!LegacyMigrationTest' -Dsurefire.failIfNoSpecifiedTests=false
 
+  backend-postgres:
+    name: Backend contra PostgreSQL (Neon)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: codeck, POSTGRES_PASSWORD: codeck-ci, POSTGRES_DB: codeck_ci }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U codeck" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - name: Testes de integração no PostgreSQL
+        working-directory: backend
+        run: >
+          ./mvnw -B test
+          -Dspring.datasource.url="jdbc:postgresql://127.0.0.1:5432/codeck_ci"
+          -Dspring.datasource.username=codeck -Dspring.datasource.password=codeck-ci
+          -Dspring.datasource.hikari.connection-init-sql="SET TIME ZONE 'UTC'"
+          -Dtest='*Test,!LegacyMigrationTest' -Dsurefire.failIfNoSpecifiedTests=false
+
   executor:
     name: Executor
     runs-on: ubuntu-latest

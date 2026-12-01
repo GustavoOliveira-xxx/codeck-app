@@ -1,5 +1,6 @@
 package br.com.ck.codeck.gamification;
 
+import br.com.ck.codeck.common.Savepoints;
 import br.com.ck.codeck.common.Times;
 import br.com.ck.codeck.config.CodeckProperties;
 import org.springframework.dao.DuplicateKeyException;
@@ -30,10 +31,12 @@ import java.util.TreeSet;
 @Service
 public class StreakService {
     private final JdbcClient db;
+    private final Savepoints savepoints;
     private final Clock clock;
     private final CodeckProperties.Streak cfg;
 
-    public StreakService(JdbcClient db, Clock clock, CodeckProperties props) {
+    public StreakService(JdbcClient db, Clock clock, CodeckProperties props, Savepoints savepoints) {
+        this.savepoints = savepoints;
         this.db = db; this.clock = clock; this.cfg = props.streak();
     }
 
@@ -53,7 +56,7 @@ public class StreakService {
         Integer exists = db.sql("SELECT COUNT(*) FROM activity_days WHERE learner_id = ? AND activity_day = ?").params(learnerId, day).query(Integer.class).single();
         if (exists > 0) return false;
         try {
-            db.sql("INSERT INTO activity_days (learner_id, activity_day, first_event_at) VALUES (?, ?, ?)").params(learnerId, day, Times.ts(occurredAt)).update();
+            savepoints.isolate(() -> db.sql("INSERT INTO activity_days (learner_id, activity_day, first_event_at) VALUES (?, ?, ?)").params(learnerId, day, Times.ts(occurredAt)).update());
             return true;
         } catch (DuplicateKeyException e) {
             return false;
