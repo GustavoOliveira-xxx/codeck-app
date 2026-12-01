@@ -1,5 +1,6 @@
 package br.com.ck.codeck.study;
 
+import br.com.ck.codeck.common.Savepoints;
 import br.com.ck.codeck.common.ApiException;
 import br.com.ck.codeck.common.Ids;
 import br.com.ck.codeck.common.Json;
@@ -44,6 +45,7 @@ public class AttemptService {
     public static final Set<String> MODES = Set.of("lesson", "train", "review", "debug", "diagnostic");
 
     private final JdbcClient db;
+    private final Savepoints savepoints;
     private final Clock clock;
     private final ContentService content;
     private final Grader grader;
@@ -60,7 +62,8 @@ public class AttemptService {
 
     public AttemptService(JdbcClient db, Clock clock, ContentService content, Grader grader, ProgressService progress, MasteryService mastery,
                           ReviewService reviews, XpService xp, StreakService streaks, AchievementService achievements, UserRepository users,
-                          PreferencesService preferences, RateLimiter limiter, CodeckProperties props) {
+                          PreferencesService preferences, RateLimiter limiter, CodeckProperties props, Savepoints savepoints) {
+        this.savepoints = savepoints;
         this.db = db; this.clock = clock; this.content = content; this.grader = grader; this.progress = progress; this.mastery = mastery;
         this.reviews = reviews; this.xp = xp; this.streaks = streaks; this.achievements = achievements; this.users = users;
         this.preferences = preferences; this.limiter = limiter; this.props = props;
@@ -105,13 +108,13 @@ public class AttemptService {
         }
         int hints = cmd.hintsUsed() == null ? 0 : Math.max(0, Math.min(10, cmd.hintsUsed()));
         try {
-            db.sql("""
+            savepoints.isolate(() -> db.sql("""
                     INSERT INTO attempts (id, learner_id, client_event_id, course_id, course_version, lesson_id, exercise_id, mode, session_id, correct, status,
                       answer_json, hints_used, duration_ms, offline, occurred_at, received_at, timezone) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""")
                     .params(Ids.uuid(), learnerId, cmd.clientEventId(), course.id(), course.version(), lesson.id(), ex.id(), mode, cmd.sessionId(), g.correct(), g.status(),
                             truncate(cmd.answer() == null ? null : cmd.answer().toString()), hints, cmd.durationMs(), Boolean.TRUE.equals(cmd.offline()),
                             Times.ts(occurred), Times.ts(now), cmd.timezone())
-                    .update();
+                    .update());
         } catch (DuplicateKeyException e) {
             return storedResult(learnerId, cmd.clientEventId()).map(this::withReplay)
                     .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "in_progress", "Evento em processamento; reenvie em instantes"));
@@ -224,7 +227,7 @@ public class AttemptService {
         int n = db.sql("UPDATE enrollments SET last_activity_at = ? WHERE learner_id = ? AND course_id = ?").params(Times.ts(now), learnerId, courseId).update();
         if (n == 0) {
             try {
-                db.sql("INSERT INTO enrollments (learner_id, course_id, enrolled_at, last_activity_at) VALUES (?, ?, ?, ?)").params(learnerId, courseId, Times.ts(now), Times.ts(now)).update();
+                savepoints.isolate(() -> db.sql("INSERT INTO enrollments (learner_id, course_id, enrolled_at, last_activity_at) VALUES (?, ?, ?, ?)").params(learnerId, courseId, Times.ts(now), Times.ts(now)).update());
             } catch (DuplicateKeyException ignored) { }
         }
     }
@@ -236,8 +239,8 @@ public class AttemptService {
 
     public void store(String learnerId, String clientEventId, String type, JsonNode result) {
         try {
-            db.sql("INSERT INTO sync_events (learner_id, client_event_id, event_type, result_json, processed_at) VALUES (?, ?, ?, ?, ?)")
-                    .params(learnerId, clientEventId, type, Json.write(result), Times.ts(clock.instant())).update();
+            savepoints.isolate(() -> db.sql("INSERT INTO sync_events (learner_id, client_event_id, event_type, result_json, processed_at) VALUES (?, ?, ?, ?, ?)")
+                    .params(learnerId, clientEventId, type, Json.write(result), Times.ts(clock.instant())).update());
         } catch (DuplicateKeyException ignored) { }
     }
 

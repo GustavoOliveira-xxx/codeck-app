@@ -1,5 +1,6 @@
 package br.com.ck.codeck.demo;
 
+import br.com.ck.codeck.common.Savepoints;
 import br.com.ck.codeck.common.ApiException;
 import br.com.ck.codeck.common.Ids;
 import br.com.ck.codeck.common.Json;
@@ -48,11 +49,14 @@ public class DemoCommerceService {
     private static final long TOLERANCE_SECONDS = 300;
 
     private final JdbcClient db;
+
+    private final Savepoints savepoints;
     private final Clock clock;
     private final CodeckProperties props;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 
-    public DemoCommerceService(JdbcClient db, Clock clock, CodeckProperties props) {
+    public DemoCommerceService(JdbcClient db, Clock clock, CodeckProperties props, Savepoints savepoints) {
+        this.savepoints = savepoints;
         this.db = db; this.clock = clock; this.props = props;
     }
 
@@ -234,8 +238,8 @@ public class DemoCommerceService {
         String eventId = event.path("id").asText();
         String type = event.path("type").asText();
         try {
-            db.sql("INSERT INTO demo_webhook_events (event_id, provider, event_type, received_at) VALUES (?, ?, ?, ?)")
-                    .params(eventId, stripe() ? "stripe" : "local", type, Times.ts(clock.instant())).update();
+            savepoints.isolate(() -> db.sql("INSERT INTO demo_webhook_events (event_id, provider, event_type, received_at) VALUES (?, ?, ?, ?)")
+                    .params(eventId, stripe() ? "stripe" : "local", type, Times.ts(clock.instant())).update());
         } catch (DuplicateKeyException e) {
             return "duplicate";
         }
@@ -280,8 +284,8 @@ public class DemoCommerceService {
                 setOrderStatus(orderId, "PAID");
                 db.sql("SELECT product_id FROM demo_order_items WHERE order_id = ?").param(orderId).query(String.class).list().forEach(pid -> {
                     try {
-                        db.sql("INSERT INTO demo_enrollments (order_id, product_id, user_id, status, created_at) VALUES (?, ?, ?, 'ACTIVE', ?)")
-                                .params(orderId, pid, o.get("user_id"), Times.ts(now)).update();
+                        savepoints.isolate(() -> db.sql("INSERT INTO demo_enrollments (order_id, product_id, user_id, status, created_at) VALUES (?, ?, ?, 'ACTIVE', ?)")
+                                .params(orderId, pid, o.get("user_id"), Times.ts(now)).update());
                     } catch (DuplicateKeyException ignored) { }
                 });
                 return "paid";

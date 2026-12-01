@@ -1,5 +1,6 @@
 package br.com.ck.codeck.progress;
 
+import br.com.ck.codeck.common.Savepoints;
 import br.com.ck.codeck.common.Times;
 import br.com.ck.codeck.content.CourseIndex;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -22,9 +23,10 @@ import java.util.Set;
 @Service
 public class ProgressService {
     private final JdbcClient db;
+    private final Savepoints savepoints;
     private final Clock clock;
 
-    public ProgressService(JdbcClient db, Clock clock) { this.db = db; this.clock = clock; }
+    public ProgressService(JdbcClient db, Clock clock, Savepoints savepoints) { this.db = db; this.clock = clock; this.savepoints = savepoints; }
 
     public record LessonProgress(String lessonId, String status, boolean completed, Double score, int attempts, Instant updatedAt, String via) {}
 
@@ -52,8 +54,8 @@ public class ProgressService {
                 .params(Times.ts(now), courseId, Times.ts(at), learnerId, lessonId).update();
         if (n == 0) {
             try {
-                db.sql("INSERT INTO lesson_progress (learner_id, lesson_id, course_id, status, completed, course_version, attempt_count, started_at, updated_at) VALUES (?, ?, ?, 'IN_PROGRESS', FALSE, ?, 1, ?, ?)")
-                        .params(learnerId, lessonId, courseId, version, Times.ts(at), Times.ts(now)).update();
+                savepoints.isolate(() -> db.sql("INSERT INTO lesson_progress (learner_id, lesson_id, course_id, status, completed, course_version, attempt_count, started_at, updated_at) VALUES (?, ?, ?, 'IN_PROGRESS', FALSE, ?, 1, ?, ?)")
+                        .params(learnerId, lessonId, courseId, version, Times.ts(at), Times.ts(now)).update());
             } catch (org.springframework.dao.DuplicateKeyException e) {
                 touch(learnerId, courseId, version, lessonId, at);
             }
@@ -147,8 +149,11 @@ public class ProgressService {
     private static boolean inProgress(Map<String, LessonProgress> p, String id) { return p.containsKey(id) && !p.get(id).completed(); }
     private static Double score(Map<String, LessonProgress> p, String id) { return p.containsKey(id) ? p.get(id).score() : null; }
 
+    /** Aulas em andamento, mais recentes primeiro. Linhas antigas sem updated_at vão para o fim em qualquer banco
+     *  (no PostgreSQL, NULL viria antes em ordem decrescente). */
     public List<Map<String, Object>> inProgressLessons(String learnerId) {
-        return db.sql("SELECT lesson_id, course_id, updated_at FROM lesson_progress WHERE learner_id = ? AND completed = FALSE ORDER BY updated_at DESC, lesson_id")
+        return db.sql("SELECT lesson_id, course_id, updated_at FROM lesson_progress WHERE learner_id = ? AND completed = FALSE "
+                        + "ORDER BY CASE WHEN updated_at IS NULL THEN 1 ELSE 0 END, updated_at DESC, lesson_id")
                 .param(learnerId).query().listOfRows();
     }
 }
