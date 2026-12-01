@@ -1,5 +1,6 @@
 package br.com.ck.codeck.progress;
 
+import br.com.ck.codeck.common.Savepoints;
 import br.com.ck.codeck.common.Times;
 import br.com.ck.codeck.config.CodeckProperties;
 import br.com.ck.codeck.content.CourseIndex;
@@ -19,10 +20,12 @@ import java.util.List;
 @Service
 public class ReviewService {
     private final JdbcClient db;
+    private final Savepoints savepoints;
     private final Clock clock;
     private final List<Integer> intervals;
 
-    public ReviewService(JdbcClient db, Clock clock, CodeckProperties props) {
+    public ReviewService(JdbcClient db, Clock clock, CodeckProperties props, Savepoints savepoints) {
+        this.savepoints = savepoints;
         this.db = db; this.clock = clock;
         this.intervals = props.review().intervalsDays() == null || props.review().intervalsDays().isEmpty() ? List.of(1, 3, 7, 14) : props.review().intervalsDays();
     }
@@ -46,8 +49,8 @@ public class ReviewService {
             int idx = 0;
             Instant due = correct ? base.plus(interval(0)) : base;
             try {
-                db.sql("INSERT INTO review_items (learner_id, exercise_id, course_id, competency_id, interval_index, due_at, last_correct, error_count, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-                        .params(learnerId, key, ex.courseId(), ex.competency(), idx, Times.ts(due), correct, correct ? 0 : 1, Times.ts(now)).update();
+                savepoints.isolate(() -> db.sql("INSERT INTO review_items (learner_id, exercise_id, course_id, competency_id, interval_index, due_at, last_correct, error_count, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+                        .params(learnerId, key, ex.courseId(), ex.competency(), idx, Times.ts(due), correct, correct ? 0 : 1, Times.ts(now)).update());
             } catch (org.springframework.dao.DuplicateKeyException ignored) { }
             return;
         }

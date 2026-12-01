@@ -32,3 +32,8 @@ dist-lab2/
 
 # Partes de curso escritas separadamente: depois de mescladas (scripts/merge-course-parts.mjs) ficam só locais
 content/parts/
+
+# Migração para o Neon: backups e relatórios têm dados reais
+*.jsonl.gz
+*.jsonl.gz.gpg
+relatorio-*.json

@@ -1,5 +1,6 @@
 package br.com.ck.codeck.progress;
 
+import br.com.ck.codeck.common.Savepoints;
 import br.com.ck.codeck.common.Times;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -19,9 +20,10 @@ import java.util.Map;
 public class MasteryService {
     public static final double HALF_LIFE_DAYS = 30;
     private final JdbcClient db;
+    private final Savepoints savepoints;
     private final Clock clock;
 
-    public MasteryService(JdbcClient db, Clock clock) { this.db = db; this.clock = clock; }
+    public MasteryService(JdbcClient db, Clock clock, Savepoints savepoints) { this.db = db; this.clock = clock; this.savepoints = savepoints; }
 
     public record Mastery(String competencyId, String courseId, int correct, int wrong, int hints, double confidence, double effective, Instant lastPracticedAt) {}
 
@@ -30,8 +32,8 @@ public class MasteryService {
         Double conf = db.sql("SELECT confidence FROM mastery WHERE learner_id = ? AND competency_id = ?").params(learnerId, competencyId).query(Double.class).optional().orElse(null);
         if (conf == null) {
             try {
-                db.sql("INSERT INTO mastery (learner_id, competency_id, course_id, correct_count, wrong_count, hint_count, confidence, last_practiced_at) VALUES (?, ?, ?, 0, 0, 0, 0, ?)")
-                        .params(learnerId, competencyId, courseId, Times.ts(at)).update();
+                savepoints.isolate(() -> db.sql("INSERT INTO mastery (learner_id, competency_id, course_id, correct_count, wrong_count, hint_count, confidence, last_practiced_at) VALUES (?, ?, ?, 0, 0, 0, 0, ?)")
+                        .params(learnerId, competencyId, courseId, Times.ts(at)).update());
             } catch (org.springframework.dao.DuplicateKeyException ignored) { }
             conf = 0.0;
         }

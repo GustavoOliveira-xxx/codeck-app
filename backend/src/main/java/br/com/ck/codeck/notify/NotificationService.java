@@ -1,5 +1,6 @@
 package br.com.ck.codeck.notify;
 
+import br.com.ck.codeck.common.Savepoints;
 import br.com.ck.codeck.common.Ids;
 import br.com.ck.codeck.common.Json;
 import br.com.ck.codeck.common.Times;
@@ -31,12 +32,14 @@ import java.util.Map;
 public class NotificationService {
     private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
     private final JdbcClient db;
+    private final Savepoints savepoints;
     private final Clock clock;
     private final StreakService streaks;
     private final ReviewService reviews;
     private final WebPushSender push;
 
-    public NotificationService(JdbcClient db, Clock clock, StreakService streaks, ReviewService reviews, CodeckProperties props) {
+    public NotificationService(JdbcClient db, Clock clock, StreakService streaks, ReviewService reviews, CodeckProperties props, Savepoints savepoints) {
+        this.savepoints = savepoints;
         this.db = db; this.clock = clock; this.streaks = streaks; this.reviews = reviews;
         WebPushSender p = null;
         if (props.push().enabled()) {
@@ -99,8 +102,8 @@ public class NotificationService {
         Integer exists = db.sql("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND dedupe_key = ?").params(userId, dedupeKey).query(Integer.class).single();
         if (exists > 0) return false;
         try {
-            db.sql("INSERT INTO notifications (id, user_id, kind, dedupe_key, params_json, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-                    .params(Ids.uuid(), userId, kind, dedupeKey, Json.write(params), Times.ts(clock.instant())).update();
+            savepoints.isolate(() -> db.sql("INSERT INTO notifications (id, user_id, kind, dedupe_key, params_json, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+                    .params(Ids.uuid(), userId, kind, dedupeKey, Json.write(params), Times.ts(clock.instant())).update());
             return true;
         } catch (DuplicateKeyException e) {
             return false;

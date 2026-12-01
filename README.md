@@ -40,6 +40,10 @@ cd executor && ./mvnw -q package && java -jar target/codeck-executor-1.0.0.jar
 
 Sem o executor, os exercícios de código oferecem a atividade alternativa equivalente e o Laboratório continua rodando JavaScript, SQL e HTML/CSS no navegador.
 
+### Com PostgreSQL (Neon)
+
+Defina `SPRING_PROFILES_ACTIVE=postgres` e as mesmas variáveis `CODECK_DB_HOST` (endpoint direto do Neon, sem `-pooler`), `CODECK_DB_NAME`, `CODECK_DB_USER` e `CODECK_DB_PASSWORD`. O perfil usa TLS com `sslmode=verify-full` pelo truststore do Java. As migrações saem de `db/postgresql`. Num banco carregado por `migration/neon-postgres` (tabelas presentes, sem histórico do Flyway), a linha de base fica na versão 3 e só migrações novas rodam.
+
 ### Com TiDB
 
 Defina `SPRING_PROFILES_ACTIVE=tidb` e `CODECK_DB_HOST`, `CODECK_DB_PORT`, `CODECK_DB_NAME`, `CODECK_DB_USER`, `CODECK_DB_PASSWORD` (modelo em `.env.example`). O perfil usa TLS com verificação de identidade. Para um TiDB local: `docker compose up --build` (veja `docker-compose.yml`). No Windows: `.\backend\iniciar-tidb.ps1 -Port 18085` pede as credenciais na primeira vez, guarda criptografadas para o seu usuário (DPAPI, arquivo ignorado pelo Git) e sobe a API.
