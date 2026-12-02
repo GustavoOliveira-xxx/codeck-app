@@ -1,8 +1,5 @@
 import { openDB, deleteDB, type IDBPDatabase } from 'idb';
 
-// Armazenamento local por conta (isolamento: um banco IndexedDB por conta, apagado no logout).
-// Separa o conteúdo baixado para prática (lessons, practice) da fila de eventos a sincronizar (queue).
-// O progresso autoritativo continua no servidor.
 const SCHEMA = 1;
 
 export type QueuedEvent = {
@@ -13,7 +10,6 @@ export type QueuedEvent = {
   status: 'pending' | 'failed'; error?: string; queuedAt: string;
 };
 
-// Conexões abertas por conta (fechadas ao descartar a conta, para não bloquear a exclusão do banco).
 const opened = new Map<string, Promise<IDBPDatabase>>();
 let current: string | null = null;
 
@@ -32,13 +28,12 @@ export function openAccount(account: string): Promise<IDBPDatabase> {
     },
   });
   opened.set(account, db);
-  try { localStorage.setItem('codeck.lastAccount', account); } catch { /* ignora */ }
+  try { localStorage.setItem('codeck.lastAccount', account); } catch {  }
   return db;
 }
 
 export function activeAccount(): string | null { return current; }
 
-/** Logout: descarta o cache de conteúdo e a fila (eventos já enviados ao servidor) desta conta no dispositivo. */
 export async function discardAccount(account: string) {
   const db = opened.get(account);
   opened.delete(account);
@@ -98,7 +93,6 @@ export async function markFailed(account: string, id: string, error: string) {
   if (ev) await db.put('queue', { ...ev, status: 'failed', error });
 }
 
-/** Marca local de exercícios resolvidos offline (feedback de estudo). */
 export async function markSolvedLocally(account: string, lessonId: string, exerciseId: string) {
   const db = await openAccount(account);
   const key = 'solved:' + lessonId;

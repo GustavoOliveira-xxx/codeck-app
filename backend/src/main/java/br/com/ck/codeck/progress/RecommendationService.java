@@ -13,11 +13,6 @@ import java.util.Optional;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
-/**
- * Próxima sugestão por regras determinísticas, na ordem configurável:
- * 1) aula em andamento; 2) revisão vencida (motivo: erro recorrente quando houver); 3) próxima aula disponível
- * nos cursos seguidos (curso com atividade mais recente primeiro; empate pelo id). Mesma entrada, mesma saída.
- */
 @Service
 public class RecommendationService {
     private final JdbcClient db;
@@ -40,7 +35,6 @@ public class RecommendationService {
 
     public ObjectNode next(String learnerId, Map<String, ProgressService.LessonProgress> prog, IntSupplier dueCount,
                            Supplier<List<String>> enrolledCourses) {
-        // 1. Aula em andamento (mais recente).
         for (Map<String, Object> row : progress.inProgressLessons(learnerId)) {
             String courseId = (String) row.get("course_id");
             Optional<CourseIndex> c = courseId == null ? Optional.empty() : content.publishedCourse(courseId).filter(x -> !content.archived(x.id()));
@@ -51,7 +45,6 @@ public class RecommendationService {
             if (st != null && "locked".equals(st.state())) continue;
             return lesson(c.get(), l.get(), "in_progress");
         }
-        // 2. Revisões vencidas.
         int due = dueCount.getAsInt();
         if (due > 0) {
             ObjectNode o = Json.object();
@@ -61,7 +54,6 @@ public class RecommendationService {
             o.put("estimatedMinutes", Math.min(15, Math.max(3, due)));
             return o;
         }
-        // 3. Próxima aula disponível nos cursos seguidos.
         List<String> enrolled = enrolledCourses.get();
         for (String courseId : enrolled) {
             Optional<CourseIndex> c = content.publishedCourse(courseId).filter(x -> !content.archived(x.id()));

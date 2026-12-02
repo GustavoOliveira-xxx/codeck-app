@@ -1,36 +1,4 @@
 #!/usr/bin/env python3
-"""CodeCK: backup do TiDB, cópia para o PostgreSQL (Neon) e conferência linha a linha.
-
-O TiDB só é lido (SELECT, SHOW e um snapshot consistente). Nada é gravado, apagado ou alterado na origem.
-No destino, toda a carga roda numa única transação: se qualquer conferência falhar, nada fica gravado.
-
-Comandos (veja a ordem completa no README.md desta pasta):
-
-  backup <arquivo.jsonl.gz>
-      Backup lógico do TiDB num snapshot consistente, no mesmo formato de scripts/backup_db.py.
-      Restaurável no TiDB/MySQL (scripts/backup_db.py restore) e carregável no Neon (copiar --origem-backup).
-
-  conferir-antes [--origem-backup ARQ]
-      Só leitura nos dois lados. Confere TLS, privilégios da conta do TiDB, tabelas e colunas, e converte
-      todas as linhas sem gravar, para achar antes qualquer valor que o PostgreSQL recusaria.
-
-  copiar [--origem-backup ARQ] [--substituir] [--aulas A,B,C,D] [--email E] [--relatorio ARQ]
-      Copia todas as tabelas para o Neon, compara linha a linha, confere vínculos e o progresso por conta
-      e só então confirma a transação. --substituir esvazia as tabelas do CodeCK no destino na mesma transação
-      (use na troca final, depois do ensaio).
-
-  verificar [--origem-backup ARQ] [--aulas A,B,C,D] [--email E] [--relatorio ARQ]
-      Repete a comparação completa sem gravar nada. Com as gravações do app paradas, não pode haver diferença.
-
-Variáveis de ambiente (nunca coloque valores em arquivos do repositório):
-  TIDB_HOST, TIDB_PORT (4000), TIDB_USER, TIDB_PASSWORD, TIDB_DATABASE   conta de leitura do TiDB Cloud
-  TIDB_SSL_CA        CA da cadeia TLS do TiDB (padrão: infrastructure/certificates/isrgrootx1.pem)
-  NEON_DATABASE_URL  postgresql://usuario:senha@ep-....neon.tech/banco?sslmode=verify-full&sslrootcert=system
-  Somente para ensaio local: TIDB_SSL=desligado e NEON_SEM_TLS_LOCAL=1 (aceitos apenas com host local).
-
-Saída: 0 tudo confere, 1 divergência encontrada (nada foi confirmado no destino), 2 erro de uso ou de conexão.
-Requer: pip install -r requirements.txt
-"""
 import argparse
 import base64
 import datetime as dt
@@ -46,7 +14,6 @@ AQUI = Path(__file__).resolve().parent
 CA_PADRAO = AQUI.parent.parent / "infrastructure" / "certificates" / "isrgrootx1.pem"
 UTC = dt.timezone.utc
 
-# Todas as tabelas do CodeCK (V1, V2 e V3). A ordem só organiza a leitura: não há chaves estrangeiras.
 TABELAS = [
     "users", "user_identities", "sessions", "auth_tokens", "learners", "learner_profiles", "preferences",
     "content_items", "content_versions", "enrollments", "lesson_progress", "attempts", "mastery", "review_items",
@@ -55,10 +22,8 @@ TABELAS = [
     "demo_products", "demo_coupons", "demo_orders", "demo_order_items", "demo_payments", "demo_refunds",
     "demo_webhook_events", "demo_enrollments",
 ]
-# Existem na origem e ficam de fora de propósito (vão para o backup, não para o Neon).
 IGNORADAS = {"flyway_schema_history"}
 
-# Vínculos lógicos (filho -> pai). Linhas com qualquer coluna nula no filho não são cobradas.
 VINCULOS = [
     ("users.learner_id -> learners.id", "users", ["learner_id"], "learners", ["id"]),
     ("learners.user_id -> users.id", "learners", ["user_id"], "users", ["id"]),
@@ -96,7 +61,7 @@ VINCULOS = [
 
 
 class Falha(Exception):
-    """Erro de uso, de conexão ou de dado que impede continuar com segurança."""
+    pass
 
 
 def log(msg=""):
@@ -120,8 +85,6 @@ def mascarar(email):
     nome, dominio = email.split("@", 1)
     return nome[:2] + "***@" + dominio
 
-
-# ---------------------------------------------------------------- conexões
 
 def conectar_tidb():
     import pymysql
@@ -186,10 +149,7 @@ def conectar_neon(somente_leitura):
     return c
 
 
-# ---------------------------------------------------------------- origem: TiDB ao vivo ou arquivo de backup
-
 def enc(v):
-    """Mesma codificação de scripts/backup_db.py."""
     if isinstance(v, (dt.datetime, dt.date)):
         return {"$t": v.isoformat()}
     if isinstance(v, decimal.Decimal):
@@ -200,7 +160,6 @@ def enc(v):
 
 
 def digest_backup(rows):
-    """Mesmo checksum de scripts/backup_db.py, para que o verify de lá aceite este arquivo."""
     h = hashlib.sha256()
     for r in sorted(json.dumps([enc(x) for x in r], sort_keys=True, default=str) for r in rows):
         h.update(r.encode())
@@ -211,7 +170,6 @@ class OrigemTidb:
     def __init__(self):
         self.conn, self.banco = conectar_tidb()
         self.cur = self.conn.cursor()
-        # Snapshot consistente: todas as leituras abaixo enxergam o mesmo instante do banco.
         self.cur.execute("START TRANSACTION WITH CONSISTENT SNAPSHOT")
         self.instante = None
         try:
@@ -318,7 +276,6 @@ class OrigemBackup:
                 self._colunas[t] = s["columns"]
             if len(rows) != s["count"]:
                 raise Falha(f"backup corrompido: {t} tem {len(rows)} linhas e o resumo diz {s['count']}")
-            # O checksum de backup_db.py usa os valores codificados; recalculamos sobre os valores lidos do arquivo.
             if digest_backup(rows) != s["sha256"]:
                 raise Falha(f"backup corrompido: checksum de {t} não confere")
         self.instante = self.meta.get("snapshot") or self.meta.get("createdAt") or "?"
@@ -344,8 +301,6 @@ def abrir_origem(args):
     return OrigemBackup(args.origem_backup) if getattr(args, "origem_backup", None) else OrigemTidb()
 
 
-# ---------------------------------------------------------------- destino e plano
-
 def meta_destino(pg):
     cols = {}
     for t, c, tipo, maxlen, nulo, padrao in pg.execute(
@@ -365,7 +320,6 @@ def meta_destino(pg):
 
 
 def planejar(origem, cols_destino, pks):
-    """Colunas copiadas por tabela. Para em qualquer coisa que seria perdida em silêncio."""
     origem_cols = origem.colunas()
     erros, avisos, plano = [], [], {}
     for t in sorted(set(origem_cols) - set(TABELAS) - IGNORADAS):
@@ -397,7 +351,6 @@ def planejar(origem, cols_destino, pks):
 
 
 def converter(v, info, onde):
-    """Valor da origem -> valor para o PostgreSQL, recusando o que mudaria de sentido."""
     if v is None:
         if not info["nulo"]:
             raise Falha(f"{onde}: nulo numa coluna obrigatória")
@@ -439,7 +392,6 @@ def converter(v, info, onde):
 
 
 def normal(v, tipo):
-    """Forma canônica usada para comparar origem e destino."""
     if v is None:
         return None
     if tipo == "boolean":
@@ -460,7 +412,6 @@ def normal(v, tipo):
 
 
 def carregar(linhas, cols, cols_destino, pks_t):
-    """Lista de linhas -> {chave primária: dict normalizado}."""
     tipos = [cols_destino[c]["tipo"] for c in cols]
     out = {}
     for r in linhas:
@@ -485,10 +436,7 @@ def assinatura(linhas_por_pk):
     return h.hexdigest()
 
 
-# ---------------------------------------------------------------- conferências
-
 def comparar_tabelas(origem, pg, plano, cols_destino, pks):
-    """Compara todas as linhas. Devolve (dados_origem, dados_destino, divergencias, linhas_relatorio)."""
     dados_o, dados_d, div, rel = {}, {}, 0, []
     log("")
     log(f"{'tabela':<22} {'origem':>8} {'destino':>8}  {'faltam':>6} {'sobram':>6} {'difer.':>6}  assinatura")
@@ -543,7 +491,6 @@ def conferir_vinculos(dados_o, dados_d):
 
 
 def ofensiva(dias):
-    """Dias de atividade -> (total de dias, último dia, sequência consecutiva que termina no último dia)."""
     ds = sorted({dt.date.fromisoformat(x) for x in dias})
     if not ds:
         return 0, None, 0
@@ -635,7 +582,7 @@ def conferir_aulas_recuperadas(dados_o, dados_d, aulas, email):
             log(f"  {r['learner_id']}  {r['lesson_id']:<32} via {r['completed_via']}  concluída em {r['completed_at']}")
         return 0, []
     log(f"Aulas recuperadas ({len(aulas)} informadas):")
-    pk = lambda r: (r["learner_id"], r["lesson_id"])  # noqa: E731
+    pk = lambda r: (r["learner_id"], r["lesson_id"])
     d_idx = {pk(r): r for r in dados_d["lesson_progress"]}
     div, rel = 0, []
     for a in aulas:
@@ -661,7 +608,7 @@ def conferir_aulas_recuperadas(dados_o, dados_d, aulas, email):
 def conferir_cursos(dados_o, dados_d):
     log("")
     log("Cursos publicados (versão publicada e checksum do documento):")
-    vers = lambda dados: {(r["content_id"], r["version"]): r for r in dados["content_versions"]}  # noqa: E731
+    vers = lambda dados: {(r["content_id"], r["version"]): r for r in dados["content_versions"]}
     vo, vd = vers(dados_o), vers(dados_d)
     div = 0
     for it in sorted(dados_d["content_items"], key=lambda r: r["id"]):
@@ -693,8 +640,6 @@ def gravar_relatorio(args, relatorio):
         log(f"relatório gravado em {args.relatorio} (contém IDs e e-mails mascarados; não suba para o GitHub)")
 
 
-# ---------------------------------------------------------------- comandos
-
 def cmd_backup(args):
     if Path(args.arquivo).exists():
         raise Falha(f"{args.arquivo} já existe; o backup nunca sobrescreve um arquivo")
@@ -704,7 +649,7 @@ def cmd_backup(args):
         total = o.backup(args.arquivo)
     finally:
         o.fechar()
-    OrigemBackup(args.arquivo)  # relê e confere contagens e checksums
+    OrigemBackup(args.arquivo)
     h = hashlib.sha256(Path(args.arquivo).read_bytes()).hexdigest()
     log(f"backup gravado: {args.arquivo}, {total} linhas, sha256 do arquivo {h}")
     log("cifre antes de guardar fora desta máquina: gpg --symmetric --cipher-algo AES256 " + args.arquivo)

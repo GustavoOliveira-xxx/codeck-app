@@ -187,7 +187,6 @@ function Preferences() {
     setP({ ...p, pushEnabled: on });
     if (!on || !push?.enabled) return;
     try {
-      // Pede permissão apenas quando o estudante ativa a opção (contexto apropriado).
       const perm = await Notification.requestPermission();
       if (perm !== 'granted') { setP({ ...p, pushEnabled: false }); return; }
       const reg = await navigator.serviceWorker.ready;

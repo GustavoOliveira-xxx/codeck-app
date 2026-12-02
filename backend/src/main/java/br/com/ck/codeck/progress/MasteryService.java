@@ -11,11 +11,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Confiança de domínio por competência, separada do progresso visível. Acertos aumentam, erros reduzem,
- * dicas moderam o ganho (sinal de autonomia, sem desconto de recompensa) e a confiança decai com o tempo sem prática
- * (meia-vida de 30 dias), preservando histórico e conquistas. Tempo de resposta não entra no cálculo.
- */
 @Service
 public class MasteryService {
     public static final double HALF_LIFE_DAYS = 30;

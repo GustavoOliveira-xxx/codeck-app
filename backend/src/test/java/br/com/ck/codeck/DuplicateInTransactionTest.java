@@ -25,10 +25,6 @@ import java.util.concurrent.Future;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Chave duplicada dentro de uma transação. No PostgreSQL, um erro sem savepoint aborta a transação inteira; estes testes
- * rodam no H2 por padrão e também contra PostgreSQL e TiDB (CI), com o mesmo resultado esperado.
- */
 class DuplicateInTransactionTest extends IntegrationTest {
     @Autowired Savepoints savepoints;
     @Autowired PlatformTransactionManager tm;
@@ -47,7 +43,6 @@ class DuplicateInTransactionTest extends IntegrationTest {
             insertXp(learner, "a");
             assertThatThrownBy(() -> savepoints.isolate(() -> { insertXp(learner, "a"); return null; }))
                     .isInstanceOf(DuplicateKeyException.class);
-            // A transação continua utilizável: consulta e grava depois da duplicata e confirma no fim.
             assertThat(db.sql("SELECT COUNT(*) FROM xp_events WHERE learner_id = ?").param(learner).query(Integer.class).single()).isEqualTo(1);
             insertXp(learner, "b");
         });
@@ -77,7 +72,6 @@ class DuplicateInTransactionTest extends IntegrationTest {
                         assertThat(f.get().path("clientEventId").asText()).isEqualTo(eventId);
                         ok++;
                     } catch (java.util.concurrent.ExecutionException e) {
-                        // Única recusa aceitável: o envio paralelo ainda não confirmado pede reenvio (409), nunca erro interno.
                         assertThat(e.getCause()).isInstanceOf(ApiException.class);
                         assertThat(((ApiException) e.getCause()).status().value()).isEqualTo(409);
                     }

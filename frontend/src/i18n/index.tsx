@@ -9,11 +9,10 @@ function initial(): Lang {
   try {
     const saved = localStorage.getItem('codeck.lang');
     if (saved === 'en' || saved === 'pt-BR') return saved;
-  } catch { /* armazenamento indisponível */ }
+  } catch {  }
   return navigator.language?.toLowerCase().startsWith('en') ? 'en' : 'pt-BR';
 }
 
-/** Tradução com fallback explícito para pt-BR quando a chave falta no idioma escolhido. */
 export function translate(lang: Lang, key: MessageKey, vars?: Record<string, string | number>): string {
   let s = catalogs[lang][key] ?? ptBR[key] ?? key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
@@ -27,7 +26,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(initial);
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
-    try { localStorage.setItem('codeck.lang', l); } catch { /* ignora */ }
+    try { localStorage.setItem('codeck.lang', l); } catch {  }
     document.documentElement.lang = l;
   }, []);
   const t = useCallback((key: MessageKey, vars?: Record<string, string | number>) => translate(lang, key, vars), [lang]);

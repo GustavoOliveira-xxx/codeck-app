@@ -13,10 +13,6 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Validação autoritativa do contrato de conteúdo (docs/AUTORIA.md). Produz erros acionáveis no formato
- * "caminho: mensagem". O script scripts/validate-content.mjs aplica as mesmas regras para pré-checagem.
- */
 public final class ContentValidator {
     public static final List<String> LANGS = List.of("pt-BR", "en");
     private static final Pattern ID = Pattern.compile("^[a-z0-9][a-z0-9-]*$");
@@ -51,12 +47,10 @@ public final class ContentValidator {
         };
     }
 
-    /** Valida trilhas conferindo referências contra os módulos publicados (courseId -> moduleIds). */
     public static List<String> validateTracks(JsonNode doc, Map<String, Set<String>> publishedModules) {
         return new ContentValidator().tracks(doc, publishedModules);
     }
 
-    // ---------- helpers ----------
     private void err(String path, String msg) { errors.add(path + ": " + msg); }
 
     private void claim(JsonNode idNode, String path) {
@@ -96,7 +90,6 @@ public final class ContentValidator {
 
     private static int size(JsonNode n) { return n != null && n.isArray() ? n.size() : 0; }
 
-    // ---------- course ----------
     private List<String> course(JsonNode c) {
         if (!isInt(c.get("schemaVersion")) || c.get("schemaVersion").asInt() != 1) err("schemaVersion", "deve ser 1");
         claim(c.get("id"), "id");
@@ -368,7 +361,6 @@ public final class ContentValidator {
         }
     }
 
-    // ---------- diagnostic ----------
     private List<String> diagnostic(JsonNode d) {
         if (d.path("schemaVersion").asInt() != 1) err("schemaVersion", "deve ser 1");
         if (!"diagnostico-geral".equals(d.path("id").asText())) err("id", "deve ser diagnostico-geral");
@@ -388,7 +380,6 @@ public final class ContentValidator {
         return errors;
     }
 
-    // ---------- tracks ----------
     private List<String> tracks(JsonNode t, Map<String, Set<String>> published) {
         if (t.path("schemaVersion").asInt() != 1) err("schemaVersion", "deve ser 1");
         if (!isInt(t.get("version")) || t.get("version").asInt() < 1) err("version", "inteiro >= 1");

@@ -22,7 +22,6 @@ class ExecutorServerTest {
         try { return new ProcessBuilder("docker", "info").start().waitFor() == 0; } catch (Exception e) { return false; }
     }
 
-    /** Isolamento real: só roda onde o Docker e as imagens estão disponíveis (CODECK_EXECUTOR_IT=1). */
     @Test
     void isolamentoComDocker() {
         Assumptions.assumeTrue("1".equals(System.getenv("CODECK_EXECUTOR_IT")) && docker(), "Docker indisponível");

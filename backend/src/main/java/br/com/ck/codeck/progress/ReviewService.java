@@ -12,11 +12,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
-/**
- * Revisão espaçada por exercício (variantes contam para o exercício de origem). Sequência inicial configurável
- * de 1, 3, 7 e 14 dias; depois dobra até 60 dias. Erro volta ao início, fica vencido na hora e aumenta a prioridade.
- * Uma revisão vencida indica necessidade de revisar e não altera conclusões nem conquistas.
- */
 @Service
 public class ReviewService {
     private final JdbcClient db;
@@ -55,7 +50,6 @@ public class ReviewService {
             return;
         }
         if (correct) {
-            // Na aula, um acerto não adianta o agendamento; na revisão, avança o intervalo.
             if (!reviewMode && item.lastCorrect()) return;
             int next = reviewMode || !item.lastCorrect() ? (item.lastCorrect() ? item.intervalIndex() + 1 : item.intervalIndex()) : item.intervalIndex();
             db.sql("UPDATE review_items SET interval_index = ?, due_at = ?, last_correct = TRUE, updated_at = ? WHERE learner_id = ? AND exercise_id = ?")

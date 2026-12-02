@@ -66,14 +66,13 @@ function Lesson({ demo }: { demo: Demo }) {
   const flow = flowBlock();
   const r = state.report;
   useEffect(() => {
-    // Retomar leva à marca de leitura; erro, dica e progresso levam ao exercício.
     const narrow = containerWidth(exRef.current) < 900;
     if (state.moment === 'resume') scrollWithin(markRef.current, 12);
     else if (state.moment === 'done') scrollWithin(narrow ? endRef.current : exRef.current, 12);
     else if (['error', 'hint'].includes(state.moment)) scrollWithin(narrow ? noteRef.current : exRef.current, 12);
     else if (state.moment === 'fixed') scrollWithin(exRef.current, 12);
   }, [state.moment]);
-  useEffect(() => { if (state.focusLine) editor.current?.jumpTo(state.focusLine); }, [state.focusSignal]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (state.focusLine) editor.current?.jumpTo(state.focusLine); }, [state.focusSignal]);
 
   const sections = [
     { id: 'm-s1', n: '1', label: 'A ideia' },

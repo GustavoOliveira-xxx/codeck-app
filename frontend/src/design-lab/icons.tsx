@@ -1,5 +1,3 @@
-// Família de ícones do CodeCK (desenhada para o lab): grade 24, traço 1,75, pontas arredondadas.
-// Sempre decorativos (aria-hidden); o nome acessível vem do texto ou do aria-label do controle.
 import type { SVGProps } from 'react';
 
 const PATHS: Record<string, string> = {

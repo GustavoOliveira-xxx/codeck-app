@@ -24,16 +24,6 @@ import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * Executor isolado do CodeCK. Processo separado da API, sem acesso ao banco nem a credenciais da aplicação.
- * Cada execução roda num contêiner Docker descartável: rede desativada, raiz somente leitura, usuário sem privilégios,
- * sem capabilities, limites de memória, CPU, processos, tempo, tamanho de saída e de entrada.
- *
- * <p>POST /run  {"language","source","stdin","setup"} com Authorization: Bearer &lt;CODECK_EXECUTOR_TOKEN&gt;<br>
- * GET /health   linguagens disponíveis e limites.</p>
- *
- * <p>Status: OK, COMPILE_ERROR, RUNTIME_ERROR, TIMEOUT, OUTPUT_LIMIT, REJECTED, UNAVAILABLE.</p>
- */
 public final class ExecutorServer {
     static final int MAX_SOURCE = 20_000, MAX_STDIN = 10_000, MAX_OUTPUT = 64 * 1024;
     static final int COMPILE_ERROR_EXIT = 101;
@@ -42,7 +32,6 @@ public final class ExecutorServer {
 
     static final Map<String, Lang> LANGS = new LinkedHashMap<>();
     static {
-        // runSeconds limita a execução do programa (timeout dentro do contêiner); wallSeconds limita tudo (compilação incluída).
         LANGS.put("java", new Lang("eclipse-temurin:21-jdk-alpine", "Main.java",
                 "javac -J-Xshare:auto -encoding UTF-8 -d /tmp/out /work/Main.java || exit 101; timeout -s KILL %d java -Xmx128m -Xss8m -XX:TieredStopAtLevel=1 -cp /tmp/out Main", 5, 30));
         LANGS.put("c", new Lang("gcc:14", "main.c", "gcc -std=c17 -O1 -Wall -o /tmp/a /work/main.c -lm || exit 101; timeout -s KILL %d /tmp/a", 3, 20));

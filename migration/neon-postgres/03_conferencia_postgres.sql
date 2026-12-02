@@ -1,8 +1,3 @@
--- CodeCK: conferências manuais no Neon (PostgreSQL), somente leitura.
---   psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -v email="'aluno@exemplo.com'" -f 03_conferencia_postgres.sql
--- Rode 03_conferencia_tidb.sql na origem com o mesmo e-mail: cada bloco devolve as mesmas colunas
--- e os resultados precisam ser idênticos (booleanos aparecem como t/f aqui e 1/0 no TiDB). O script migrar_tidb_para_neon.py faz tudo isso automaticamente;
--- estas consultas servem para conferir à mão ou investigar uma diferença.
 \if :{?email}
 \else
 \set email '''troque-pelo-seu-email@exemplo.com'''

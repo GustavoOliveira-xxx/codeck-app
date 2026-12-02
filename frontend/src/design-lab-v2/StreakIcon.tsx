@@ -1,10 +1,5 @@
 import { useId } from 'react';
 
-/**
- * Ícone próprio da ofensiva do CodeCK: uma chama com o prompt de terminal (">_") recortado. A silhueta é cheia para
- * continuar legível a 16 px; os estados mudam de forma (cheio, vazado, dentro do escudo, com raios), não só de cor,
- * para serem distinguíveis em preto e branco.
- */
 export type StreakState = 'active' | 'pending' | 'frozen' | 'off' | 'milestone';
 
 const FLAME = 'M12 1.8c1.2 3 6.9 6.1 6.9 12.5 0 4.4-3.1 7.9-6.9 7.9s-6.9-3.5-6.9-7.9c0-3.3 1.8-5.4 3.2-7.2.3 1.9 1.2 3.1 2.4 3.7-.2-3.5.3-6.6 1.3-9z';
@@ -54,7 +49,6 @@ export function StreakIcon({ state = 'active', size = 24, className = '' }: { st
   );
 }
 
-/** Ícone de proteção (o que a V1 chama de proteção de ofensiva): escudo com a chama em miniatura. */
 export function FreezeIcon({ size = 20, used = false }: { size?: number; used?: boolean }) {
   const id = useId().replace(/:/g, '');
   return (

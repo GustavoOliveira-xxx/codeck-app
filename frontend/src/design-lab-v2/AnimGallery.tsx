@@ -5,7 +5,6 @@ import { animAttrs, AnimContext, CATALOG, LEVELS, PressButton, SPEEDS, Typewrite
 import { StreakIcon } from './StreakIcon';
 import { ZGif } from './ui';
 
-/** Demonstração de um evento, montada de novo a cada repetição (n). */
 function Demo({ ev, n, style }: { ev: AnimEvent; n: number; style: string }): ReactNode {
   switch (ev) {
     case 'press': return <div className="ag-center"><PressButton tone="primary" demoPress={n}>Verificar</PressButton></div>;

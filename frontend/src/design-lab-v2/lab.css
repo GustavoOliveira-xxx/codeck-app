@@ -1,4 +1,3 @@
-/* Casca do laboratório 2 (tema escuro). */
 .lab, .lab-full {
   --l-bg: #0b0810; --l-panel: #15101d; --l-panel2: #1d1628; --l-line: #352a48; --l-tx: #f1ecf8; --l-tx2: #c2b7d6; --l-gold: #ffd36a; --l-violet: #b69cff;
   font-family: 'Nunito', system-ui, sans-serif; color: var(--l-tx); background: var(--l-bg);
@@ -139,7 +138,6 @@
   .lab-stage-both .lab-frame-desktop { display: none; }
 }
 
-/* ===================== Lab 3: estúdio com abas ===================== */
 .lab3 { --l-panel3: #241b33; padding-bottom: 40px; }
 .lab3 .lab-head { align-items: flex-start; padding-bottom: 10px; }
 .lab-steps { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--l-tx2); font-size: 15px; }
@@ -175,14 +173,12 @@
   .lab-side { display: grid; gap: 10px; position: sticky; top: 76px; max-height: calc(100vh - 90px); overflow: auto; scrollbar-width: thin; }
 }
 
-/* Camadas da prévia: fundo animado embaixo, proposta no meio, Zolack por cima. */
 .lab-mix { position: relative; height: 100%; isolation: isolate; }
 .lab-bgwrap { position: absolute !important; inset: 0; z-index: 0; min-height: 0 !important; background: var(--bg0); }
 .lab-mix > .scr { position: relative; z-index: 1; height: 100%; }
 .lab-mix:not([data-bg='nenhum']) .scr > .v2 { background: transparent; --surface-bg: transparent; }
 .lab-frame figcaption { display: flex; justify-content: space-between; }
 
-/* Seletores segmentados reutilizáveis. */
 .seg { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
 .seg legend { width: 100%; margin-bottom: 6px; font-weight: 900; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--l-tx2); padding: 0; }
 .seg label { position: relative; }
@@ -191,7 +187,6 @@
 .seg input:checked + span { background: var(--l-violet); border-color: var(--l-violet); color: #160a2e; }
 .seg input:focus-visible + span { outline: 3px solid var(--l-gold); outline-offset: 2px; }
 
-/* Player das cenas. */
 .sp3 { display: grid; gap: 10px; padding: 14px; border-radius: 18px; background: var(--l-panel); border: 1px solid var(--l-line); }
 .sp3-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .sp3-play { min-height: 52px !important; font-size: 16px !important; }
@@ -207,7 +202,6 @@
 .sp3-compact .sp3-steps button { min-height: 38px; font-size: 13px; padding: 0 10px 0 6px; }
 .sp3-compact .sp3-play { min-height: 44px !important; font-size: 14px !important; }
 
-/* Controles do estúdio. */
 .ctl { display: grid; gap: 14px; }
 .cg { padding: 14px; border-radius: 18px; background: var(--l-panel); border: 1px solid var(--l-line); display: grid; gap: 10px; }
 .cg-h { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 900; }
@@ -273,7 +267,6 @@
 .ctl-bg[aria-pressed='true'] { border-color: var(--l-gold); box-shadow: 0 0 0 2px var(--l-gold); }
 .ctl-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
 
-/* Galeria de animações. */
 .ag { display: grid; gap: 16px; min-width: 0; }
 .ag-globals { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: flex-end; padding: 14px; border-radius: 18px; background: var(--l-panel); border: 1px solid var(--l-line); }
 .ag-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
@@ -310,7 +303,6 @@
 .ag-detail { margin: 0; color: var(--l-tx2); font-size: 13.5px; line-height: 1.45; min-height: 2.9em; }
 .ag-replay { justify-self: start; }
 
-/* Teatro do Zolack. */
 .zt { display: grid; gap: 18px; min-width: 0; }
 .zt-spots { display: grid; gap: 10px; padding: 16px; border-radius: 20px; background: var(--l-panel); border: 1px solid var(--l-line); }
 .zt-spots-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
@@ -328,7 +320,6 @@
 .zt-opt input:checked + span { border-color: var(--l-gold); background: #2a200c; }
 .zt-opt input:focus-visible + span { outline: 3px solid var(--l-gold); outline-offset: 2px; }
 
-/* Ofensiva e minha escolha. */
 .of { display: grid; gap: 16px; min-width: 0; }
 .mc { display: grid; gap: 16px; min-width: 0; }
 .mc-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -350,7 +341,6 @@
   .lab-summary { display: none; }
 }
 
-/* ===================== Aba Zolack (GIFs originais em px reais) ===================== */
 .zg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .zg-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 14px; border-radius: 16px; background: var(--l-panel); border: 1px solid var(--l-line); }
 .zg-bar .seg { margin: 0; }

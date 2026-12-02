@@ -137,7 +137,6 @@ const TEMPLATES: Record<string, any> = {
   output: { type: 'output', difficulty: 2, prompt: { 'pt-BR': '', en: '' }, code: '', language: 'java', accept: [''], explanation: { 'pt-BR': '', en: '' } },
 };
 
-/** Editor visual: estrutura em árvore, formulários para textos bilíngues e JSON por exercício para campos específicos. */
 function Editor({ doc, onChange, onSave, onClose }: { doc: any; onChange: (d: any) => void; onSave: () => void; onClose: () => void }) {
   const { t, lang } = useI18n();
   const [path, setPath] = useState<{ m: number; u: number; l: number } | null>(null);
@@ -278,7 +277,7 @@ function Users() {
   const [q, setQ] = useState('');
   const [list, setList] = useState<any[]>([]);
   const load = () => api(`/api/admin/users?q=${encodeURIComponent(q)}`).then(setList);
-  useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, []);
   const toggle = async (u: any, role: string) => {
     const roles = u.roles.includes(role) ? u.roles.filter((r: string) => r !== role) : [...u.roles, role];
     try { await api(`/api/admin/users/${u.id}/roles`, { method: 'PUT', body: { roles } }); load(); } catch (e: any) { alert(e.message); }

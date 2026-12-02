@@ -53,7 +53,6 @@ public class AuthController {
     @Operation(summary = "Cadastro por e-mail e senha", description = "Sempre responde 202 com a mesma mensagem (evita enumeração). Envia link de verificação de uso único (24 h).")
     public ResponseEntity<Map<String, String>> register(@RequestBody RegisterRequest r, HttpServletRequest req) {
         auth.register(new AuthService.RegisterCommand(r.email(), r.password(), r.displayName(), r.locale(), r.timezone(), r.acceptTerms(), r.ageGroup(), r.guardianConsent()), ClientIp.of(req));
-        // Sem verificação obrigatória a conta já pode entrar; a resposta não muda para e-mail existente ou novo.
         return ResponseEntity.accepted().body(Map.of("status", verificationRequired ? "check_email" : "can_login"));
     }
 
@@ -81,7 +80,6 @@ public class AuthController {
     @Operation(summary = "Solicita link de redefinição (30 min, uso único). Sempre 202.")
     public ResponseEntity<Map<String, String>> forgot(@RequestBody EmailRequest r, HttpServletRequest req) {
         auth.forgotPassword(r.email(), ClientIp.of(req));
-        // Sem verificação obrigatória a conta já pode entrar; a resposta não muda para e-mail existente ou novo.
         return ResponseEntity.accepted().body(Map.of("status", "check_email"));
     }
 

@@ -16,18 +16,6 @@ import java.util.List;
 import java.util.NavigableSet;
 import java.util.TreeSet;
 
-/**
- * Ofensiva por dias de atividade educacional no fuso da conta.
- *
- * <p>O estado é recalculado por replay determinístico do conjunto de dias estudados. Assim, um evento offline
- * que chega atrasado (inclusive depois de uma proteção ter sido consumida) produz sempre o mesmo resultado:
- * o dia passa a contar como estudado e a proteção daquele dia volta ao saldo. A ordem de chegada não importa
- * e reprocessar é idempotente.</p>
- *
- * <p>Regras (configuráveis): saldo inicial e máximo de proteções = 2; uma proteção é consumida automaticamente
- * por dia sem estudo enquanto há sequência ativa; após 7 dias estudados com saldo abaixo do máximo, repõe uma.
- * Dia protegido mantém a sequência, mas não conta como dia estudado. O dia de hoje sem estudo ainda não quebra a sequência.</p>
- */
 @Service
 public class StreakService {
     private final JdbcClient db;
@@ -44,13 +32,11 @@ public class StreakService {
         public Streak(int current, int best, int freezes, boolean studiedToday, List<LocalDate> protectedDays, LocalDate today) {
             this(current, best, freezes, studiedToday, protectedDays, today, List.of());
         }
-        /** Mesma ofensiva com os dias estudados das últimas 5 semanas (para o histórico na tela Aprender). */
         public Streak withRecent(NavigableSet<LocalDate> studied) {
             return new Streak(current, best, freezes, studiedToday, protectedDays, today, List.copyOf(studied.subSet(today.minusDays(41), true, today, true)));
         }
     }
 
-    /** Registra o dia da atividade (no fuso da conta). Retorna true se o dia era novo. */
     public boolean recordActivity(String learnerId, Instant occurredAt, ZoneId zone) {
         LocalDate day = occurredAt.atZone(zone).toLocalDate();
         Integer exists = db.sql("SELECT COUNT(*) FROM activity_days WHERE learner_id = ? AND activity_day = ?").params(learnerId, day).query(Integer.class).single();

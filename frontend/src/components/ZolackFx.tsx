@@ -8,7 +8,6 @@ const MILESTONES = [7, 14, 30, 50, 100, 365];
 export const nextMilestone = (n: number) => MILESTONES.find((m) => m > n) ?? n + 100;
 export const isMilestone = (n: number) => MILESTONES.includes(n);
 
-/** Comemoração grande (marco de ofensiva) ou proteção usada, uma vez, sobre a tela, com o GIF original. */
 export function ZolackModal({ kind, value, onClose, children }: { kind: 'marco' | 'escudo'; value: number; onClose: () => void; children?: ReactNode }) {
   const { t } = useI18n();
   const btn = useRef<HTMLButtonElement>(null);

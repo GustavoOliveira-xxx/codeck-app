@@ -15,11 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Progresso autoritativo por aula (tabela lesson_progress, chave learner_id + lesson_id preservada do protótipo)
- * e regras de desbloqueio: sequência dentro do módulo, módulo seguinte após concluir o anterior,
- * avanço por desafio de unidade aprovado e avaliação final após todos os módulos.
- */
 @Service
 public class ProgressService {
     private final JdbcClient db;
@@ -47,7 +42,6 @@ public class ProgressService {
                 .params(learnerId, lessonId).query(Integer.class).single() > 0;
     }
 
-    /** Marca a aula como iniciada e conta a tentativa. Nunca rebaixa uma aula concluída. */
     public void touch(String learnerId, String courseId, int version, String lessonId, Instant at) {
         Instant now = clock.instant();
         int n = db.sql("UPDATE lesson_progress SET attempt_count = attempt_count + 1, updated_at = ?, course_id = COALESCE(course_id, ?), started_at = COALESCE(started_at, ?) WHERE learner_id = ? AND lesson_id = ?")
@@ -62,7 +56,6 @@ public class ProgressService {
         }
     }
 
-    /** @return true se a aula passou a concluída agora. */
     public boolean complete(String learnerId, String courseId, int version, String lessonId, String via, Double score, Instant at) {
         Instant now = clock.instant();
         int n = db.sql("UPDATE lesson_progress SET status = 'COMPLETED', completed = TRUE, completed_via = ?, course_version = ?, score = ?, completed_at = ?, updated_at = ? WHERE learner_id = ? AND lesson_id = ? AND completed = FALSE")
@@ -80,7 +73,6 @@ public class ProgressService {
                 .params(score, Times.ts(clock.instant()), learnerId, lessonId, score).update();
     }
 
-    /** Estados de todas as aulas do curso para o estudante: locked, available, in_progress, completed. */
     public Map<String, LessonState> states(CourseIndex course, Map<String, LessonProgress> progress) {
         Map<String, LessonState> out = new LinkedHashMap<>();
         boolean previousModuleCleared = true;
@@ -102,7 +94,6 @@ public class ProgressService {
                 if (!completed) allLessonsDone = false;
             }
             if (m.challengeId() != null) {
-                // Desafios ficam sempre disponíveis: funcionam como nivelamento para avançar por domínio comprovado.
                 String st = challengePassed ? "completed" : (inProgress(progress, m.challengeId()) ? "in_progress" : "available");
                 out.put(m.challengeId(), new LessonState(m.challengeId(), st, score(progress, m.challengeId())));
             }
@@ -117,7 +108,6 @@ public class ProgressService {
         return out;
     }
 
-    /** Módulos concluídos (todas as aulas obrigatórias ou desafio aprovado). */
     public boolean allClearedOf(CourseIndex course, Map<String, LessonProgress> progress) {
         for (CourseIndex.ModuleRef m : course.modules()) {
             if (!m.available()) continue;
@@ -149,8 +139,6 @@ public class ProgressService {
     private static boolean inProgress(Map<String, LessonProgress> p, String id) { return p.containsKey(id) && !p.get(id).completed(); }
     private static Double score(Map<String, LessonProgress> p, String id) { return p.containsKey(id) ? p.get(id).score() : null; }
 
-    /** Aulas em andamento, mais recentes primeiro. Linhas antigas sem updated_at vão para o fim em qualquer banco
-     *  (no PostgreSQL, NULL viria antes em ordem decrescente). */
     public List<Map<String, Object>> inProgressLessons(String learnerId) {
         return db.sql("SELECT lesson_id, course_id, updated_at FROM lesson_progress WHERE learner_id = ? AND completed = FALSE "
                         + "ORDER BY CASE WHEN updated_at IS NULL THEN 1 ELSE 0 END, updated_at DESC, lesson_id")

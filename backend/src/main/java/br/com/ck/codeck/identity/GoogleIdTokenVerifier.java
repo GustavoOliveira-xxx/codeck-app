@@ -14,7 +14,6 @@ import java.time.Clock;
 import java.util.Date;
 import java.util.Set;
 
-/** Valida o ID token do Google no servidor: assinatura (JWKS), emissor, audiência, expiração e nonce. */
 public class GoogleIdTokenVerifier {
     public static final Set<String> ISSUERS = Set.of("accounts.google.com", "https://accounts.google.com");
 
@@ -29,7 +28,7 @@ public class GoogleIdTokenVerifier {
         this.clock = clock;
         this.processor = new DefaultJWTProcessor<>();
         this.processor.setJWSKeySelector(new JWSVerificationKeySelector<>(JWSAlgorithm.RS256, keys));
-        this.processor.setJWTClaimsSetVerifier((claims, ctx) -> { /* verificado manualmente abaixo, com o relógio injetado */ });
+        this.processor.setJWTClaimsSetVerifier((claims, ctx) -> {  });
     }
 
     public static GoogleIdTokenVerifier remote(String clientId, Clock clock) {

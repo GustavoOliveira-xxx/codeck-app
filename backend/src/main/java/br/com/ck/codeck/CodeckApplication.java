@@ -12,7 +12,6 @@ import java.util.TimeZone;
 @EnableScheduling
 public class CodeckApplication {
     public static void main(String[] args) {
-        // Instantes são gravados em UTC; o fuso do estudante é aplicado nas regras (ofensiva, lembretes).
         TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
         SpringApplication.run(CodeckApplication.class, args);
     }

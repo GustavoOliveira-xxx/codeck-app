@@ -23,11 +23,6 @@ import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Lembretes por preferência (estudo, ofensiva, revisões, novos conteúdos), no fuso da conta, respeitando horários
- * silenciosos e com deduplicação por chave (um lembrete de cada tipo por dia). Sinalização dentro do app sempre;
- * Web Push quando o estudante ativou e as chaves VAPID estão configuradas.
- */
 @Service
 public class NotificationService {
     private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
@@ -91,7 +86,6 @@ public class NotificationService {
         }
     }
 
-    /** Novos conteúdos: avisa quem segue o curso e ativou a preferência. */
     public void announceContent(String courseId, int version) {
         db.sql("SELECT u.id FROM enrollments e JOIN users u ON u.learner_id = e.learner_id JOIN preferences p ON p.user_id = u.id WHERE e.course_id = ? AND p.notif_new_content = TRUE")
                 .param(courseId).query(String.class).list()

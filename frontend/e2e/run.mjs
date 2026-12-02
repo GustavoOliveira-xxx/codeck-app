@@ -1,6 +1,3 @@
-// Testes de ponta a ponta do CodeCK no navegador (Playwright).
-// Pré-requisitos: API (perfil padrão/H2 ou tidb) + executor + frontend em BASE_URL (padrão http://127.0.0.1:5173),
-// com e-mail no modo outbox. Uso: node e2e/run.mjs   (SHOTS=<dir> para salvar capturas)
 import { chromium, devices } from 'playwright';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -23,7 +20,6 @@ async function step(name, fn) {
 const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }); };
 const text = (t, lang = 'pt-BR') => (typeof t === 'string' ? t : t?.[lang] ?? t?.['pt-BR']);
 
-/** Responde um exercício pela interface usando o gabarito do arquivo de autoria. */
 async function answer(page, ex, { correct = true } = {}) {
   const box = page.locator('section[aria-labelledby^="ex-"]').last();
   switch (ex.type) {
@@ -88,7 +84,6 @@ const password = 'senha-e2e-segura-123';
 const html = course('html');
 const first = allLessons(html)[0];
 
-// ---------- Desktop: visitante, cadastro, adoção do progresso, aula, prática, laboratório, perfil ----------
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
 const page = await ctx.newPage();
 const consoleErrors = [];
@@ -155,7 +150,6 @@ await step('Seguir HTML e Java (vários cursos ao mesmo tempo)', async () => {
   for (const id of ['html', 'java']) {
     await page.goto(`${BASE}/cursos/${id}`);
     await page.getByRole('heading', { name: 'Módulos' }).waitFor();
-    // HTML já é seguido automaticamente porque a aula anônima foi adotada pela conta.
     if (await page.getByRole('button', { name: 'Seguir curso' }).count()) await page.getByRole('button', { name: 'Seguir curso' }).click();
     await page.getByRole('button', { name: 'Deixar de seguir' }).waitFor();
   }
@@ -166,15 +160,12 @@ await step('Retomar e concluir a aula html-estrutura com XP, ofensiva e conquist
   await page.goto(BASE + '/aprender');
   await page.getByText('Você parou no meio desta aula.').waitFor();
   await page.getByRole('link', { name: /Continuar aula|Retomar/ }).click();
-  // Aula em andamento: a marca de leitura mostra onde parou e o botão retoma do exercício seguinte.
   await page.getByText('Você parou aqui').waitFor();
   await page.getByRole('button', { name: /Continuar aula|Começar exercícios/ }).click();
   const remaining = first.exercises.filter((e) => e.id !== first.exercises[0].id);
   for (const ex of remaining) { await answer(page, ex); await nextBtn(page); }
-  // revisão de fim de sessão (se houve erro na primeira tentativa) não acontece aqui.
   await page.getByText('Aula concluída!').waitFor();
   await page.getByText(/\+15 XP/).waitFor();
-  // O contador da ofensiva muda na conclusão (0 → 1) com a mensagem do dia garantido.
   await page.getByText(/Dia garantido\. 1 dia\./).waitFor({ timeout: 8000 });
   await page.getByText(/Primeira aula/).waitFor();
   await shot(page, '05-aula-concluida');
@@ -184,7 +175,6 @@ await step('Painel mostra XP, ofensiva e próxima aula recomendada', async () =>
   await page.goto(BASE + '/aprender');
   await page.locator('.stat', { hasText: 'XP total' }).getByText('15', { exact: true }).waitFor();
   await page.getByRole('button', { name: /^Ofensiva: 1 dia\. Hoje garantido/ }).waitFor();
-  // Tocar no contador abre histórico, recorde e proteções.
   await page.getByRole('button', { name: /^Ofensiva: 1 dia/ }).click();
   await page.getByRole('dialog', { name: '1 dia seguido' }).waitFor();
   await page.keyboard.press('Escape');
@@ -259,7 +249,6 @@ await step('Offline: aula em cache funciona sem rede e sincroniza ao voltar', as
   await page.goto(BASE + '/aprender');
   await page.getByRole('link', { name: 'Começar' }).first().waitFor();
   await ctx.setOffline(true);
-  // navegação interna (SPA), sem recarregar o documento
   await page.evaluate((id) => { history.pushState({}, '', `/aulas/${id}`); dispatchEvent(new PopStateEvent('popstate')); }, next.id);
   await page.getByText('offline', { exact: true }).waitFor();
   await page.getByRole('button', { name: 'Começar exercícios' }).click();
@@ -319,7 +308,6 @@ await step('Logout descarta o cache local da conta', async () => {
 });
 await ctx.close();
 
-// ---------- Operador e administração ----------
 const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'pt-BR' });
 const p2 = await ctx2.newPage();
 await step('Administrador: indicadores, validação e prévia de conteúdo', async () => {
@@ -348,7 +336,6 @@ await step('Operador comercial reembolsa um pedido pago', async () => {
 });
 await ctx2.close();
 
-// ---------- Celular ----------
 const mctx = await browser.newContext({ ...devices['Pixel 7'], locale: 'pt-BR' });
 const mp = await mctx.newPage();
 await step('Celular: landing, aula e navegação inferior com alvos de toque adequados', async () => {
@@ -356,6 +343,7 @@ await step('Celular: landing, aula e navegação inferior com alvos de toque ade
   await shot(mp, '14-mobile-landing');
   await mp.goto(BASE + '/aulas/html-estrutura');
   await mp.getByRole('button', { name: 'Começar exercícios' }).click();
+  await mp.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
   await shot(mp, '15-mobile-aula');
   const small = await mp.evaluate(() => [...document.querySelectorAll('button, a.btn, .opt')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.height < 40; }).length);
   if (small > 0) throw new Error(`${small} alvos de toque menores que 40px`);
@@ -364,7 +352,6 @@ await step('Celular: landing, aula e navegação inferior com alvos de toque ade
 });
 await mctx.close();
 
-// ---------- Movimento reduzido ----------
 const rctx = await browser.newContext({ reducedMotion: 'reduce', locale: 'pt-BR' });
 const rp = await rctx.newPage();
 await step('prefers-reduced-motion usa o quadro parado do próprio GIF do Zolack', async () => {

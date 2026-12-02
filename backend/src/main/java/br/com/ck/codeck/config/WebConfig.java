@@ -29,20 +29,12 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addInterceptor(authInterceptor).addPathPatterns("/api/**");
     }
 
-    /**
-     * A raiz não passa pelo resolvedor de recursos (o Spring descarta o caminho vazio): encaminha para o index.html.
-     * Sem isso, abrir o endereço do app dava 404 e o Service Worker não instalava (ele guarda "/" no cache).
-     */
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
         String dist = props.frontendDist();
         if (dist != null && !dist.isBlank() && Files.isDirectory(Path.of(dist))) registry.addViewController("/").setViewName("forward:/index.html");
     }
 
-    /**
-     * Em produção a API serve o build do frontend na mesma origem (cookies e CSRF sem CORS).
-     * Rotas desconhecidas fora de /api caem no index.html (SPA).
-     */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         String dist = props.frontendDist();

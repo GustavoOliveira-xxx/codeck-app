@@ -1,4 +1,3 @@
-/* Bancada de programação (escuro): ferramenta compacta. Editor, resultado e linha do erro sempre juntos. */
 .p-bancada {
   --bg0: #0b0a10; --bg1: #121019; --bg2: #1a1724; --bg3: #24202f; --line: #322c40; --line2: #4a4260;
   --tx: #eeeaf6; --tx2: #bdb5cf; --tx3: #9d94b1;

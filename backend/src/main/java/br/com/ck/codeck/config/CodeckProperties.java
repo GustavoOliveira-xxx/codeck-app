@@ -25,7 +25,6 @@ public record CodeckProperties(
 
     public record Cookies(boolean secure) {}
     public record Session(int ttlDays, int recentAuthMinutes) {}
-    /** requireVerification=false: contas novas entram sem confirmar o e-mail (primeira versão sem provedor de e-mail). */
     public record Mail(String mode, String from, Boolean requireVerification) {
         public boolean verificationRequired() { return requireVerification == null || requireVerification; }
     }

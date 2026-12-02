@@ -13,12 +13,11 @@ export function streakState(s?: ApiStreak | null): StreakState {
   return s.studiedToday ? 'active' : 'pending';
 }
 
-/** Número que troca com rolagem vertical quando muda. */
 export function RollingNumber({ value }: { value: number }) {
   const [shown, setShown] = useState(value);
   const [prev, setPrev] = useState<number | null>(null);
   const [n, setN] = useState(0);
-  useEffect(() => { if (value !== shown) { setPrev(shown); setShown(value); setN((x) => x + 1); } }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (value !== shown) { setPrev(shown); setShown(value); setN((x) => x + 1); } }, [value]);
   return (
     <span className="roll">
       {prev !== null && <span key={`o${n}`} className="roll-old" aria-hidden="true">{prev}</span>}
@@ -27,7 +26,6 @@ export function RollingNumber({ value }: { value: number }) {
   );
 }
 
-/** Faíscas da chama (comemoração do contador). */
 export function Sparks({ count = 12, spread = 0.5 }: { count?: number; spread?: number }) {
   return (
     <span className="burst" aria-hidden="true">
@@ -43,7 +41,6 @@ export function Sparks({ count = 12, spread = 0.5 }: { count?: number; spread?: 
 const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** Painel da ofensiva: histórico das últimas semanas, recorde e proteções. */
 export function StreakPanel({ streak, open, onClose }: { streak: ApiStreak; open: boolean; onClose: () => void }) {
   const { t, lang } = useI18n();
   const ref = useRef<HTMLDivElement>(null);

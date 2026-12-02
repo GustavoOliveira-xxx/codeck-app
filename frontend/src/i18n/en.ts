@@ -143,7 +143,6 @@ export const en: Partial<Record<MessageKey, string>> = {
   'streak.shieldTitle': 'Freeze used',
   'streak.shieldText': 'Yesterday had no study, but a freeze covered the day. {n} of 2 left.',
   'lesson.fixHere': 'Fix here',
-  'lesson.stamp': 'CORRECT',
   'lesson.readingMark': 'You stopped here',
   'lesson.readingMarkText': 'exercise {n} of {total}',
   'lesson.contents': 'Contents',
@@ -154,4 +153,5 @@ export const en: Partial<Record<MessageKey, string>> = {
   'lesson.xpToday': 'XP from this lesson',
   'learn.continueReading': 'Keep reading',
   'learn.continueLesson': 'Continue lesson',
+  'learn.unit': 'Unit {n}', 'learn.guide': 'Guide', 'learn.path': 'Unit path', 'learn.continue': 'Continue',
 };

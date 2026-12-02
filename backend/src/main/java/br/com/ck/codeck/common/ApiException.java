@@ -4,7 +4,6 @@ import org.springframework.http.HttpStatus;
 
 import java.util.List;
 
-/** Erro de negócio com código estável (traduzido no frontend) e mensagem segura para o cliente. */
 public class ApiException extends RuntimeException {
     private final HttpStatus status;
     private final String code;

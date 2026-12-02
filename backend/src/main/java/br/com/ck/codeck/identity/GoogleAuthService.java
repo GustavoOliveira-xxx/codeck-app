@@ -34,12 +34,6 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
-/**
- * Login Google por OpenID Connect (authorization code + PKCE). O ID token é validado no servidor.
- * Vinculação: identidade existente entra direto; e-mail verificado pelo Google vincula à conta com o mesmo e-mail.
- * Se a conta local ainda não tinha o e-mail confirmado, a senha local é invalidada e as sessões revogadas
- * (evita sequestro por pré-cadastro com e-mail alheio).
- */
 @Service
 public class GoogleAuthService {
     private static final Logger log = LoggerFactory.getLogger(GoogleAuthService.class);
@@ -88,7 +82,6 @@ public class GoogleAuthService {
                 .map(e -> e.getKey() + "=" + URLEncoder.encode(e.getValue(), StandardCharsets.UTF_8)).collect(Collectors.joining("&"));
     }
 
-    /** Conclui o fluxo e devolve o caminho do frontend para onde redirecionar. */
     public String callback(String code, String state, HttpServletRequest req, HttpServletResponse res) {
         Pending p = state == null ? null : pending.remove(state);
         if (p == null || p.createdAt().isBefore(clock.instant().minus(Duration.ofMinutes(10)))) return "/entrar?erro=google_state";

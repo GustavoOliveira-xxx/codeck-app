@@ -1,5 +1,3 @@
-// Verificação da PWA no build de produção (vite preview + Service Worker).
-// Uso: npm run build && CODECK_PORT=<api> npx vite preview  (em outro terminal)  e  node e2e/pwa.mjs
 import { chromium } from 'playwright';
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:4173';
 const browser = await chromium.launch();
@@ -17,7 +15,6 @@ const manifest = await (await page.request.get(BASE + '/manifest.webmanifest')).
 manifest.icons?.some((i) => i.purpose === 'maskable') && manifest.display === 'standalone' ? ok('Manifesto instalável com ícones da marca') : fail('manifesto incompleto');
 
 if (process.env.REGISTER === '1') {
-  // Hospedagem sem contas de exemplo e sem confirmação de e-mail: cria uma conta e entra direto.
   await page.goto(BASE + '/cadastro');
   await page.getByLabel('Nome de exibição').fill('Teste PWA');
   await page.getByLabel('E-mail').fill(`pwa-${Date.now().toString(36)}@example.com`);

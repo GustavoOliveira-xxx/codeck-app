@@ -20,9 +20,9 @@ function Store() {
   const [error, setError] = useState('');
   useEffect(() => { api('/api/demo/products').then(setData); }, []);
   useEffect(() => {
-    try { sessionStorage.setItem('codeck.demo.cart', JSON.stringify(cart)); } catch { /* ignora */ }
+    try { sessionStorage.setItem('codeck.demo.cart', JSON.stringify(cart)); } catch {  }
     if (cart.length) api('/api/demo/quote', { method: 'POST', body: { items: cart, coupon } }).then(setQuote).catch(() => setQuote(null)); else setQuote(null);
-  }, [cart]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [cart]);
   const add = (id: string) => setCart((c) => { const f = c.find((x) => x.productId === id); return f ? c.map((x) => (x.productId === id ? { ...x, quantity: Math.min(10, x.quantity + 1) } : x)) : [...c, { productId: id, quantity: 1 }]; });
   const apply = async () => setQuote(await api('/api/demo/quote', { method: 'POST', body: { items: cart, coupon } }));
   const checkout = async () => {
@@ -70,7 +70,7 @@ function TestCheckout() {
   const [s, setS] = useState<any>(null);
   const [card, setCard] = useState('4242 4242 4242 4242');
   const [error, setError] = useState('');
-  useEffect(() => { api(`/api/demo/test-checkout/${sessionId}`).then(setS).catch((e) => setError(errText(e))); }, [sessionId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { api(`/api/demo/test-checkout/${sessionId}`).then(setS).catch((e) => setError(errText(e))); }, [sessionId]);
   const pay = async (cancel = false) => {
     try {
       const o = await api(`/api/demo/test-checkout/${sessionId}/${cancel ? 'cancel' : 'pay'}`, { method: 'POST', body: cancel ? undefined : { card } });
@@ -113,11 +113,10 @@ function OrderPage({ operator = false }: { operator?: boolean }) {
   const [o, setO] = useState<any>(null);
   const [error, setError] = useState('');
   const load = () => api(operator ? `/api/demo/admin/orders/${id}` : `/api/demo/orders/${id}`).then(setO).catch((e) => setError(errText(e)));
-  useEffect(() => { load(); const h = setInterval(load, 4000); return () => clearInterval(h); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); const h = setInterval(load, 4000); return () => clearInterval(h); }, [id]);
   const act = async (path: string, body?: any) => {
     try {
       const r = await api(path, { method: 'POST', body });
-      // Resposta de checkout traz sessionId; as demais devolvem o pedido atualizado.
       if (r.sessionId && r.provider === 'local') nav(`/demo/checkout-teste/${r.sessionId}`);
       else if (r.sessionId && r.checkoutUrl) location.assign(r.checkoutUrl);
       else setO(r);

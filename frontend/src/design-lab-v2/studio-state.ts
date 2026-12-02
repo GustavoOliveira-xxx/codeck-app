@@ -20,7 +20,6 @@ export type Preset = { id: string; name: string; detail: string; recommended?: b
 
 const A = (s: Partial<Anim['s']>, level: Anim['level'] = 'expressivo', speed = 1): Anim => ({ s: { ...DEFAULT_ANIM.s, ...s }, level, speed, reduced: false });
 
-/** Combinações prontas: aplicam interface, fundo, animações e Zolack de uma vez. */
 export const PRESETS: Preset[] = [
   {
     id: 'foco', name: 'Foco no estudo', recommended: true,

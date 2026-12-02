@@ -8,7 +8,6 @@ const BASE = import.meta.env.BASE_URL;
 const SIZE_LABEL: Record<ZolackSize, string> = { sm: 'Ao lado da explicação (dica, erro)', md: 'Cumprimento (Aprender)', lg: 'Comemoração (conclusão, marco)' };
 const sec = (ms: number) => `${(ms / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} s`;
 
-/** Celular de 390 px em tamanho real (sem escala), para ver o gesto inteiro e os controles. */
 function Phone({ title, children }: { title: string; children: ReactNode }) {
   return (
     <figure className="zg-phone">
@@ -18,10 +17,6 @@ function Phone({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/**
- * Aba Zolack: os cinco GIFs originais, os tamanhos de cada momento, a comparação com o tamanho original e a escolha
- * do GIF de cada momento. Tudo aqui é exibido em px reais (as prévias em moldura do Estúdio são reduzidas para caber).
- */
 export function ZolackGifs({ z, setZ, original, setOriginal, still, setStill }: {
   z: ZConfig; setZ: (c: ZConfig) => void; original: boolean; setOriginal: (v: boolean) => void; still: boolean; setStill: (v: boolean) => void;
 }) {

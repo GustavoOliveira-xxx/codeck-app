@@ -1,10 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
 
-/**
- * Catálogo de animações do lab. Cada evento tem vários estilos, escolhidos de forma independente, mais uma
- * intensidade e uma velocidade globais. O movimento reduzido troca todos os estilos por versões paradas que
- * preservam o significado por texto, ícone e estado do controle.
- */
 export type AnimEvent = 'press' | 'select' | 'correct' | 'wrong' | 'hint' | 'progress' | 'xp' | 'streak' | 'celebrate' | 'transition' | 'enter' | 'mascot';
 export type Level = 'suave' | 'expressivo' | 'exagerado';
 export type Anim = { s: Record<AnimEvent, string>; level: Level; speed: number; reduced: boolean };
@@ -121,12 +116,10 @@ export function decodeAnim(v: string | null): Anim | null {
   return { s, level, speed, reduced: rest.includes('m') };
 }
 
-/** Atributos que a raiz da prévia recebe: cada evento vira data-a-<evento>; intensidade e velocidade viram variáveis. */
 export function animAttrs(a: Anim): Record<string, string> & { style: CSSProperties } {
   const out: Record<string, any> = {};
   for (const e of EVENTS) out[`data-a-${e}`] = a.reduced ? 'reduzido' : a.s[e];
   out['data-level'] = a.reduced ? 'reduzido' : a.level;
-  // Compatibilidade com os seletores do lab 2 (data-press, data-correct, data-wrong, data-celebrate).
   const legacy = a.reduced ? 'reduzido' : a.level === 'exagerado' ? 'exagerado' : 'expressivo';
   out['data-press'] = legacy; out['data-correct'] = legacy; out['data-wrong'] = legacy; out['data-celebrate'] = legacy;
   out.style = { '--amp': String(a.reduced ? 0 : AMP[a.level]), '--spd': String(a.speed) } as CSSProperties;
@@ -135,12 +128,10 @@ export function animAttrs(a: Anim): Record<string, string> & { style: CSSPropert
 
 export const AnimContext = createContext<Anim>(DEFAULT_ANIM);
 export const useAnim = () => useContext(AnimContext);
-/** Atalho: estilo efetivo de um evento ('reduzido' quando o movimento reduzido está ligado). */
 export function useStyle(e: AnimEvent) {
   const a = useAnim();
   return a.reduced ? 'reduzido' : a.s[e];
 }
-/** Compatibilidade com o lab 2: níveis antigos por evento. */
 export function useMix() {
   const a = useAnim();
   const l = a.reduced ? 'reduzido' : a.level === 'exagerado' ? 'exagerado' : 'expressivo';
@@ -152,7 +143,6 @@ export function prefersReducedMotion() {
   return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** Reinicia uma animação CSS no elemento (remove a classe, força o reflow e devolve). */
 export function replay(el: Element | null, cls: string) {
   if (!el) return;
   el.classList.remove(cls);
@@ -160,12 +150,8 @@ export function replay(el: Element | null, cls: string) {
   el.classList.add(cls);
 }
 
-type PressProps = ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'primary' | 'ok' | 'bad' | 'gold' | 'quiet'; wide?: boolean; children: ReactNode; /** Muda para reproduzir um aperto (botões de repetir do lab). */ demoPress?: number };
+type PressProps = ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'primary' | 'ok' | 'bad' | 'gold' | 'quiet'; wide?: boolean; children: ReactNode;  demoPress?: number };
 
-/**
- * Botão com base espessa. Ao apertar (toque, mouse ou teclado) a face desce e a sombra encurta; ao soltar volta com
- * impulso. O estado apertado é o mesmo para os três meios de entrada, inclusive Espaço e Enter.
- */
 export function PressButton({ tone = 'primary', wide, className = '', children, demoPress, onPointerDown, onPointerUp, onPointerLeave, onPointerCancel, onKeyDown, onKeyUp, onBlur, ...rest }: PressProps) {
   const ref = useRef<HTMLButtonElement>(null);
   const [down, setDown] = useState(false);
@@ -201,7 +187,6 @@ export function PressButton({ tone = 'primary', wide, className = '', children, 
   );
 }
 
-/** Explosão de partículas roxas e douradas. */
 export function Burst({ count = 22, spread = 1 }: { count?: number; spread?: number }) {
   const a = useAnim();
   if (a.reduced) return null;
@@ -220,7 +205,6 @@ export function Burst({ count = 22, spread = 1 }: { count?: number; spread?: num
   );
 }
 
-/** Número que troca com rolagem vertical quando muda (contador da ofensiva). */
 export function RollingNumber({ value, className = '' }: { value: number; className?: string }) {
   const [shown, setShown] = useState(value);
   const [prev, setPrev] = useState<number | null>(null);
@@ -230,7 +214,7 @@ export function RollingNumber({ value, className = '' }: { value: number; classN
     setPrev(shown);
     setShown(value);
     setN((x) => x + 1);
-  }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [value]);
   return (
     <span className={`roll ${className}`}>
       {prev !== null && <span key={`o${n}`} className="roll-old" aria-hidden="true">{prev}</span>}
@@ -239,7 +223,6 @@ export function RollingNumber({ value, className = '' }: { value: number; classN
   );
 }
 
-/** Contador mecânico: cada dígito gira até o novo valor. */
 export function Odometer({ value }: { value: number }) {
   const digits = String(value).split('');
   return (
@@ -253,7 +236,6 @@ export function Odometer({ value }: { value: number }) {
   );
 }
 
-/** Número que conta de 0 (ou do valor anterior) até o alvo. */
 export function CountUp({ to, from = 0, ms = 700, run = true }: { to: number; from?: number; ms?: number; run?: boolean }) {
   const a = useAnim();
   const [v, setV] = useState(a.reduced || !run ? to : from);
@@ -268,11 +250,10 @@ export function CountUp({ to, from = 0, ms = 700, run = true }: { to: number; fr
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [to, run]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [to, run]);
   return <>{v}</>;
 }
 
-/** Texto que aparece letra a letra (estilo digitação). */
 export function Typewriter({ text, cps = 60, run = true }: { text: string; cps?: number; run?: boolean }) {
   const a = useAnim();
   const [n, setN] = useState(a.reduced || !run ? text.length : 0);
@@ -281,7 +262,7 @@ export function Typewriter({ text, cps = 60, run = true }: { text: string; cps?:
     setN(0);
     const id = setInterval(() => setN((x) => { if (x >= text.length) { clearInterval(id); return x; } return x + 2; }), 1000 / (cps * a.speed) * 2);
     return () => clearInterval(id);
-  }, [text, run]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [text, run]);
   return (
     <span className="tw">
       <span className="sr-only">{text}</span>

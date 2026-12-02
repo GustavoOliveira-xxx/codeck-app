@@ -1,4 +1,3 @@
-# Imagem do executor para C#: compila com o Roslyn (csc) direto, sem MSBuild nem rede.
 FROM mcr.microsoft.com/dotnet/sdk:8.0-alpine
 ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 RUN REF=$(ls -d /usr/share/dotnet/packs/Microsoft.NETCore.App.Ref/8.*/ref/net8.0 | tail -1) \

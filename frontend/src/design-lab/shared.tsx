@@ -4,7 +4,6 @@ import { ZOLACK_GIFS, zolackSrc, type ZolackMove } from '../lib/zolack';
 
 export { Markdown };
 
-/** Separa comentários de fim de linha do exemplo em anotações numeradas (código anotado). */
 export function annotate(code: string) {
   const notes: { n: number; text: string }[] = [];
   const lines = code.split('\n').map((l) => {
@@ -24,7 +23,6 @@ export const analogyBlock = () => LESSON.content.find((b: any) => b.type === 'an
 
 export function Text({ body }: { body: any }) { return <Markdown text={pt(body)} />; }
 
-/** Zolack com um dos cinco GIFs originais; quadro parado do próprio GIF quando o sistema pede menos movimento. */
 export function ZolackGif({ move, alt, className, width }: { move: ZolackMove; alt: string; className?: string; width: number }) {
   const g = ZOLACK_GIFS[move];
   const base = import.meta.env.BASE_URL;
@@ -36,11 +34,9 @@ export function ZolackGif({ move, alt, className, width }: { move: ZolackMove; a
   );
 }
 
-/** Resumo de uma linha do resultado, usado na tela Aprender ("onde parei"). */
 export const LAST_RESULT = 'Última conferência: 2 de 3 testes. Na volta i = 15 saiu "Fizz" no lugar de "FizzBuzz".';
 export const LAST_SEEN = 'ontem, 21:40';
 
-/** Rola até o elemento dentro da moldura do dispositivo (ou da janela, no modo tela cheia), sem mover a página do lab. */
 export function scrollWithin(el: HTMLElement | null, offset = 8) {
   if (!el) return;
   const vp = el.closest('.dl-viewport:not(.dl-viewport-full)') as HTMLElement | null;
@@ -49,7 +45,6 @@ export function scrollWithin(el: HTMLElement | null, offset = 8) {
   vp.scrollTop += (el.getBoundingClientRect().top - vp.getBoundingClientRect().top) / scale - offset;
 }
 
-/** Largura útil da proposta (moldura ou janela), para decisões de layout feitas em script. */
 export function containerWidth(el: HTMLElement | null) {
   const vp = el?.closest('.dl-viewport') as HTMLElement | null;
   return vp ? vp.clientWidth : window.innerWidth;

@@ -1,4 +1,3 @@
-// Cliente HTTP da API (mesma origem). Envia o token CSRF (double-submit) em métodos que alteram estado.
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string, public details: string[] = []) {
     super(message);

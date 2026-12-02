@@ -1,8 +1,3 @@
--- CodeCK: as mesmas conferências de 03_conferencia_postgres.sql, na origem (TiDB/MySQL), somente leitura.
--- Troque o e-mail abaixo (não faça commit do arquivo com um e-mail real) e rode com a conta de leitura:
---   mysql --ssl-mode=VERIFY_IDENTITY --ssl-ca=infrastructure/certificates/isrgrootx1.pem \
---         -h "$TIDB_HOST" -P 4000 -u "$TIDB_USER" -p "$TIDB_DATABASE" < 03_conferencia_tidb.sql
--- Os resultados de cada bloco precisam ser idênticos aos do Neon.
 SET @email = 'troque-pelo-seu-email@exemplo.com';
 SET time_zone = '+00:00';
 

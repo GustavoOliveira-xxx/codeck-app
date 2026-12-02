@@ -53,7 +53,7 @@ function Setup({ mode }: { mode: 'train' | 'review' | 'debug' }) {
       setError(isOfflineError(e) ? t('err.network') : t('common.error'));
     }
   };
-  useEffect(() => { if (mode === 'review') start(); }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (mode === 'review') start(); }, [mode]);
   if (session) return <Runner session={session} onDone={() => setSession(null)} />;
   return (
     <div className="card">

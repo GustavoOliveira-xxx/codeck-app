@@ -11,7 +11,6 @@ import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Mesmos casos usados pelo frontend (src/lib/grading.test.ts): correção online e chave offline concordam. */
 class GradingParityTest {
     @Test
     void casosCompartilhados() throws Exception {

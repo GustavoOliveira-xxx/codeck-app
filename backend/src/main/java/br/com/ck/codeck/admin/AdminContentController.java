@@ -19,11 +19,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Autoria: importação JSON (automatizável), edição visual (o editor envia o documento completo), validação com erros
- * acionáveis, prévia no formato do estudante e publicação. Editor cria, valida e pré-visualiza; publicar e arquivar
- * exige administrador.
- */
 @RestController
 @RequestMapping("/api/admin/content")
 @RequireRole({Role.EDITOR, Role.ADMIN})

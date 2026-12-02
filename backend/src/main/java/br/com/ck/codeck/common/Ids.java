@@ -16,7 +16,6 @@ public final class Ids {
 
     public static String uuid() { return UUID.randomUUID().toString(); }
 
-    /** Token aleatório de 256 bits, seguro para URL. */
     public static String token() {
         byte[] b = new byte[32];
         RANDOM.nextBytes(b);
@@ -29,7 +28,6 @@ public final class Ids {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(b);
     }
 
-    /** Código legível para verificação (ex.: CK-7KQ2-M9XA-4TPE). */
     public static String verificationCode() {
         StringBuilder sb = new StringBuilder("CK");
         for (int g = 0; g < 3; g++) {

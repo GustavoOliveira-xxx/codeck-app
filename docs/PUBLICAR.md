@@ -12,7 +12,7 @@ Só o dono das contas pode fazer estes passos: eles exigem login nos seus servi�
    - `CODECK_DB_HOST`, `CODECK_DB_USER`, `CODECK_DB_PASSWORD`, `CODECK_DB_NAME`: estão no console do TiDB Cloud, em **Connect**, com a opção General.
    - `BACKUP_PASSPHRASE`: uma frase longa só sua. O backup sobe cifrado com ela, porque o repositório é público. Guarde a frase.
    - `CODECK_TEST_PASSWORD`: uma senha qualquer para a conta de teste da verificação. Ela não precisa ser lembrada.
-2. Dispare o backup. Edite o arquivo `ops/tidb-cloud-check.json` na branch `claude/beautiful-knuth-i2x82s` pelo próprio site do GitHub: troque a nota ou só salve o arquivo com `"etapa": "backup"`.
+2. Dispare o backup. Edite o arquivo `ops/tidb-cloud-check.json` na branch `main` pelo próprio site do GitHub: troque a nota ou só salve o arquivo com `"etapa": "backup"`.
 3. Em **Actions > TiDB Cloud: backup e persistência**, aguarde o verde. O arquivo `backup-tidb-cifrado` fica disponível por 30 dias.
    - Para abrir o backup: `gpg -d codeck-backup-....jsonl.gz.gpg > backup.jsonl.gz`.
    - Para testar a restauração num banco novo, que nunca sobrescreve o atual: `python3 scripts/backup_db.py restore backup.jsonl.gz codeck_restaurado`.
@@ -22,7 +22,7 @@ O TiDB Cloud também guarda backups automáticos do lado dele. Esta cópia é a 
 ### 2. Criar o serviço no Render (gratuito, sem cartão)
 
 1. Entre em [render.com](https://render.com) com a sua conta do GitHub. Autorize o Render a ler o repositório `codeck-app`.
-2. Clique em **New > Blueprint** e escolha o repositório. O Render lê o arquivo `render.yaml` e propõe o serviço `codeck` no plano **Free**, na branch `claude/beautiful-knuth-i2x82s`.
+2. Clique em **New > Blueprint** e escolha o repositório. O Render lê o arquivo `render.yaml` e propõe o serviço `codeck` no plano **Free**, na branch `main`.
 3. Ele pede os valores marcados como secretos. Preencha com os mesmos dados do TiDB Cloud: `CODECK_DB_HOST`, `CODECK_DB_NAME`, `CODECK_DB_USER` e `CODECK_DB_PASSWORD`. Os outros valores já vêm no blueprint, inclusive os segredos internos, que o Render gera sozinho.
 4. Clique em **Apply** e espere o primeiro deploy. Ele constrói a imagem, o que leva alguns minutos, e roda as migrações.
    - As migrações só criam tabelas e colunas novas e preservam o progresso existente.

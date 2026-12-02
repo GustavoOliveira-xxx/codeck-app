@@ -10,7 +10,6 @@
 .EXAMPLE
   .\backend\iniciar-tidb.ps1 -Port 18085
   .\backend\iniciar-tidb.ps1 -Configurar
-#>
 param(
   [int]$Port = 8080,
   [switch]$Configurar

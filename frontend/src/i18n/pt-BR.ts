@@ -158,7 +158,6 @@ export const ptBR = {
   'streak.shieldTitle': 'Proteção usada',
   'streak.shieldText': 'Ontem ficou sem estudo, mas uma proteção cobriu o dia. Restam {n} de 2.',
   'lesson.fixHere': 'Corrija aqui',
-  'lesson.stamp': 'CORRETO',
   'lesson.readingMark': 'Você parou aqui',
   'lesson.readingMarkText': 'exercício {n} de {total}',
   'lesson.contents': 'Sumário',
@@ -169,5 +168,6 @@ export const ptBR = {
   'lesson.xpToday': 'XP desta aula',
   'learn.continueReading': 'Continue a leitura',
   'learn.continueLesson': 'Continuar aula',
+  'learn.unit': 'Unidade {n}', 'learn.guide': 'Guia', 'learn.path': 'Trilha da unidade', 'learn.continue': 'Continuar',
 } as const;
 export type MessageKey = keyof typeof ptBR;

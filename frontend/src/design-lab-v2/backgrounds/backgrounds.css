@@ -1,4 +1,3 @@
-/* Fundos animados do lab 2. O conteúdo fica por cima (z-index maior que 0). */
 .abg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; display: block; }
 .abg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity 600ms ease; }
 .abg-flash { position: absolute; inset: 0; display: block; opacity: 0; background: var(--abg-flash, #ffd36a); }

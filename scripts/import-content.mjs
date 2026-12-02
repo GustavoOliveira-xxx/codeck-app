@@ -1,7 +1,4 @@
 #!/usr/bin/env node
-// Importação automatizável de conteúdo pela API (mesmo contrato da carga inicial e da tela de administração).
-// Uso: CODECK_API=http://127.0.0.1:8080 CODECK_EMAIL=editor@... CODECK_PASSWORD=... node scripts/import-content.mjs content/courses/java.json [--publish]
-// O fluxo é rascunho -> validação -> (prévia na administração) -> publicação; --publish exige papel ADMIN.
 import { readFileSync } from 'node:fs';
 
 const api = process.env.CODECK_API || 'http://127.0.0.1:8080';

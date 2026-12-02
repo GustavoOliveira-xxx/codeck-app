@@ -51,7 +51,6 @@ class ProgressAndSyncTest extends IntegrationTest {
         assertThat(done.path("lesson").path("newlyCompleted").asBoolean()).isTrue();
         assertThat(done.path("xpAwarded").asInt()).isEqualTo(15);
         assertThat(done.path("totalXp").asInt()).isEqualTo(15);
-        // Refazer a aula inteira: continua concluída e não concede XP de novo.
         JsonNode redo = completeLesson(c, lesson);
         assertThat(redo.path("lesson").path("completed").asBoolean()).isTrue();
         assertThat(redo.path("xpAwarded").asInt()).isZero();
@@ -96,7 +95,6 @@ class ProgressAndSyncTest extends IntegrationTest {
         for (JsonNode ex : challenge.path("exercises")) last = attempt(c, chId, ex, Answers.correct(ex), ev(), s2).json();
         assertThat(last.path("lesson").path("passed").asBoolean()).isTrue();
         assertThat(last.path("xpAwarded").asInt()).isEqualTo(25);
-        // Módulo liberado: a terceira aula do módulo 1 e a primeira do módulo 2 deixam de estar bloqueadas.
         assertThat(c.get("/api/lessons/" + LESSONS.get(2).path("id").asText()).status()).isEqualTo(200);
         String m2first = HTML.path("modules").get(1).path("units").get(0).path("lessons").get(0).path("id").asText();
         assertThat(c.get("/api/lessons/" + m2first).status()).isEqualTo(200);
@@ -109,19 +107,16 @@ class ProgressAndSyncTest extends IntegrationTest {
         assertThat(attempt(anon, "html-estrutura", ex, Answers.correct(ex), ev(), null).status()).isEqualTo(200);
         String anonId = anon.cookie("codeck_learner");
         assertThat(anonId).isNotBlank();
-        // Cadastro no mesmo navegador adota o progresso.
         String email = uniqueEmail();
         assertThat(anon.post("/api/auth/register", registration(email)).status()).isEqualTo(202);
         anon.post("/api/auth/verify-email", Map.of("token", lastToken(email)));
         assertThat(anon.get("/api/lessons/html-estrutura").json().path("solvedExercises").toString()).contains(ex.path("id").asText());
-        // Outra conta apresentando o mesmo cookie não recebe nada.
         Client other = client();
         other.setCookie("codeck_learner", anonId);
         String email2 = uniqueEmail();
         other.post("/api/auth/register", registration(email2));
         other.post("/api/auth/verify-email", Map.of("token", lastToken(email2)));
         assertThat(other.get("/api/lessons/html-estrutura").json().path("solvedExercises").size()).isZero();
-        // O cookie adotado também não volta a funcionar como visitante.
         Client reuse = client();
         reuse.setCookie("codeck_learner", anonId);
         assertThat(reuse.get("/api/lessons/html-estrutura").json().path("solvedExercises").size()).isZero();
@@ -149,7 +144,6 @@ class ProgressAndSyncTest extends IntegrationTest {
         JsonNode r1 = phone.post("/api/sync", Map.of("accountId", accountId, "events", reversed)).json();
         assertThat(r1.path("results").size()).isEqualTo(events.size());
         r1.path("results").forEach(r -> assertThat(r.path("ok").asBoolean()).isTrue());
-        // Reenvio pelo outro dispositivo e duplicatas no mesmo lote.
         List<Map<String, Object>> dup = new ArrayList<>(events);
         dup.addAll(events);
         JsonNode r2 = laptop.post("/api/sync", Map.of("accountId", accountId, "events", dup)).json();
@@ -160,7 +154,6 @@ class ProgressAndSyncTest extends IntegrationTest {
         assertThat(attempts).isEqualTo(events.size());
         int days = db.sql("SELECT COUNT(*) FROM activity_days a JOIN users u ON u.learner_id = a.learner_id WHERE u.id = ?").param(accountId).query(Integer.class).single();
         assertThat(days).isEqualTo(1);
-        // Fila associada à conta certa: outra conta não pode sincronizar com este accountId.
         Client intruder = signedUp(uniqueEmail());
         assertThat(intruder.post("/api/sync", Map.of("accountId", accountId, "events", events)).status()).isEqualTo(403);
     }
@@ -176,9 +169,7 @@ class ProgressAndSyncTest extends IntegrationTest {
         assertThat(a.path("type").asText()).isEqualTo("lesson");
         assertThat(a.path("reason").asText()).isEqualTo("in_progress");
         completeLesson(c, LESSONS.get(0));
-        // Erro corrigido na própria aula agenda revisão para o dia seguinte; por enquanto, próxima aula.
         assertThat(c.get("/api/recommendation").json().path("reason").asText()).isEqualTo("next");
-        // Quando a revisão vence, ela passa à frente da próxima aula (a conclusão é preservada).
         db.sql("UPDATE review_items SET due_at = TIMESTAMP '2020-01-01 00:00:00'").update();
         JsonNode rec = c.get("/api/recommendation").json();
         assertThat(rec.path("type").asText()).isEqualTo("review");
@@ -235,7 +226,6 @@ class ProgressAndSyncTest extends IntegrationTest {
         }
         assertThat(codeEx).isNotNull();
         Client c = signedUp(uniqueEmail());
-        // Libera a aula (desafio do módulo dela é aprovado) para não depender da ordem.
         JsonNode r = attemptIgnoringLock(c, java, lessonId, codeEx);
         assertThat(r.path("status").asText()).isEqualTo("EXEC_UNAVAILABLE");
         assertThat(r.path("alternative").path("id").asText()).isEqualTo(codeEx.path("alternative").path("id").asText());

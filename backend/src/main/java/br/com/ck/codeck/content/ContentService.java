@@ -24,11 +24,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Catálogo versionado. Fluxo: rascunho (DRAFT) → validação (VALIDATED) → prévia → publicação (PUBLISHED).
- * Versões publicadas são imutáveis e continuam carregáveis para corrigir tentativas antigas (SUPERSEDED).
- * A publicação é independente do build: o índice em memória é recarregado na hora e conferido a cada minuto.
- */
 @Service
 public class ContentService {
     private static final Logger log = LoggerFactory.getLogger(ContentService.class);
@@ -50,8 +45,6 @@ public class ContentService {
     public record VersionInfo(String contentId, int version, String status, String checksum, List<String> errors, String source,
                               Instant createdAt, Instant publishedAt) {}
 
-    // ---------------- leitura publicada ----------------
-
     @Scheduled(fixedDelay = 60_000, initialDelay = 60_000)
     public void refresh() {
         Map<String, Integer> pub = new HashMap<>();
@@ -68,7 +61,6 @@ public class ContentService {
         kindById = Map.copyOf(kinds);
     }
 
-    /** Cursos ativos (não arquivados) com versão publicada, na ordem do catálogo. */
     public List<CourseIndex> publishedCourses() {
         List<CourseIndex> out = new ArrayList<>();
         for (String id : catalogOrder()) {
@@ -95,7 +87,6 @@ public class ContentService {
 
     public boolean archived(String id) { return "ARCHIVED".equals(statusById.get(id)); }
 
-    /** Curso publicado e ativo (para estudo). Cursos arquivados saem do catálogo, mas o histórico permanece. */
     public CourseIndex requireActiveCourse(String id) {
         return publishedCourse(id).filter(c -> !archived(id)).orElseThrow(() -> ApiException.notFound("Curso"));
     }
@@ -116,7 +107,6 @@ public class ContentService {
 
     public Optional<Integer> publishedVersion(String id) { return Optional.ofNullable(published.get(id)); }
 
-    /** Carrega (com cache) qualquer versão já criada; usado também para corrigir eventos antigos. */
     public CourseIndex version(String id, int version) {
         return versionCache.computeIfAbsent(id + "@" + version, k -> new CourseIndex(loadDocument(id, version)));
     }
@@ -137,11 +127,8 @@ public class ContentService {
         return out;
     }
 
-    // ---------------- autoria ----------------
-
     public record ImportResult(String contentId, int version, String status, boolean created, List<String> errors) {}
 
-    /** Importa um documento como rascunho. Mesmo conteúdo reimportado é idempotente; versão publicada não pode ser alterada. */
     @Transactional
     public ImportResult importDraft(JsonNode doc, String source, String userId) {
         String kind = ContentValidator.kindOf(doc);

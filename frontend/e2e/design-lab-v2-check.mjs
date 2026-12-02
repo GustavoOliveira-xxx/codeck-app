@@ -1,8 +1,3 @@
-// Verifica o laboratório de design (estúdio com abas): fluxo completo nas seis interfaces (retomar, errar, dica,
-// tentar de novo, acertar, ofensiva), botões com toque, mouse e teclado, código consertado no acerto, combinações
-// prontas, galeria de animações, aba Zolack (só os cinco GIFs originais, tamanho original), cenários da ofensiva,
-// movimento reduzido (quadro parado do próprio GIF) e axe (WCAG 2.1 AA).
-// Uso: BASE_URL=http://127.0.0.1:4181/ node e2e/design-lab-v2-check.mjs  (ou o Vite: .../design-lab-v2.html)
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -14,7 +9,6 @@ const ok = (m) => console.log('✓ ' + m);
 const bad = (m) => { failures++; console.log('✗ ' + m); };
 const url = (hash) => `${BASE}?r=${Math.random().toString(36).slice(2)}#${hash}`;
 const ALL_GIF = 'z=1111101';
-// O Zolack só pode vir dos cinco GIFs originais (ou do quadro parado extraído deles).
 async function onlyGifs(page, label) {
   const srcs = await page.evaluate(() => [...document.querySelectorAll('.zgif img, .zolack img')].map((i) => i.currentSrc || i.src));
   const wrong = srcs.filter((s) => !/\/zolack\/(acenar|pensar|comemorar|repouso|carinho)(\.gif|-parado\.png)$/.test(new URL(s).pathname));
@@ -64,7 +58,6 @@ for (const [id, vp] of RUNS) {
     await page.getByRole('button', { name: 'Continuar', exact: true }).click();
     await page.getByText('Aula concluída').first().waitFor();
     await page.getByText('Dia garantido. 19 dias seguidos.').waitFor({ timeout: 6000 });
-    // Volta para Aprender: o contador da ofensiva já mostra o novo total e o dia garantido.
     await page.getByRole('button', { name: 'Continuar', exact: true }).click();
     await page.waitForFunction(() => [...document.querySelectorAll('button[aria-label^="Ofensiva: "]')].some((b) => b.getAttribute('aria-label').startsWith('Ofensiva: 19 dias. Hoje garantido')), null, { timeout: 6000 });
     ok(`${tag}: retomar, errar, olhar na parte corrigível, dica, tentar de novo, acertar, código consertado e ofensiva 18 → 19 na conclusão`);
@@ -77,7 +70,6 @@ for (const [id, vp] of RUNS) {
   await ctx.close();
 }
 
-// Acerto: o código aparece corrigido e o GIF do acerto fica ao lado da explicação, com o botão à vista.
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-BR' });
   const page = await ctx.newPage();
@@ -93,7 +85,6 @@ for (const [id, vp] of RUNS) {
   await ctx.close();
 }
 
-// Estúdio, combinações, galeria, teatro e ofensiva na página do lab.
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'pt-BR' });
   const page = await ctx.newPage();
@@ -161,7 +152,6 @@ for (const [id, vp] of RUNS) {
   await ctx.close();
 }
 
-// Movimento reduzido do sistema.
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', locale: 'pt-BR' });
   const page = await ctx.newPage();
@@ -173,7 +163,6 @@ for (const [id, vp] of RUNS) {
   await ctx.close();
 }
 
-// axe nas telas principais de cada interface.
 for (const id of ['manual', 'bancada', 'oficina', 'trilha', 'terminal', 'arcade']) {
   for (const m of ['home', 'error', 'done']) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-BR', reducedMotion: 'reduce' });

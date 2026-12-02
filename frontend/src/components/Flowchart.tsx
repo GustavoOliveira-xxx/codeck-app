@@ -4,7 +4,6 @@ import { useI18n } from '../i18n';
 export type FlowNode = { id: string; kind: string; label: LocText; slot?: boolean };
 export type FlowEdge = { from: string; to: string; label?: LocText };
 
-/** Fluxograma acessível: nós em ordem com setas e lista textual das ligações. */
 export function Flowchart({ nodes, edges, slotText, caption }: { nodes: FlowNode[]; edges: FlowEdge[]; slotText?: (id: string) => string | undefined; caption?: string }) {
   const { lang, t } = useI18n();
   const label = (n: FlowNode) => (n.slot ? slotText?.(n.id) || `[ ${t('ex.slot')} ]` : pick(n.label, lang));

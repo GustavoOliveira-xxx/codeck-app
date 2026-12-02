@@ -1,12 +1,6 @@
 import { useEffect, useRef } from 'react';
 import './backgrounds.css';
 
-/**
- * Fundos animados do laboratório de design 2. Todos usam temas de programação e as cores do CodeCK lidas das
- * variáveis CSS do elemento (a paleta pode mudar em tempo real). Um único motor em canvas desenha a cena escolhida
- * e os efeitos de resposta (acerto, erro, comemoração, ofensiva), pausa fora da tela ou com a aba escondida e,
- * com movimento reduzido, desenha um quadro estático e troca os efeitos por um leve clarão de cor.
- */
 export type BgKind = 'nenhum' | 'codigo' | 'constelacao' | 'grade' | 'aurora' | 'simbolos' | 'circuito' | 'galaxia' | 'binario';
 export type BgIntensity = 'suave' | 'medio' | 'intenso';
 export type BgPulse = { kind: 'press' | 'select' | 'correct' | 'wrong' | 'hint' | 'celebrate' | 'streak'; n: number };
@@ -22,8 +16,6 @@ export const BACKGROUNDS: { id: BgKind; label: string; detail: string }[] = [
   { id: 'galaxia', label: 'Galáxia', detail: 'Estrelas em camadas com paralaxe e estrelas cadentes de vez em quando.' },
   { id: 'binario', label: 'Fluxo binário', detail: 'Zeros e uns correm em faixas, com pacotes dourados de dados.' },
 ];
-
-/* ---------- cores ---------- */
 
 type RGB = [number, number, number];
 type Pal = { violet: RGB; violetHi: RGB; gold: RGB; goldTx: RGB; ok: RGB; bad: RGB; bg0: RGB };
@@ -60,12 +52,9 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const MONO = "'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace";
 const ROUND = "'Nunito', system-ui, sans-serif";
 
-/* ---------- cenas ---------- */
-
 type Env = { w: number; h: number; dpr: number; density: number; scale: number; pal: Pal };
 type Scene = {
   init(env: Env): void;
-  /** dt e t já vêm multiplicados pela velocidade atual. */
   frame(g: CanvasRenderingContext2D, env: Env, dt: number, t: number): void;
   palette?(env: Env): void;
 };
@@ -132,7 +121,6 @@ function constellation(): Scene {
         if (p.x < -10) p.x = w + 10; else if (p.x > w + 10) p.x = -10;
         if (p.y < -10) p.y = h + 10; else if (p.y > h + 10) p.y = -10;
       }
-      // Ligações agrupadas em 4 faixas de opacidade: um stroke por faixa.
       const buckets: number[][] = [[], [], [], []];
       const D2 = D * D;
       for (let i = 0; i < nodes.length; i++) {
@@ -177,12 +165,11 @@ function constellation(): Scene {
 function neonGrid(): Scene {
   let offset = 0;
   return {
-    init() { /* sem estado além do deslocamento */ },
+    init() {  },
     frame(g, env, dt) {
       const { pal, w, h } = env;
       const hz = h * 0.44, cx = w / 2;
       offset += dt * 0.55;
-      // Sol listrado no horizonte.
       const R = Math.min(w, h) * 0.17;
       const sun = g.createLinearGradient(0, hz - R, 0, hz);
       sun.addColorStop(0, rgba(pal.goldTx, 0.55));
@@ -195,7 +182,6 @@ function neonGrid(): Scene {
         g.fillRect(cx - R, yy - th / 2, R * 2, th);
       }
       g.globalCompositeOperation = 'source-over';
-      // Brilho do horizonte.
       const glow = g.createLinearGradient(0, hz - h * 0.3, 0, hz + 4);
       glow.addColorStop(0, rgba(pal.violet, 0));
       glow.addColorStop(0.75, rgba(pal.violet, 0.18));
@@ -205,7 +191,6 @@ function neonGrid(): Scene {
       g.strokeStyle = rgba(pal.goldTx, 0.8);
       g.lineWidth = 1.5;
       g.beginPath(); g.moveTo(0, hz); g.lineTo(w, hz); g.stroke();
-      // Chão: linhas que convergem e linhas que avançam.
       const floor = h - hz;
       const n = Math.round(6 + env.density * 8);
       const spacing = w / n;
@@ -224,7 +209,6 @@ function neonGrid(): Scene {
         g.lineWidth = z < 1.6 ? 1.6 : 1;
         g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
       }
-      // Névoa perto do horizonte, na cor do fundo.
       const fog = g.createLinearGradient(0, hz, 0, hz + floor * 0.35);
       fog.addColorStop(0, rgba(pal.bg0, 0.9));
       fog.addColorStop(1, rgba(pal.bg0, 0));
@@ -259,7 +243,6 @@ function aurora(): Scene {
         g.fillRect(x - b.r, y - b.r, b.r * 2, b.r * 2);
       }
       g.globalCompositeOperation = 'source-over';
-      // Duas fitas finas, como ondas de sinal.
       for (let k = 0; k < 2; k++) {
         g.strokeStyle = rgba(k ? pal.goldTx : pal.violetHi, 0.1);
         g.lineWidth = (k ? 26 : 40) * env.scale;
@@ -307,7 +290,6 @@ function symbols(): Scene {
         g.translate(x, it.y);
         g.rotate(it.rot);
         g.font = `900 ${it.size | 0}px ${ROUND}`;
-        // Sombra deslocada para dar volume, como nas ilustrações planas com profundidade.
         g.fillStyle = rgba(mix(col, pal.bg0, 0.55), it.a * 0.9);
         g.fillText(it.glyph, 0, it.size * 0.08);
         g.strokeStyle = rgba(col, it.a * 0.55);
@@ -398,7 +380,6 @@ function circuit(): Scene {
         q.s += q.v * dt * env.scale;
         if (q.s > q.p.len + 30) { q.p = pick(paths); q.s = 0; }
         const col = q.gold ? env.pal.goldTx : env.pal.violetHi;
-        // Rastro em três trechos curtos que seguem as curvas da trilha.
         for (let k = 0; k < 3; k++) {
           const [x0, y0] = at(q.p, q.s - (k + 1) * 10);
           const [x1, y1] = at(q.p, q.s - k * 10);
@@ -435,7 +416,6 @@ function galaxy(): Scene {
     },
     frame(g, env, dt, t) {
       const { pal, w, h } = env;
-      // Nebulosa muito lenta.
       for (let k = 0; k < 2; k++) {
         const x = w * (0.3 + k * 0.4 + Math.sin(t * 0.03 + k * 2) * 0.08), y = h * (0.35 + k * 0.25), r = Math.max(w, h) * 0.45;
         const gr = g.createRadialGradient(x, y, 0, x, y, r);
@@ -540,8 +520,6 @@ const LEVEL: Record<BgIntensity, { density: number; speed: number; alpha: number
   medio: { density: 0.75, speed: 1, alpha: 0.68 },
   intenso: { density: 1, speed: 1.45, alpha: 0.95 },
 };
-
-/* ---------- motor ---------- */
 
 type Wave = { x: number; y: number; c: RGB; age: number; dur: number; max: number; width: number; a: number };
 type Part = { x: number; y: number; vx: number; vy: number; rot: number; vr: number; age: number; life: number; c: RGB; glyph: string | null; size: number };
@@ -757,8 +735,6 @@ function createEngine(root: HTMLElement, canvas: HTMLCanvasElement, flash: HTMLE
   };
 }
 
-/* ---------- componentes ---------- */
-
 type InnerProps = { kind: Exclude<BgKind, 'nenhum'>; intensity: BgIntensity; calm: boolean; pulse?: BgPulse; reduced: boolean; className: string; tag: 'div' | 'span' };
 
 function BgCanvas({ kind, intensity, calm, pulse, reduced, className, tag }: InnerProps) {
@@ -784,7 +760,7 @@ function BgCanvas({ kind, intensity, calm, pulse, reduced, className, tag }: Inn
     if (!pulse || pulse.n === lastPulse.current) return;
     lastPulse.current = pulse.n;
     engine.current?.pulse(pulse.kind);
-  }, [pulse?.n, pulse?.kind]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pulse?.n, pulse?.kind]);
 
   const Tag = tag;
   return (
@@ -795,13 +771,11 @@ function BgCanvas({ kind, intensity, calm, pulse, reduced, className, tag }: Inn
   );
 }
 
-/** Fundo animado absoluto (inset 0, atrás do conteúdo). Coloque o conteúdo por cima com z-index maior. */
 export function AnimatedBackground({ kind, intensity, calm = false, pulse, reduced = false, className = '' }: { kind: BgKind; intensity: BgIntensity; calm?: boolean; pulse?: BgPulse; reduced?: boolean; className?: string }) {
   if (kind === 'nenhum') return null;
   return <BgCanvas kind={kind} intensity={intensity} calm={calm} pulse={pulse} reduced={reduced} className={className} tag="div" />;
 }
 
-/** Miniatura viva para botões de escolha. Pausa sozinha quando sai da tela. */
 export function BackgroundPreview({ kind, label }: { kind: BgKind; label?: string }) {
   return (
     <span className="abg-preview-wrap">

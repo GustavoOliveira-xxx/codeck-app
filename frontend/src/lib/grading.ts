@@ -1,5 +1,3 @@
-// Correção offline por hash: a mesma normalização do backend (Answers.java). O resultado offline é feedback de
-// estudo; o servidor reconcilia com as regras e a versão corretas ao sincronizar.
 export function normText(s: string, caseSensitive: boolean): string {
   const t = (s ?? '').trim().replace(/\s+/g, ' ');
   return caseSensitive ? t : t.toLowerCase();

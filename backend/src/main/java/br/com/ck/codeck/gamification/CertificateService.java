@@ -22,11 +22,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-/**
- * Certificado educacional gratuito: exige curso publicado como completo, atividades obrigatórias concluídas
- * (aulas ou módulos liberados por desafio) e aprovação na avaliação final. A verificação pública mostra
- * somente os campos escolhidos pelo estudante, mais curso, data, versão e natureza da certificação.
- */
 @Service
 public class CertificateService {
     public static final Set<String> OPTIONAL_PUBLIC = Set.of("name", "score");
@@ -87,7 +82,6 @@ public class CertificateService {
                 .param(userId).query().listOfRows();
     }
 
-    /** Verificação pública: só campos mínimos e os escolhidos. */
     public Map<String, Object> verify(String code) {
         Map<String, Object> row = db.sql("SELECT code, course_id, course_version, student_name, score, public_fields, issued_at, revoked_at FROM certificates WHERE code = ?")
                 .param(code == null ? "" : code.trim().toUpperCase()).query().listOfRows().stream().findFirst().orElseThrow(() -> ApiException.notFound("Certificado"));

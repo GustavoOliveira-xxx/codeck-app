@@ -28,7 +28,6 @@ export async function refreshPending() {
   emit({ pending: q.filter((e) => e.status === 'pending').length });
 }
 
-/** Envia a fila da conta em lotes idempotentes; cada evento recebe seu próprio resultado. */
 export async function flush(): Promise<void> {
   if (!account || running) return;
   const acc = account;

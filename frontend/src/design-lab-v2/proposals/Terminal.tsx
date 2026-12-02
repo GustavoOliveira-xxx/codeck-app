@@ -86,7 +86,6 @@ function Home({ demo }: { demo: Demo }) {
   );
 }
 
-/** Saída do validador como linhas de log, coladas ao código. */
 function Log({ demo }: { demo: Demo }) {
   const { state: s } = demo;
   const c = s.check;
@@ -129,7 +128,6 @@ function Lesson({ demo, zolack }: { demo: Demo; zolack: ZFn }) {
   );
 }
 
-/** Terminal: console monoespaçado, comandos como navegação e o validador falando em linhas de log. */
 export function Terminal({ demo, zolack }: { demo: Demo; zolack: ZFn }) {
   const { state: s } = demo;
   return (

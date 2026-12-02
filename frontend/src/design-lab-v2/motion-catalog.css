@@ -1,7 +1,3 @@
-/* Catálogo de animações. Cada evento usa data-a-<evento>="<estilo>" na raiz da prévia (ou da coluna da galeria).
-   --amp (intensidade) escala deslocamentos; --spd (velocidade) divide as durações. 'reduzido' remove deslocamentos. */
-
-/* ===================== Clique ===================== */
 [data-a-press] .pb { --d: calc(4px + 3px * var(--amp, 1)); transition-duration: calc(70ms / var(--spd, 1)); }
 [data-a-press='espesso'] .pb.is-release { animation: pb-release calc(280ms / var(--spd, 1)) cubic-bezier(.25, 1.7, .5, 1); }
 [data-level='exagerado'][data-a-press='espesso'] .pb[data-down] { transform: translateY(var(--d)) scale(1.035, .9); }
@@ -36,7 +32,6 @@
 [data-a-press='nenhum'] .pb, [data-a-press='nenhum'] .pb[data-down] { transform: none; animation: none; transition: filter 80ms; }
 [data-a-press='nenhum'] .pb[data-down] .pb-face { filter: brightness(.82); }
 
-/* ===================== Escolher opção ===================== */
 .fo-opt, .cl-line { position: relative; }
 [data-a-select='levantar'] .fo-opt[data-picked] { transform: translateY(calc(-3px * var(--amp, 1))); box-shadow: 0 calc(3px + 4px * var(--amp, 1)) 0 #0a0710; transition: transform calc(160ms / var(--spd, 1)) cubic-bezier(.2, 1.6, .4, 1), box-shadow calc(160ms / var(--spd, 1)); }
 [data-a-select='levantar'] .cl-line[data-picked] { animation: line-lift calc(260ms / var(--spd, 1)) cubic-bezier(.2, 1.6, .4, 1); }
@@ -56,7 +51,6 @@
 [data-a-select='tecla'] .fo-opt[data-picked], [data-a-select='tecla'] .cl-line[data-picked] { animation: key-tap calc(200ms / var(--spd, 1)) ease-out; }
 @keyframes key-tap { 0% { transform: translateY(0); } 40% { transform: translateY(calc(3px * var(--amp, 1))); box-shadow: none; } 100% { transform: none; } }
 
-/* ===================== Erro: parte corrigível ===================== */
 .gaze { position: relative; }
 .gaze::before { content: ''; position: absolute; inset: -6px; border-radius: 20px; border: 2px solid rgb(245 184 41 / .55); pointer-events: none; }
 [data-a-wrong='balancar'] .gaze { animation: shake-v calc(440ms / var(--spd, 1)) cubic-bezier(.36, .07, .19, .97) 120ms both; }
@@ -98,7 +92,6 @@
 [data-a-wrong='reduzido'] .gaze::after { opacity: 1; border-style: dashed; inset: -6px; border-color: var(--gold); border-width: 3px; }
 [data-a-wrong='reduzido'] .gaze::before { display: none; }
 
-/* ===================== Faixa de resultado (acerto e erro) ===================== */
 .fb { animation: sheet-e calc(340ms / var(--spd, 1)) cubic-bezier(.2, 1.4, .4, 1) both; }
 [data-level='suave'] .fb { animation: fade-up calc(260ms / var(--spd, 1)) ease-out both; }
 [data-level='exagerado'] .fb { animation: sheet-x calc(560ms / var(--spd, 1)) cubic-bezier(.2, 1.6, .35, 1) both; }
@@ -126,7 +119,6 @@
 .tw-caret { display: inline-block; width: .55em; height: 1em; margin-left: 1px; vertical-align: -2px; background: currentColor; animation: caret 600ms steps(2) infinite; }
 @keyframes caret { 50% { opacity: 0; } }
 
-/* ===================== Dica ===================== */
 [data-a-hint='lampada'] .hint .hint-k svg { animation: bulb calc(900ms / var(--spd, 1)) steps(1) both; }
 [data-a-hint='lampada'] .hint { animation: hint-glow calc(900ms / var(--spd, 1)) ease-out both; }
 @keyframes bulb { 0%, 20%, 40% { opacity: .2; } 10%, 30%, 60%, 100% { opacity: 1; filter: drop-shadow(0 0 6px var(--gold)); } }
@@ -138,7 +130,6 @@
 @keyframes hint-scan { 0% { top: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
 [data-a-hint='digitacao'] .hint { animation: fade-up calc(240ms / var(--spd, 1)) ease-out both; }
 
-/* ===================== Barra de progresso ===================== */
 .pg { width: 100%; }
 .pg-bar { height: 14px; border-radius: 99px; background: var(--bg3); overflow: hidden; box-shadow: inset 0 2px 0 rgb(0 0 0 / .3); }
 .pg-fill { display: block; height: 100%; width: var(--to); border-radius: inherit; background: linear-gradient(180deg, #ffe08a, var(--gold)); box-shadow: inset 0 -3px 0 rgb(0 0 0 / .15); position: relative; overflow: hidden; }
@@ -155,7 +146,6 @@
 .pg-reduzido .pg-fill { animation: none; }
 [data-level='reduzido'] .pg-seg span.on, [data-level='reduzido'] .pg-retro span.on { animation: none; }
 
-/* ===================== XP ===================== */
 .xpn { position: relative; display: inline-block; }
 .xpn-saltando { animation: num-jump calc(700ms / var(--spd, 1)) cubic-bezier(.2, 1.6, .4, 1) both; }
 @keyframes num-jump { 0% { transform: translateY(20px) scale(.5); opacity: 0; } 40% { transform: translateY(calc(-14px * var(--amp, 1))) scale(1.2); opacity: 1; } 65% { transform: translateY(3px) scale(.95); } 100% { transform: none; } }
@@ -163,7 +153,6 @@
 .fx-orbs i { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff4c2, var(--gold)); box-shadow: 0 0 10px var(--gold); opacity: 0; animation: orb calc(700ms / var(--spd, 1)) cubic-bezier(.5, 0, .3, 1) calc(var(--i) * 70ms / var(--spd, 1)) both; }
 @keyframes orb { 0% { transform: translate(calc(60px + var(--i) * 12px), -110px) scale(.4); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(-6px, -6px) scale(1); opacity: 0; } }
 
-/* ===================== Ofensiva ===================== */
 .odo { display: inline-flex; overflow: hidden; height: 1.1em; line-height: 1.1em; vertical-align: bottom; }
 .odo-d { display: inline-block; height: 1.1em; overflow: hidden; }
 .odo-strip { display: flex; flex-direction: column; transition: transform calc(900ms / var(--spd, 1)) cubic-bezier(.3, 1.4, .5, 1); }
@@ -182,7 +171,6 @@
 [data-level='reduzido'] .roll-old { display: none; }
 [data-level='reduzido'] .roll-new { animation: none; }
 
-/* ===================== Comemoração e conclusão ===================== */
 .lc-ring { animation: pop-e calc(520ms / var(--spd, 1)) cubic-bezier(.2, 1.6, .4, 1) both; }
 [data-level='exagerado'] .lc-ring { animation: seal-x calc(900ms / var(--spd, 1)) cubic-bezier(.2, 1.5, .35, 1) both; }
 [data-level='suave'] .lc-ring { animation: fade-up calc(300ms / var(--spd, 1)) ease-out both; }
@@ -202,7 +190,6 @@
 .fx-rays i { position: absolute; left: 50%; top: 28%; width: 4px; height: 60%; margin-left: -2px; transform-origin: 50% 0; background: linear-gradient(180deg, rgb(255 211 106 / .9), transparent); transform: rotate(var(--a)) scaleY(0); animation: ray calc(900ms / var(--spd, 1)) ease-out both; filter: blur(.5px); }
 @keyframes ray { 0% { transform: rotate(var(--a)) scaleY(0); opacity: 1; } 50% { transform: rotate(var(--a)) scaleY(calc(1 * var(--amp, 1))); opacity: 1; } 100% { transform: rotate(calc(var(--a) + 20deg)) scaleY(.2); opacity: 0; } }
 
-/* ===================== Troca de tela ===================== */
 .scr { height: 100%; display: flex; flex-direction: column; min-height: 0; }
 .scr > .v2 { flex: 1; min-height: 0; }
 [data-a-transition='deslizar'] .scr { animation: scr-slide calc(380ms / var(--spd, 1)) cubic-bezier(.2, 1.1, .3, 1) both; }
@@ -220,7 +207,6 @@
 [data-level='reduzido'] .scr, [data-level='reduzido'] .scr::after { animation: none; display: flex; }
 [data-level='reduzido'] .scr::after { content: none; }
 
-/* ===================== Entrada dos elementos ===================== */
 [data-a-enter='cascata'] .fo-opt, [data-a-enter='cascata'] .lc-stat, [data-a-enter='cascata'] .sr-body > * { animation: rise calc(380ms / var(--spd, 1)) cubic-bezier(.2, 1.3, .4, 1) both; }
 [data-a-enter='cascata'] .fo-opt:nth-of-type(2), [data-a-enter='cascata'] .sr-body > :nth-child(2) { animation-delay: 70ms; }
 [data-a-enter='cascata'] .fo-opt:nth-of-type(3), [data-a-enter='cascata'] .sr-body > :nth-child(3) { animation-delay: 140ms; }
@@ -230,25 +216,20 @@
 [data-a-enter='pop'] .fo-opt, [data-a-enter='pop'] .sr-streak, [data-a-enter='pop'] .lc-stat { animation: pop-in calc(420ms / var(--spd, 1)) cubic-bezier(.2, 1.7, .4, 1) both; }
 [data-a-enter='pop'] .fo-opt:nth-of-type(2) { animation-delay: 60ms; } [data-a-enter='pop'] .fo-opt:nth-of-type(3) { animation-delay: 120ms; }
 @keyframes pop-in { from { transform: scale(calc(1 - .3 * var(--amp, 1))); opacity: 0; } to { transform: none; opacity: 1; } }
-/* A escolha (levantar) não pode ser apagada pela entrada: a entrada só roda na primeira pintura. */
 [data-a-enter] .fo-opt[data-picked] { animation-fill-mode: none; }
 
-/* ===================== Entrada do Zolack ===================== */
 [data-a-mascot='pular'] .zgif { animation: m-jump calc(700ms / var(--spd, 1)) cubic-bezier(.2, 1.6, .4, 1) both; }
-/* Só deslocamento: o GIF nunca é esticado nem ampliado. */
 @keyframes m-jump { 0% { transform: translateY(calc(40px * var(--amp, 1))); opacity: 0; } 45% { transform: translateY(calc(-12px * var(--amp, 1))); opacity: 1; } 70% { transform: translateY(2px); } 100% { transform: none; } }
 [data-a-mascot='deslizar'] .zgif { animation: m-slide calc(520ms / var(--spd, 1)) cubic-bezier(.2, 1.2, .4, 1) both; }
 @keyframes m-slide { from { transform: translateX(calc(-50px * var(--amp, 1))); opacity: 0; } to { transform: none; opacity: 1; } }
 [data-a-mascot='aparecer'] .zgif { animation: fade-in calc(500ms / var(--spd, 1)) ease both; }
 
-/* Linha certa no acerto da depuração. */
 .cl-line.is-zapped { animation: zap 700ms ease-out both; }
 @keyframes zap { 0% { background: rgb(255 240 200 / .7); box-shadow: inset 0 0 30px rgb(255 211 106 / .8); } 100% { background: var(--ok-bg); box-shadow: none; } }
 .cl-line.is-moved { animation: moved calc(700ms / var(--spd, 1)) cubic-bezier(.2, 1.3, .4, 1) both; }
 @keyframes moved { 0% { transform: translateY(calc(64px * min(1, var(--amp, 1)))); opacity: 0; background: rgb(79 209 139 / .5); } 100% { transform: none; opacity: 1; } }
 [data-level='reduzido'] .cl-line.is-moved, [data-level='reduzido'] .cl-line.is-zapped { animation: none; }
 
-/* Movimento reduzido: nada de deslocamento nos elementos de entrada e do mascote. */
 [data-level='reduzido'] .zgif, [data-level='reduzido'] .fo-opt, [data-level='reduzido'] .sr-body > *, [data-level='reduzido'] .sr-streak, [data-level='reduzido'] .lc-stat { animation: none !important; }
 [data-level='reduzido'] .fo-opt[data-picked] { transform: none; }
 [data-level='reduzido'] .fo-opt[data-picked]::after, [data-level='reduzido'] .fo-opt[data-picked]::before, [data-level='reduzido'] .cl-line[data-picked]::after, [data-level='reduzido'] .cl-line[data-picked]::before { content: none; }

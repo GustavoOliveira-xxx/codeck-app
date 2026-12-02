@@ -1,5 +1,3 @@
-// Auditoria automática de acessibilidade (axe-core, WCAG 2.1 A/AA) nas telas principais.
-// Uso: node e2e/a11y.mjs  (mesmos pré-requisitos de e2e/run.mjs)
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -27,7 +25,6 @@ for (const scheme of ['light', 'dark']) {
   }
   await page.goto(BASE + '/aulas/html-estrutura'); await audit(page, 'aula (introdução)');
   await page.getByRole('button', { name: 'Começar exercícios' }).click(); await audit(page, 'aula (exercício)');
-  // Área autenticada
   await page.goto(BASE + '/entrar');
   await page.getByLabel('E-mail').fill('estudante@codeck.local');
   await page.getByLabel('Senha').fill(process.env.SEED_PASSWORD || 'codeck-dev-123');

@@ -9,7 +9,6 @@ import java.util.Deque;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Limitador em memória por chave (janela deslizante). Suficiente para uma instância; troque por Redis ao escalar. */
 @Component
 public class RateLimiter {
     private final Map<String, Deque<Long>> hits = new ConcurrentHashMap<>();

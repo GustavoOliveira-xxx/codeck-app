@@ -12,7 +12,6 @@ public final class Times {
 
     public static Instant instant(Timestamp t) { return t == null ? null : t.toInstant(); }
 
-    /** Converte o valor bruto de uma coluna DATETIME (Timestamp no H2, LocalDateTime no driver MySQL/TiDB) em Instant UTC. */
     public static Instant toInstant(Object v) {
         if (v == null) return null;
         if (v instanceof Timestamp t) return t.toInstant();

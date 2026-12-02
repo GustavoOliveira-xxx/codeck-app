@@ -11,11 +11,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Set;
 
-/**
- * Laboratório: execução remota isolada para linguagens compiladas (Java, C, C++, C#) e também Python/JS/TS/SQL.
- * Linguagens com runtime no navegador (JavaScript, Python via Pyodide, SQL via sql.js, HTML/CSS) rodam no cliente.
- * Uso livre do Laboratório não conta para a ofensiva.
- */
 @RestController
 @RequestMapping("/api/lab")
 @RequireRole

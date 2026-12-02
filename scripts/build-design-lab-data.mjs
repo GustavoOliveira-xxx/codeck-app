@@ -1,6 +1,4 @@
 #!/usr/bin/env node
-// Extrai do catálogo a aula usada pelo laboratório de design (mesma aula real nas três propostas).
-// Uso: node scripts/build-design-lab-data.mjs  -> frontend/src/design-lab/lesson.json
 import { readFileSync, writeFileSync } from 'node:fs';
 const COURSE = 'javascript', LESSON = 'javascript-repeticao';
 const c = JSON.parse(readFileSync(`content/courses/${COURSE}.json`, 'utf8'));
@@ -15,8 +13,6 @@ const out = {
     const o = JSON.parse(readFileSync(`content/courses/${id}.json`, 'utf8'));
     return { id, title: o.title, lessons: o.modules.reduce((n, m) => n + m.units.reduce((k, u) => k + u.lessons.length, 0), 0) };
   }),
-  // Sem gabaritos: dos exercícios 1 a 4 ficam só id, tipo e enunciado. O FizzBuzz mantém os casos de teste,
-  // necessários para a correção real no navegador (o primeiro caso já é mostrado ao estudante como exemplo).
   lesson: {
     ...lesson,
     exercises: lesson.exercises.map((e) => (e.type === 'code'

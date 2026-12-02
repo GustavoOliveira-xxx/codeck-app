@@ -10,7 +10,6 @@ import java.sql.Statement;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** O banco do protótipo (lesson_progress com learner_id, lesson_id, completed) é evoluído sem perder registros. */
 class LegacyMigrationTest {
     @Test
     void preservaProgressoExistente() throws Exception {
@@ -21,7 +20,7 @@ class LegacyMigrationTest {
         }
         Flyway fw = Flyway.configure().dataSource(url, "sa", "").locations("classpath:db/migration").baselineOnMigrate(true).baselineVersion("0").load();
         fw.migrate();
-        fw.migrate(); // repetível
+        fw.migrate();
         try (Connection c = DriverManager.getConnection(url, "sa", ""); Statement st = c.createStatement();
              ResultSet rs = st.executeQuery("SELECT learner_id, status, completed, completed_via, attempts FROM lesson_progress ORDER BY learner_id")) {
             assertThat(rs.next()).isTrue();

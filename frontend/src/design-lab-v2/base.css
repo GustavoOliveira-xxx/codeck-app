@@ -1,5 +1,3 @@
-/* Lab 2: base do tema escuro, botões com espessura e níveis de movimento. As propostas redefinem tokens e layout. */
-
 .v2 {
   --bg0: #0d0914; --bg1: #15101e; --bg2: #1e1729; --bg3: #2a2038; --bg4: #352a47;
   --line: #3a2f50; --line2: #54476e;
@@ -28,7 +26,6 @@
 .v2 .sr-only, .sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; }
 .v2 p { margin: 0; }
 
-/* ---------- Botão com espessura ---------- */
 .pb {
   --d: 5px; --pb-face: var(--violet); --pb-edge: var(--violet-edge); --pb-text: #fff;
   position: relative; display: inline-flex; border: 0; padding: 0; background: none; cursor: pointer;
@@ -64,11 +61,9 @@
   80% { transform: translateY(calc(var(--d) * -.1)) scale(.995, 1.01); }
   100% { transform: translateY(0) scale(1); box-shadow: 0 var(--d) 0 var(--pb-edge); }
 }
-/* Reduzido: nada se desloca; o estado apertado aparece por cor e contorno. */
 [data-a-press='reduzido'] .pb, [data-a-press='reduzido'] .pb[data-down] { transform: none; transition: none; animation: none; box-shadow: 0 var(--d) 0 var(--pb-edge); }
 [data-a-press='reduzido'] .pb[data-down] .pb-face { filter: brightness(.78); box-shadow: inset 0 0 0 3px rgb(255 255 255 / .75); }
 
-/* ---------- Linhas de código selecionáveis ---------- */
 .cl, .fo { border: 0; margin: 0; padding: 0; min-width: 0; position: relative; }
 .cl-legend, .fo-legend { width: 100%; font-weight: 800; font-size: 15px; color: var(--tx); padding: 0; margin-bottom: 10px; }
 .cl-lines { background: #0a0711; border: 1px solid var(--line); border-radius: 14px; padding: 8px 0; overflow-x: auto; }
@@ -112,7 +107,6 @@
 .fo-opt > svg { flex: none; }
 .fo:disabled .fo-opt { cursor: default; }
 
-/* ---------- Olhar dirigido à parte corrigível ---------- */
 .fix-tag {
   margin-left: 8px; vertical-align: 1px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
   background: var(--gold); color: #241600; font-weight: 900; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; z-index: 2;
@@ -127,9 +121,7 @@
 }
 @keyframes ring { 0% { opacity: .95; transform: scale(.97); } 100% { opacity: 0; transform: scale(1.04); } }
 @keyframes ring-x { 0% { opacity: 1; transform: scale(.95); } 100% { opacity: 0; transform: scale(1.08); } }
-/* Depois das pulsações, o contorno fica visível até a correção. */
 
-/* ---------- Barra de ação e faixa de resultado ---------- */
 .ab { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: center; }
 .ab .pb { grid-column: 2; }
 .ab-hint, .fb-link {
@@ -159,7 +151,6 @@
 @keyframes pop-x { 0% { transform: scale(0) rotate(-90deg); } 55% { transform: scale(1.45) rotate(12deg); } 75% { transform: scale(.9) rotate(-4deg); } 100% { transform: scale(1) rotate(0); } }
 @keyframes wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-16deg) scale(1.1); } 50% { transform: rotate(12deg); } 75% { transform: rotate(-6deg); } }
 
-/* ---------- Partículas ---------- */
 .burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 3; }
 .burst-p { position: absolute; width: 10px; height: 14px; border-radius: 3px; left: -5px; top: -7px; opacity: 0; animation: burst 900ms cubic-bezier(.15, .7, .3, 1) forwards; }
 .burst-p.t0 { background: var(--gold); }
@@ -171,7 +162,6 @@
   100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 40px)) rotate(var(--r)) scale(1); }
 }
 
-/* ---------- Número que rola ---------- */
 .roll { position: relative; display: inline-grid; overflow: hidden; vertical-align: bottom; line-height: 1.1; }
 .roll > span { grid-area: 1 / 1; }
 .roll-old { animation: roll-out 380ms cubic-bezier(.5, 0, .7, .4) forwards; }
@@ -181,7 +171,6 @@
 [data-celebrate='reduzido'] .roll-old { display: none; }
 [data-celebrate='reduzido'] .roll-new { animation: none; }
 
-/* ---------- Ofensiva ---------- */
 .streak-icon { flex: none; display: block; overflow: visible; }
 .streak-chip {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px 4px 8px; border-radius: 999px;
@@ -210,7 +199,6 @@
 .sr-title { margin: 6px 0 0; font-size: 22px; line-height: 1.2; }
 .sr-where { color: var(--tx2); font-size: 14px; margin-bottom: 6px; }
 
-/* Painel da ofensiva (dentro da moldura). */
 .sp-backdrop { position: absolute; inset: 0; z-index: 40; background: rgb(5 3 9 / .72); display: grid; align-items: end; justify-items: center; }
 .sp {
   width: min(100%, 520px); max-height: 92%; overflow: auto; background: var(--bg1); border: 1px solid var(--line2); border-bottom: 0;
@@ -240,12 +228,10 @@
 .sp-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; color: var(--tx2); }
 .sp-rule { font-size: 14px; line-height: 1.5; color: var(--tx2); }
 
-/* ---------- Dica ---------- */
 .hint { display: flow-root; padding: 14px; border-radius: 16px; background: var(--gold-soft); border: 1px solid #6b5216; font-size: 15px; line-height: 1.5; }
 .hint-k { display: flex; align-items: center; gap: 6px; font-weight: 900; color: var(--gold-tx); margin-bottom: 4px !important; }
 .hint > div { min-width: 0; }
 
-/* ---------- Conclusão ---------- */
 .lc { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 28px 20px 24px; }
 .lc-seal { position: relative; width: 104px; height: 104px; display: grid; place-items: center; }
 .lc-ring { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: var(--ok); color: #062414; box-shadow: 0 6px 0 var(--ok-edge); }
@@ -271,7 +257,6 @@
 @keyframes icon-x { 0% { transform: scale(.6, 1.3); } 30% { transform: scale(1.5, .7) translateY(4px); } 55% { transform: scale(.85, 1.25) translateY(-8px); } 75% { transform: scale(1.08, .94); } 100% { transform: scale(1); } }
 [data-celebrate='reduzido'] .lc-stat { opacity: 1; }
 
-/* Marco grande. */
 .ms { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: radial-gradient(circle at 50% 40%, rgb(52 26 98 / .96), rgb(8 5 14 / .98)); }
 .ms-card { position: relative; display: grid; justify-items: center; gap: 6px; text-align: center; width: min(100%, 420px); }
 .ms-stage { display: grid; place-items: center; width: 100%; }
@@ -281,9 +266,6 @@
 .ms-card .pb { width: min(100%, 320px); }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
-/* ---------- Zolack (GIF original) ----------
-   Largura de celular na moldura estreita e de desktop a partir de 760 px de moldura; altura pela proporção do arquivo;
-   espaço reservado antes de carregar. Sem transform de escala, sem filtros, nunca acima da largura do arquivo. */
 .zgif { --zw: 160px; --zwd: 200px; display: inline-block; flex: none; vertical-align: bottom; width: min(var(--zw), 100%); aspect-ratio: var(--zar, 1); }
 .zgif img { display: block; width: 100%; height: auto; }
 .zgif.is-original { width: var(--zw); max-width: none; }
@@ -291,7 +273,6 @@
 .z-aside { float: right; margin: 0 0 6px 12px; }
 .fb-text, .sr-notice { display: flow-root; }
 
-/* Navegação comum */
 .bell { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; border: 0; background: transparent; cursor: pointer; color: var(--tx2); }
 .bell-n { position: absolute; top: 6px; right: 6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--bad); color: #2a0707; font-size: 11px; font-weight: 900; display: grid; place-items: center; }
 

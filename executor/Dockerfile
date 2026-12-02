@@ -1,5 +1,3 @@
-# Executor isolado. Precisa de acesso a um daemon Docker dedicado (host próprio ou VM), nunca ao da API.
-# Cada execução cria um contêiner descartável sem rede; veja docs/EXECUCAO.md.
 FROM eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /src
 COPY .mvn .mvn

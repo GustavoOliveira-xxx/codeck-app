@@ -20,7 +20,6 @@ function Header({ onHome }: { onHome: () => void }) {
   );
 }
 
-/** Ofensiva como medidor de 7 segmentos (dias da semana), legível sem cor. */
 function Gauge({ demo }: { demo: Demo }) {
   const p = demo.progress;
   const days = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
@@ -73,13 +72,11 @@ function Lesson({ demo }: { demo: Demo }) {
   const editor = useRef<LabEditorHandle>(null);
   const visorRef = useRef<HTMLDivElement>(null);
   const r = state.report;
-  // No celular o visor fica abaixo do código: nos momentos de diagnóstico, rola até ele.
   useEffect(() => {
     if (['error', 'hint', 'done'].includes(state.moment) && containerWidth(visorRef.current) < 900) scrollWithin(visorRef.current, 12);
   }, [state.moment]);
-  useEffect(() => { if (state.focusLine) editor.current?.jumpTo(state.focusLine); }, [state.focusSignal]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (state.focusLine) editor.current?.jumpTo(state.focusLine); }, [state.focusSignal]);
   const run = () => actions.run(state.code);
-  // O resultado mais recente manda: um erro novo aparece mesmo depois de a aula já ter sido concluída.
   const failing = !!r && r.status !== 'pass';
   const visorMode = failing ? (state.hintShown && !state.solved ? 'hint' : 'error') : state.solved ? 'done' : state.hintShown ? 'hint' : 'idle';
   return (

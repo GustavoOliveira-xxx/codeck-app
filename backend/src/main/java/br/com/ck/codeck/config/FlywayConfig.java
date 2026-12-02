@@ -12,22 +12,10 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
 
-/**
- * Migrações por banco.
- * <ul>
- *   <li>TiDB/MySQL e H2: {@code db/migration}. A baseline do Flyway no MySQL usa CREATE TABLE ... SELECT, que o TiDB não
- *   implementa. Quando o schema já tem tabelas (banco do protótipo) e ainda não há histórico, criamos a tabela de histórico
- *   com DDL simples; o Flyway então aplica V1 (CREATE TABLE IF NOT EXISTS, preserva lesson_progress) e as seguintes.</li>
- *   <li>PostgreSQL (Neon): {@code db/postgresql}, fora de {@code db/migration} porque o Flyway varre as pastas
- *   recursivamente. Um banco carregado pela migração de dados (migration/neon-postgres) já tem as tabelas de V1 e V3 e
- *   nenhum histórico: a linha de base fica na versão 3 e só migrações novas rodam.</li>
- * </ul>
- */
 @Configuration
 public class FlywayConfig {
     private static final Logger log = LoggerFactory.getLogger(FlywayConfig.class);
     static final String POSTGRES_LOCATION = "classpath:db/postgresql";
-    /** Última versão cuja estrutura é criada por migration/neon-postgres/01_estrutura_postgres.sql. */
     static final String POSTGRES_LOADED_BASELINE = "3";
 
     @Bean

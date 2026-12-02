@@ -1,7 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { LESSON, pt } from './engine';
 
-/** Markdown mínimo do contrato de conteúdo: parágrafos, listas com "- ", **negrito** e `código`. */
 export function inline(text: string): ReactNode[] {
   return text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g).map((p, i) => {
     if (p.startsWith('`')) return <code key={i}>{p.slice(1, -1)}</code>;
@@ -34,7 +33,6 @@ export const codeBlock = () => BLOCKS.find((b) => b.type === 'code');
 export const analogyBlock = () => BLOCKS.find((b) => b.type === 'analogy');
 export const tipBlock = () => BLOCKS.find((b) => b.type === 'tip');
 
-/** Anotações do esqueleto de exemplo (linha → nota), usadas pelo Manual. */
 export const SKELETON_NOTES: Record<number, string> = {
   1: 'Declaração, não elemento: liga o modo padrão de renderização.',
   2: 'lang informa o idioma principal; leitores de tela usam para a pronúncia.',

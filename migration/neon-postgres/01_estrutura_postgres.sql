@@ -1,25 +1,3 @@
--- CodeCK: estrutura no PostgreSQL (Neon), equivalente às migrações V1, V2 e V3 do TiDB/MySQL.
---
--- Rode num banco vazio, uma vez, antes da cópia dos dados:
---   psql "$NEON_DATABASE_URL" -v ON_ERROR_STOP=1 -f 01_estrutura_postgres.sql
---
--- Decisões de tipo (TiDB -> PostgreSQL):
---   VARCHAR(n)           -> VARCHAR(n)          mesmo limite, em caracteres nos dois bancos
---   TINYINT(1)/BOOLEAN   -> BOOLEAN             o script converte 0/1 em false/true e recusa outros valores
---   DATETIME(3)          -> TIMESTAMPTZ(3)      o app grava instantes UTC; o script marca cada valor como UTC
---   DATE                 -> DATE                activity_days continua sendo o dia local do estudante
---   INT                  -> INTEGER
---   DOUBLE               -> DOUBLE PRECISION
---   TEXT/LONGTEXT        -> TEXT                colunas *_json continuam TEXT: o app grava e lê texto JSON
---
--- IDs: todas as chaves são texto (UUIDs e identificadores do conteúdo). Não há AUTO_INCREMENT na origem,
--- portanto não há sequências para criar nem para ajustar depois da cópia.
--- Duplicatas: as mesmas chaves primárias e UNIQUE da origem garantem a idempotência de tentativas
--- (attempts: learner_id + client_event_id), XP (xp_events: learner_id + event_key), ofensiva
--- (activity_days: learner_id + activity_day), conquistas, notificações e certificados.
--- Sem chaves estrangeiras, como na origem: os vínculos são conferidos pelo script e por 03_conferencia_postgres.sql.
--- A tabela flyway_schema_history não é criada nem copiada. Veja a seção "Flyway" do README.
-
 BEGIN;
 
 CREATE TABLE lesson_progress (
@@ -326,7 +304,6 @@ CREATE TABLE audit_log (
   created_at TIMESTAMPTZ(3) NOT NULL
 );
 
--- Comércio demonstrativo (V3). Os produtos e cupons vêm da origem pela cópia, não são semeados aqui.
 CREATE TABLE demo_products (
   id VARCHAR(36) NOT NULL PRIMARY KEY,
   sku VARCHAR(32) NOT NULL,

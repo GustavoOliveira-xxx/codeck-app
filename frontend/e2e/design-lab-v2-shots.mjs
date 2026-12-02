@@ -1,5 +1,3 @@
-// Capturas comparáveis do laboratório de design -> docs/design-lab-v2/*.png
-// Uso: BASE_URL=http://127.0.0.1:4181/ node e2e/design-lab-v2-shots.mjs  (precisa de python3 com Pillow)
 import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync } from 'node:fs';
@@ -67,7 +65,6 @@ for (const s of sets) {
   compose(join(OUT, s.file), s.title, cells, 3);
 }
 
-// Combinações prontas: aplica cada uma no estúdio e captura a moldura do celular.
 {
   const ctx = await browser.newContext({ viewport: { width: 1500, height: 2000 }, deviceScaleFactor: 2, locale: 'pt-BR' });
   const page = await ctx.newPage();
@@ -85,7 +82,6 @@ for (const s of sets) {
   await ctx.close();
 }
 
-// Abas do lab.
 for (const [tab, file, h] of [['estudio', 'aba-estudio.png', 1100], ['animacoes', 'aba-animacoes.png', 1500], ['zolack', 'aba-zolack.png', 2600], ['ofensiva', 'aba-ofensiva.png', 1300]]) {
   const ctx = await browser.newContext({ viewport: { width: 1500, height: h }, deviceScaleFactor: 1, locale: 'pt-BR' });
   const page = await ctx.newPage();

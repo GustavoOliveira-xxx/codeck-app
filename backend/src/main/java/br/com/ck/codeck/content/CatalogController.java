@@ -159,7 +159,6 @@ public class CatalogController {
         ArrayNode solved = o.putArray("solvedExercises");
         db.sql("SELECT DISTINCT exercise_id FROM attempts WHERE learner_id = ? AND lesson_id = ? AND correct = TRUE ORDER BY exercise_id").params(learner, lessonId)
                 .query(String.class).list().forEach(solved::add);
-        // Próxima aula para a ação final.
         List<CourseIndex.LessonRef> all = c.lessons();
         for (int i = ref.order() + 1; i < all.size(); i++) {
             CourseIndex.LessonRef n = all.get(i);

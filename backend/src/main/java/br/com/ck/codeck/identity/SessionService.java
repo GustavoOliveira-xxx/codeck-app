@@ -15,10 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Sessões de navegador separadas da identidade do estudante. O cookie guarda um token aleatório;
- * o banco guarda só o hash SHA-256 (vazamento do banco não permite sequestrar sessões).
- */
 @Service
 public class SessionService {
     private final JdbcClient db;
@@ -85,7 +81,6 @@ public class SessionService {
         db.sql("UPDATE sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL").params(Times.ts(clock.instant()), sessionId).update();
     }
 
-    /** Revoga uma sessão somente se pertencer ao usuário (impede revogar sessões alheias). */
     public boolean revokeOwned(String userId, String sessionId) {
         return db.sql("UPDATE sessions SET revoked_at = ? WHERE id = ? AND user_id = ? AND revoked_at IS NULL")
                 .params(Times.ts(clock.instant()), sessionId, userId).update() > 0;

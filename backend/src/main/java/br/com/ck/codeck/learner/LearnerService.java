@@ -22,10 +22,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Identidade de estudante (learner) separada da conta e da sessão de navegador.
- * Visitantes do protótipo usam o cookie codeck_learner; ao entrar, o progresso desse navegador é adotado pela conta.
- */
 @Service
 public class LearnerService {
     private static final Logger log = LoggerFactory.getLogger(LearnerService.class);
@@ -43,7 +39,6 @@ public class LearnerService {
                 .params(learnerId, userId, Times.ts(clock.instant())).update();
     }
 
-    /** Learner da requisição: o da conta autenticada ou, se permitido, o anônimo do cookie (criado sob demanda). */
     public String resolve(HttpServletRequest req, HttpServletResponse res, boolean allowAnonymous) {
         Optional<User> u = CurrentUser.get();
         if (u.isPresent()) return u.get().learnerId();
@@ -51,7 +46,6 @@ public class LearnerService {
         Optional<String> cookie = Cookies.read(req, Cookies.LEARNER).filter(v -> v.length() <= 64 && v.matches("[A-Za-z0-9-]+"));
         if (cookie.isPresent()) {
             String id = cookie.get();
-            // Cookie de um learner já adotado ou de conta não pode ser usado anonimamente.
             Optional<Map<String, Object>> row = db.sql("SELECT kind, adopted_by FROM learners WHERE id = ?").param(id).query().listOfRows().stream().findFirst();
             if (row.isEmpty() || ("ANON".equals(row.get().get("kind")) && row.get().get("adopted_by") == null)) {
                 if (row.isEmpty()) insertAnon(id);
@@ -77,10 +71,6 @@ public class LearnerService {
 
     public record AdoptionResult(boolean adopted, int lessons, String reason) {}
 
-    /**
-     * Adota o progresso anônimo do cookie deste navegador. Idempotente: repetir não duplica nem sobrescreve
-     * conclusões (uma aula concluída continua concluída). Recusa learners já adotados por outra conta ou de outra conta.
-     */
     @Transactional
     public AdoptionResult adopt(User user, String anonId) {
         if (anonId == null || anonId.isBlank() || anonId.equals(user.learnerId())) return new AdoptionResult(false, 0, "same");
@@ -94,7 +84,6 @@ public class LearnerService {
                 return new AdoptionResult(false, 0, "owned_by_other");
             }
         } else {
-            // Learner do protótipo (antes da tabela learners): registra como anônimo para rastrear a adoção.
             db.sql("INSERT INTO learners (id, kind, created_at) VALUES (?, 'ANON', ?)").params(anonId, Times.ts(clock.instant())).update();
         }
         Instant now = clock.instant();
@@ -114,14 +103,12 @@ public class LearnerService {
                                 r.get("course_version"), r.get("score"), r.get("attempt_count") == null ? 0 : r.get("attempt_count"),
                                 r.get("started_at"), r.get("completed_at"), Times.ts(now)).update();
             } else if (completed) {
-                // Nunca rebaixa: só promove para concluída se a conta ainda não tinha concluído.
                 db.sql("UPDATE lesson_progress SET status = 'COMPLETED', completed = TRUE, completed_via = COALESCE(completed_via, 'adopted'), completed_at = COALESCE(completed_at, ?), updated_at = ? WHERE learner_id = ? AND lesson_id = ? AND completed = FALSE")
                         .params(r.get("completed_at"), Times.ts(now), user.learnerId(), lessonId).update();
             }
             if (completed) xp.award(user.learnerId(), "lesson:" + lessonId, "lesson", lessonId, now);
             moved++;
         }
-        // Tentativas sem conflito de ID de evento passam para a conta.
         db.sql("""
                 UPDATE attempts SET learner_id = ? WHERE learner_id = ? AND client_event_id NOT IN (
                   SELECT client_event_id FROM (SELECT client_event_id FROM attempts WHERE learner_id = ?) existing)""")

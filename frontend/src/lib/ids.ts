@@ -1,4 +1,3 @@
-/** ID estável gerado no cliente para tentativas e eventos (idempotência online e offline). */
 export function eventId(): string {
   const b = new Uint8Array(16);
   crypto.getRandomValues(b);

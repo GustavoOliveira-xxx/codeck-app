@@ -1,6 +1,3 @@
-// Opções do estúdio do lab 2: paletas, estilos de botão, cantos, tamanho de texto e as três novas direções.
-// Os valores casam com os atributos de .lab-mix em options.css (data-pal, data-btn, data-corner, data-text).
-
 export type PaletteId = 'ametista' | 'galaxia' | 'synthwave' | 'matrix' | 'brasa' | 'contraste';
 export type ButtonStyleId = 'espesso' | 'pilula' | 'neon' | 'pixel';
 export type CornerId = 'arredondado' | 'reto';

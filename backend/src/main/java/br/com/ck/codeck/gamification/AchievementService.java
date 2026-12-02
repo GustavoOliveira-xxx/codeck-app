@@ -13,7 +13,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Conquistas: primeira aula, competências, missões, desafios, conclusão, evolução, dedicação e marcos de ofensiva. */
 @Service
 public class AchievementService {
     public static final List<String> CODES = List.of("first_lesson", "first_mission", "first_challenge", "competency_mastered",
@@ -26,7 +25,6 @@ public class AchievementService {
 
     public AchievementService(JdbcClient db, Clock clock, Savepoints savepoints) { this.db = db; this.clock = clock; this.savepoints = savepoints; }
 
-    /** Avalia regras e concede as conquistas novas. Idempotente (chave learner_id + code). */
     public List<String> evaluate(String learnerId, int bestStreak) {
         Map<String, Boolean> rules = new LinkedHashMap<>();
         var stats = db.sql("""

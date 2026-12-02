@@ -43,7 +43,6 @@ function Home({ demo }: { demo: Demo }) {
   );
 }
 
-/** Resultado do arquivo: a aba do navegador e a árvore que o navegador montou. Fica colado ao código. */
 function Result({ demo }: { demo: Demo }) {
   const { state: s } = demo;
   const fixed = s.solved;

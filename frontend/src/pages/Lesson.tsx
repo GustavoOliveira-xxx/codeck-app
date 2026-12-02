@@ -14,6 +14,7 @@ import { Icon } from '../components/Icon';
 import { RollingNumber, Sparks, StreakIcon, type ApiStreak } from '../components/StreakUI';
 import { isMilestone, ZolackModal } from '../components/ZolackFx';
 import { emitFx } from '../lib/fx';
+import { CountUp, RetroProgress } from '../components/Progress';
 
 type Phase = 'intro' | 'exercises' | 'review' | 'done';
 
@@ -38,8 +39,14 @@ export function LessonPage() {
   const [after, setAfter] = useState<{ streak: ApiStreak; courses: any[] } | null>(null);
   const [step, setStep] = useState(0);
   const [milestone, setMilestone] = useState<number | null>(null);
+  const focused = phase === 'exercises' || phase === 'review';
 
-  // Ofensiva antes da aula: o contador só muda na conclusão.
+  useEffect(() => {
+    const html = document.documentElement;
+    if (focused) html.dataset.focus = 'lesson'; else delete html.dataset.focus;
+    return () => { delete html.dataset.focus; };
+  }, [focused]);
+
   useEffect(() => { if (account) api('/api/me/dashboard').then((d) => setBefore({ streak: d.streak, courses: d.courses })).catch(() => {}); }, [account, lessonId]);
   useEffect(() => {
     if (phase !== 'done') return;
@@ -48,8 +55,7 @@ export function LessonPage() {
     const ts = [setTimeout(() => setStep(1), 300), setTimeout(() => setStep(2), 900), setTimeout(() => setStep(3), 1500)];
     if (account) api('/api/me/dashboard').then((d) => setAfter({ streak: d.streak, courses: d.courses })).catch(() => {});
     return () => ts.forEach(clearTimeout);
-  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Marco de ofensiva: comemoração grande uma vez por marco.
+  }, [phase]);
   useEffect(() => {
     if (step < 3 || !after || !before || !account) return;
     const n = after.streak.current;
@@ -58,14 +64,13 @@ export function LessonPage() {
       try { if (!localStorage.getItem(key)) { localStorage.setItem(key, '1'); setMilestone(n); } } catch { setMilestone(n); }
     }
     if (n > before.streak.current) emitFx('streak');
-  }, [step, after]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [step, after]);
 
   useEffect(() => {
-    if (loading) return; // espera a sessão: com conta, a aula também vai para o cache offline
+    if (loading) return;
     setPhase('intro'); setIdx(0); setMissed([]); setReviewIdx(0); setLastLesson(null); setXp(0); setAchievements([]); sessionId.current = eventId();
     setLesson(null); setError('');
     api(`/api/lessons/${lessonId}`).then(async (l) => {
-      // Grava no cache local antes de exibir: a aula fica disponível offline mesmo se o estudante sair logo.
       if (account) await cacheLesson(account, l).catch(() => {});
       setLesson(l); setOfflineMode(false);
     }).catch(async (e) => {
@@ -79,7 +84,7 @@ export function LessonPage() {
       if (e instanceof ApiError && e.status === 401) { nav(`/entrar?voltar=/aulas/${lessonId}`, { replace: true }); return; }
       setError(e instanceof ApiError && e.code === 'lesson_locked' ? t('err.lesson_locked') : isOfflineError(e) ? t('err.network') : t('common.error'));
     });
-  }, [lessonId, account, loading]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [lessonId, account, loading]);
 
   const scored = lesson && (lesson.kind === 'challenge' || lesson.kind === 'final');
   const queue = useMemo(() => {
@@ -141,31 +146,45 @@ export function LessonPage() {
     </article>
   );
 
+  const focusTop = (done: number, total: number) => (
+    <header className="focus-top">
+      <Link className="focus-x" to={me?.authenticated ? '/aprender' : `/cursos/${lesson.courseId}`} aria-label={t('common.close')}><Icon name="cross" size={26} /></Link>
+      <div className="focus-progress" role="progressbar" aria-label={pick(lesson.title, lang)} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
+        <span style={{ width: `${(done / Math.max(1, total)) * 100}%` }}><i /></span>
+      </div>
+      {offlineMode && <span className="badge gold">offline</span>}
+    </header>
+  );
+
   if (phase === 'exercises') {
     const ex = queue[idx];
     const last = idx === queue.length - 1;
     return (
-      <article className="card">
-        {header}
-        <p className="small muted" aria-live="polite">{t('lesson.exercise', { n: idx + 1, total: queue.length })}</p>
-        <div className="progress" aria-hidden="true" style={{ marginBottom: 16 }}><span key={idx} style={{ width: `${(idx / queue.length) * 100}%` }} /></div>
-        <ExerciseRunner key={ex.id} ex={ex} submit={submit} offline={offlineCtx} singleAttempt={scored}
-          onResult={(r, first) => onResult(r, first, ex)}
-          onNext={() => { if (!last) setIdx(idx + 1); else setPhase(missed.length ? 'review' : 'done'); }} />
-      </article>
+      <div className="focus-lesson">
+        {focusTop(idx, queue.length)}
+        <article className="focus-card">
+          <p className="focus-tag"><Link to={`/cursos/${lesson.courseId}`}>{pick(lesson.courseTitle, lang)}</Link> · {pick(lesson.title, lang)}</p>
+          <p className="focus-count" aria-live="polite">{t('lesson.exercise', { n: idx + 1, total: queue.length })}</p>
+          <ExerciseRunner key={ex.id} ex={ex} submit={submit} offline={offlineCtx} singleAttempt={scored}
+            onResult={(r, first) => onResult(r, first, ex)}
+            onNext={() => { if (!last) setIdx(idx + 1); else setPhase(missed.length ? 'review' : 'done'); }} />
+        </article>
+      </div>
     );
   }
 
   if (phase === 'review') {
     const ex = missed[reviewIdx];
     return (
-      <article className="card">
-        {header}
-        <h2>{t('lesson.review')}</h2>
-        <p className="small muted">{t('lesson.reviewIntro')}</p>
-        <ExerciseRunner key={ex.id} ex={ex} submit={submit} offline={offlineCtx} onResult={(r, f) => onResult(r, f, ex)}
-          onNext={() => (reviewIdx < missed.length - 1 ? setReviewIdx(reviewIdx + 1) : setPhase('done'))} />
-      </article>
+      <div className="focus-lesson">
+        {focusTop(reviewIdx, missed.length)}
+        <article className="focus-card">
+          <p className="focus-tag">{t('lesson.review')}</p>
+          <p className="focus-count">{t('lesson.reviewIntro')}</p>
+          <ExerciseRunner key={ex.id} ex={ex} submit={submit} offline={offlineCtx} onResult={(r, f) => onResult(r, f, ex)}
+            onNext={() => (reviewIdx < missed.length - 1 ? setReviewIdx(reviewIdx + 1) : setPhase('done'))} />
+        </article>
+      </div>
     );
   }
 
@@ -187,8 +206,7 @@ export function LessonPage() {
         <div className="done-stats">
           {xp > 0 && step >= 2 && (
             <div className="done-stat xp">
-              <span className="fx-orbs" aria-hidden="true">{Array.from({ length: 7 }, (_, i) => <i key={i} style={{ '--i': i } as React.CSSProperties} />)}</span>
-              <Icon name="star" size={24} /><span><strong>+{xp} XP</strong><small>{t('lesson.xpToday')}</small></span>
+              <Icon name="star" size={24} /><span><strong>+<CountUp to={xp} /> XP</strong><small>{t('lesson.xpToday')}</small></span>
             </div>
           )}
           {bs && (
@@ -203,10 +221,9 @@ export function LessonPage() {
         {course && step >= 2 && (
           <div className="done-progress">
             <small>{t('lesson.moduleProgress', { done: course.completed, total: course.total })}</small>
-            <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={course.total} aria-valuenow={course.completed} aria-label={pick(course.title, lang)}><span style={{ width: `${course.total ? (course.completed / course.total) * 100 : 0}%` }} /></div>
+            <RetroProgress value={course.completed} total={course.total} label={pick(course.title, lang)} />
           </div>
         )}
-        {/* Espaço reservado desde o início: quando o GIF entra (passo 1), o texto e os botões não pulam. */}
         {passed !== false && <Zolack move="celebrate" size="lg" decorative reserve={step < 1} className="done-zolack" />}
         {achievements.map((a) => <p key={a} className="badge gold"><Icon name="medal" size={16} /> {t('lesson.newAchievement', { name: t(`ach.${a}` as any) })}</p>)}
         <div className="row" style={{ justifyContent: 'center', marginTop: 12 }}>

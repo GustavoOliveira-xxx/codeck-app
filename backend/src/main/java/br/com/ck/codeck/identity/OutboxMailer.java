@@ -8,10 +8,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Caixa de saída em memória para desenvolvimento e testes. Não registra o conteúdo (links com tokens) em log;
- * as mensagens ficam visíveis apenas em /api/dev/outbox quando o modo outbox está ativo.
- */
 public class OutboxMailer implements Mailer {
     private static final Logger log = LoggerFactory.getLogger(OutboxMailer.class);
     public record Message(String to, String subject, String body, Instant at) {}

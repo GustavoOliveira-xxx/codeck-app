@@ -10,10 +10,6 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * A estrutura criada pela migração de dados (migration/neon-postgres/01_estrutura_postgres.sql) precisa ser a mesma das
- * migrações PostgreSQL do app (db/postgresql V1 e V3). Se divergirem, o Flyway marcaria como versão 3 um banco diferente.
- */
 class PostgresSchemaParityTest {
 
     private static List<String> ddl(String sql) {

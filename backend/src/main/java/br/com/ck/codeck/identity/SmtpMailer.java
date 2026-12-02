@@ -5,7 +5,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 
-/** Envio real via SMTP (spring.mail.* com credenciais do provedor aprovado, definidas no ambiente). */
 public class SmtpMailer implements Mailer {
     private static final Logger log = LoggerFactory.getLogger(SmtpMailer.class);
     private final JavaMailSender sender;

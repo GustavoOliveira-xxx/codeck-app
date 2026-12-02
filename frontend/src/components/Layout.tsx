@@ -63,9 +63,8 @@ export function Layout({ children }: { children: ReactNode }) {
       <AppBackground reduced={reduced} />
       <a href="#conteudo" className="skip-link">{t('nav.skip')}</a>
       <header className="topbar">
-        <Link to={authed ? '/aprender' : '/'} className="brand" aria-label="CodeCK caderno">
-          {/* Marca estática aprovada (CodeCK Arena): cabeça mecânica e nome em Barlow Condensed, sem animação. */}
-          <img src="/brand/codeck-arena.svg" alt="" width="300" height="120" /><em aria-hidden="true">caderno</em>
+        <Link to={authed ? '/aprender' : '/'} className="brand" aria-label="CodeCK">
+          <img src="/brand/codeck-arena.svg" alt="" width="300" height="120" />
         </Link>
         <span className="spacer" />
         <label className="sr-only" htmlFor="lang-select">{t('lang.switch')}</label>

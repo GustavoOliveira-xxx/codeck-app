@@ -1,5 +1,3 @@
-// Capturas comparáveis do laboratório de design: mesma aula e mesmo momento nas três propostas.
-// Uso: BASE_URL=http://127.0.0.1:4180/ OUT=<pasta> node e2e/design-lab-shots.mjs [momentos...]
 import { chromium, devices } from 'playwright';
 import { mkdirSync } from 'node:fs';
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:4180/';

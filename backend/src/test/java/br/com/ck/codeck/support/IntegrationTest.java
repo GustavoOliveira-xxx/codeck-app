@@ -52,7 +52,6 @@ public abstract class IntegrationTest {
         throw new AssertionError("sem e-mail para " + email);
     }
 
-    /** Cadastra, verifica o e-mail e devolve um cliente autenticado. */
     protected Client signedUp(String email) {
         Client c = client();
         assertThat(c.post("/api/auth/register", registration(email)).status()).isEqualTo(202);

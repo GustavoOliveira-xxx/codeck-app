@@ -1,4 +1,3 @@
-/* Casca neutra do laboratório: não compete com as propostas. */
 .dl, .dl-full { --dl-ink: #16131c; --dl-muted: #4d4757; --dl-line: #d9d4e2; --dl-bg: #eeedf1; --dl-panel: #ffffff; --dl-accent: #3d2a6e; }
 .dl { background: var(--dl-bg); color: var(--dl-ink); min-height: 100vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.5; padding: 0 16px 48px; }
 .dl :focus-visible { outline: 3px solid #0a66d6; outline-offset: 2px; }

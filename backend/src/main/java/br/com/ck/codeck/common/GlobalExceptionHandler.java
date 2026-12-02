@@ -48,7 +48,6 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorBody> unexpected(Exception e) {
-        // Sem dados pessoais nem segredos na resposta; o log registra apenas o tipo e a mensagem técnica.
         log.error("Erro inesperado: {}", e.toString(), e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ErrorBody("internal", "Erro interno. Tente novamente.", List.of()));
     }

@@ -1,4 +1,3 @@
-/* Terminal (escuro): console monoespaçado, verde fósforo e âmbar sobre preto azulado, caixas com bordas de linha. */
 .p-terminal {
   --bg0: #070b10; --bg1: #0b1118; --bg2: #101923; --bg3: #17232f; --line: #24384a; --line2: #36536b;
   --tx: #d8f5e3; --tx2: #9fc5b0; --tx3: #86ad98;

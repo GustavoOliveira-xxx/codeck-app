@@ -91,7 +91,6 @@ public class StudyController {
     @PostMapping("/diagnostic/answer")
     public JsonNode diagnosticAnswer(@RequestBody DiagnosticAnswer r) { return diagnostic.answer(CurrentUser.require().id(), r.questionId(), r.answer()); }
 
-    /** Evento da fila offline. type: attempt | session_complete. */
     public record SyncEvent(String type, String clientEventId, String courseId, Integer courseVersion, String lessonId, String exerciseId,
                             JsonNode answer, String mode, String sessionId, Integer hintsUsed, Integer durationMs, Instant occurredAt, String timezone) {}
     public record SyncBatch(String accountId, List<SyncEvent> events) {}
@@ -108,7 +107,6 @@ public class StudyController {
         }
         if (batch.events() == null || batch.events().size() > 200) throw ApiException.badRequest("invalid_batch", "Envie de 1 a 200 eventos");
         ArrayNode results = Json.MAPPER.createArrayNode();
-        // Ordena por horário do evento para aplicar regras na ordem em que aconteceram.
         List<SyncEvent> events = batch.events().stream().sorted(java.util.Comparator.comparing((SyncEvent e) -> e.occurredAt() == null ? Instant.EPOCH : e.occurredAt())).toList();
         for (SyncEvent e : events) {
             ObjectNode r = results.addObject();

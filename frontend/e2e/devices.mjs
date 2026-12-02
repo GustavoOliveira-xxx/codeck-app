@@ -1,7 +1,3 @@
-// Mesma conta em dois aparelhos: cadastro e login, retomada no celular do que começou no PC, conclusão da aula,
-// XP, ofensiva, e estudo offline no celular sincronizado e visto no PC.
-// Uso: BASE_URL=http://127.0.0.1:5173 node e2e/devices.mjs   (ou a URL publicada: BASE_URL=https://codeck.onrender.com)
-// Na hospedagem sem confirmação de e-mail a conta entra direto; localmente usa a caixa de saída de desenvolvimento.
 import { chromium, devices } from 'playwright';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -40,7 +36,6 @@ async function answer(page, ex) {
   await b.getByText('Correto!').waitFor();
 }
 const next = (page) => box(page).locator('.btn.gold').last().click();
-// Consulta a API pelo navegador, com os cookies da sessão (o cliente HTTP do Playwright não envia cookies Secure por http).
 const apiGet = (page, path) => page.evaluate((u) => fetch(u, { credentials: 'same-origin' }).then((r) => r.json()), path);
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -90,7 +85,6 @@ await step('Celular: Aprender retoma a aula do PC no exercício 3 de 5', async (
   if (!mark.includes(`exercício 3 de ${first.exercises.length}`)) throw new Error(`marca de leitura: ${mark}`);
 });
 
-// Regra da V1: qualquer tentativa válida garante o dia. O PC já estudou hoje, então a conclusão no celular confirma o dia.
 await step('Celular: conclui a aula com XP e a ofensiva de hoje garantida', async () => {
   await p2.getByRole('button', { name: /Continuar aula/ }).click();
   for (const ex of first.exercises.slice(2)) { await answer(p2, ex); await next(p2); }

@@ -9,7 +9,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Lê o conteúdo de autoria do repositório para montar respostas corretas e erradas nos testes. */
 public final class Answers {
     private Answers() {}
 

@@ -1,5 +1,3 @@
-// Motor de demonstração do lab 2. Estado só na memória da página: não chama a API nem grava progresso real.
-// As três propostas leem o mesmo estado, então trocar de direção visual mantém o exercício no mesmo ponto.
 import { useMemo, useReducer } from 'react';
 import data from './lesson.json';
 import { compute, DEMO_TODAY, MILESTONES, SCENARIOS, type ScenarioId, type Streak } from './streak';
@@ -33,13 +31,11 @@ export type State = {
   attempts: number;
   hintShown: boolean;
   solved: boolean;
-  /** Mostra quem precisa de correção: some quando o estudante muda a parte apontada. */
   gaze: 'line' | 'option' | null;
   scenario: ScenarioId;
   studied: string[];
   lessonsToday: number;
   celebrated: number[];
-  /** Valor exibido no contador. Só muda quando a tela de conclusão chega no passo da ofensiva. */
   shownStreak: number;
   pendingStreak: number | null;
   celebration: null | 'milestone' | 'kept' | 'increment';
@@ -47,7 +43,6 @@ export type State = {
   notice: string | null;
   fx: { kind: 'press' | 'correct' | 'wrong' | 'celebrate'; n: number };
   xpToday: number;
-  /** O código já aparece corrigido (depois do raio ou da animação de conserto). */
   codeFixed: boolean;
 };
 
@@ -84,7 +79,6 @@ export function initialState(scenario: ScenarioId = 'pendente'): State {
   return { screen: 'home', moment: 'home', ...lessonReset, ...scenarioState(scenario), panel: false, fx: { kind: 'press', n: 0 } };
 }
 
-/** Simula a resposta do servidor para a tentativa (a mesma informação que a API devolve depois de corrigir). */
 export function grade(line: number, option: string): Check {
   const lineOk = line === GRADER.bugLine;
   const optionOk = option === GRADER.correct;
@@ -96,7 +90,6 @@ export function grade(line: number, option: string): Check {
 
 export const XP_LESSON = 15;
 
-/** Conclusão de aula: registra o dia (no fuso da conta, aqui o dia fixo da demonstração) e recalcula a ofensiva. */
 function complete(s: State): State {
   const before = streakOf(s);
   const studied = s.studied.includes(DEMO_TODAY) ? s.studied : [...s.studied, DEMO_TODAY];
@@ -125,7 +118,6 @@ function reducer(s: State, a: Action): State {
       return { ...s, check, gaze: check.fix, moment: 'error', attempts: s.attempts + 1, fx: bump('wrong') };
     }
     case 'retry': {
-      // Tentar de novo limpa só a parte errada; a parte certa continua marcada.
       if (!s.check || s.check.ok) return s;
       return { ...s, line: s.check.lineOk ? s.line : 0, option: s.check.optionOk ? s.option : '', check: null, moment: s.hintShown ? 'hint' : 'resume' };
     }
@@ -142,7 +134,6 @@ function reducer(s: State, a: Action): State {
   }
 }
 
-/** Leva o fluxo direto a um momento, refazendo os passos do estudante a partir do cenário atual. */
 function gotoMoment(s: State, m: Moment): State {
   const base: State = { ...s, ...scenarioState(s.scenario), ...lessonReset, panel: false };
   const steps: Action[] = [];
@@ -177,7 +168,7 @@ export function useDemo(scenario: ScenarioId = 'pendente') {
     dismissCelebration: () => dispatch({ type: 'dismissCelebration' }),
     showFix: () => dispatch({ type: 'showFix' }),
   }), []);
-  const streak = useMemo(() => streakOf(state), [state.studied]); // eslint-disable-line react-hooks/exhaustive-deps
+  const streak = useMemo(() => streakOf(state), [state.studied]);
   return { state, actions, streak };
 }
 

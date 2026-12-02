@@ -5,7 +5,6 @@ import { ZOLACK_GIFS, ZOLACK_SIZES, zolackSrc, type ZolackMove, type ZolackSize 
 
 export type { ZolackMove, ZolackSize } from '../lib/zolack';
 
-/** Acompanha a preferência do sistema por movimento reduzido, inclusive quando ela muda com a tela aberta. */
 function useSystemReducedMotion() {
   const query = '(prefers-reduced-motion: reduce)';
   const [reduced, setReduced] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(query).matches);
@@ -21,21 +20,13 @@ function useSystemReducedMotion() {
 
 type Props = {
   move: ZolackMove;
-  /** sm ao lado de uma explicação, md no cumprimento, lg na comemoração. */
   size?: ZolackSize;
   decorative?: boolean;
-  /** Fica na tela por muito tempo: mostra o botão de pausar. */
   persistent?: boolean;
-  /** Reserva o espaço do GIF sem mostrá-lo ainda (entra depois numa sequência). */
   reserve?: boolean;
   className?: string;
 };
 
-/**
- * Zolack com o GIF original: largura responsiva (celular e desktop), altura automática pela proporção do arquivo,
- * espaço reservado antes de carregar e quadro parado do próprio GIF quando o movimento está reduzido.
- * Sem zoom por transform, sem filtros e sem ampliar além do tamanho original.
- */
 export function Zolack({ move, size = 'md', decorative = false, persistent = false, reserve = false, className = '' }: Props) {
   const { t } = useI18n();
   const { me } = useAuth();
@@ -51,7 +42,6 @@ export function Zolack({ move, size = 'md', decorative = false, persistent = fal
     <div className={`zolack zolack-${size}${className ? ` ${className}` : ''}`} style={style} data-move={move}>
       {reserve ? <span className="zolack-frame" aria-hidden="true" /> : (
         <picture className="zolack-frame">
-          {/* O navegador troca para o quadro parado sozinho quando o sistema pede menos movimento. */}
           {!paused && <source media="(prefers-reduced-motion: reduce)" srcSet={zolackSrc(move, true)} />}
           <img src={zolackSrc(move, paused)} alt={alt} width={g.w} height={g.h} decoding="async" />
         </picture>

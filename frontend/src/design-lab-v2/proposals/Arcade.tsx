@@ -10,7 +10,6 @@ import './arcade.css';
 type ZFn = (k: 'milestone' | 'lesson' | 'hint') => ReactNode;
 const LEVEL_XP = 200;
 
-/** HUD superior: nível, barra de XP, combo e ofensiva. */
 function Hud({ demo, stage }: { demo: Demo; stage?: string }) {
   const { state: s } = demo;
   const xp = 145 + s.xpToday;
@@ -92,7 +91,6 @@ function Lesson({ demo, zolack }: { demo: Demo; zolack: ZFn }) {
   );
 }
 
-/** Arcade: HUD de videogame neon com nível, combo e fases. Fonte pixel só em títulos e números. */
 export function Arcade({ demo, zolack }: { demo: Demo; zolack: ZFn }) {
   const { state: s } = demo;
   return (

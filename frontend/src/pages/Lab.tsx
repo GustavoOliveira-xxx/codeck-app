@@ -18,7 +18,7 @@ const LANGS: LangDef[] = [
 ];
 
 function load(key: string, fallback: string) { try { return sessionStorage.getItem(key) ?? fallback; } catch { return fallback; } }
-function save(key: string, v: string) { try { sessionStorage.setItem(key, v); } catch { /* ignora */ } }
+function save(key: string, v: string) { try { sessionStorage.setItem(key, v); } catch {  } }
 
 export default function Lab() {
   const { t } = useI18n();
@@ -34,7 +34,7 @@ export default function Lab() {
   useEffect(() => {
     save('codeck.lab.lang', def.id);
     setCode(load(`codeck.lab.code.${def.id}`, def.sample)); setStdin(def.stdin || ''); setSetup(def.setup || ''); setOut(null); setPreview('');
-  }, [langId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [langId]);
   useEffect(() => { save(`codeck.lab.code.${def.id}`, code); }, [code, def.id]);
 
   const run = async () => {
@@ -48,7 +48,7 @@ export default function Lab() {
       setOut({ status: 'UNAVAILABLE', stdout: '', stderr: t('lab.unavailable'), durationMs: 0 });
     } finally { setRunning(false); }
   };
-  const copy = async () => { try { await navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* sem permissão */ } };
+  const copy = async () => { try { await navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch {  } };
 
   return (
     <div className="stack">

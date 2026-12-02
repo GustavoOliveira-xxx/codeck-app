@@ -14,10 +14,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 
-/**
- * Cliente do executor isolado (processo separado, ver executor/). A API nunca executa código de estudante.
- * Estados: OK, COMPILE_ERROR, RUNTIME_ERROR, TIMEOUT, OUTPUT_LIMIT, REJECTED (restrição), UNAVAILABLE.
- */
 @Component
 public class ExecutorClient {
     private static final Logger log = LoggerFactory.getLogger(ExecutorClient.class);

@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { checkOffline, normOutput, normText } from './grading';
 
-// Mesmos casos do backend (GradingParityTest): a correção offline concorda com a do servidor.
 const file = JSON.parse(readFileSync(resolve(__dirname, '../../../backend/src/test/resources/grading-cases.json'), 'utf8'));
 
 describe('correção offline', () => {

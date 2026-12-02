@@ -8,10 +8,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/**
- * Caixa de saída de e-mails para desenvolvimento e testes (somente com CODECK_MAIL_MODE=outbox).
- * Desligada no perfil prod: publicada, ela exporia os links de redefinição de senha de qualquer conta.
- */
 @RestController
 @RequestMapping("/api/dev")
 @Tag(name = "Desenvolvimento", description = "Disponível apenas no modo de e-mail outbox (local)")

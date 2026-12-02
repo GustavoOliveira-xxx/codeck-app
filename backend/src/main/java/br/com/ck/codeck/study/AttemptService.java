@@ -36,10 +36,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-/**
- * Registro e correção de tentativas (online e offline pela mesma regra). Cada tentativa traz um clientEventId estável;
- * o resultado do primeiro processamento é guardado e devolvido em reenvios, sem duplicar tentativa, XP ou ofensiva.
- */
 @Service
 public class AttemptService {
     public static final Set<String> MODES = Set.of("lesson", "train", "review", "debug", "diagnostic");
@@ -102,7 +98,6 @@ public class AttemptService {
         result.put("exerciseId", ex.id());
         result.put("courseVersion", course.version());
         if ("EXEC_UNAVAILABLE".equals(g.status()) || "REJECTED".equals(g.status())) {
-            // Indisponibilidade não conta como erro do estudante: oferece a atividade alternativa e não registra.
             if (ex.node().has("alternative")) result.set("alternative", StudentViews.exercise(ex.node().get("alternative"), false));
             return result;
         }
@@ -120,7 +115,6 @@ public class AttemptService {
                     .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "in_progress", "Evento em processamento; reenvie em instantes"));
         }
 
-        // Solução revelada após duas tentativas erradas no mesmo exercício (ou após acertar).
         int wrongBefore = db.sql("SELECT COUNT(*) FROM attempts WHERE learner_id = ? AND exercise_id = ? AND correct = FALSE").params(learnerId, ex.id()).query(Integer.class).single();
         if (g.correct() || wrongBefore >= 2) {
             JsonNode sol = Grader.solution(ex.node());
@@ -163,10 +157,6 @@ public class AttemptService {
 
     public record LessonOutcome(boolean completed, boolean newlyCompleted, Double score, Boolean passed, int remaining, int xp) {}
 
-    /**
-     * Aula comum: concluída quando cada exercício obrigatório tem um acerto (o código pode ser substituído pela alternativa).
-     * Desafio/avaliação final: nota = acertos na primeira resposta de cada obrigatório na sessão; aprovado se nota >= passScore.
-     */
     public LessonOutcome evaluateLesson(String learnerId, CourseIndex course, CourseIndex.LessonRef lesson, String sessionId, Instant at) {
         List<CourseIndex.ExerciseRef> required = course.requiredExercises(lesson.id());
         boolean wasCompleted = progress.isCompleted(learnerId, lesson.id());
@@ -214,7 +204,7 @@ public class AttemptService {
     public CourseIndex resolveCourse(String courseId, Integer version) {
         if (courseId == null) throw ApiException.badRequest("course_required", "courseId obrigatório");
         if (version != null) {
-            try { return content.version(courseId, version); } catch (ApiException ignored) { /* cai para a publicada */ }
+            try { return content.version(courseId, version); } catch (ApiException ignored) {  }
         }
         return content.publishedCourse(courseId).orElseThrow(() -> ApiException.notFound("Curso"));
     }

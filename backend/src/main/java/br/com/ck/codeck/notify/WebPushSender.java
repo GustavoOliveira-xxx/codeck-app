@@ -32,10 +32,6 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.Base64;
 
-/**
- * Web Push com JDK puro: criptografia de conteúdo aes128gcm (RFC 8291 / RFC 8188) e autenticação VAPID (RFC 8292, ES256).
- * Chaves VAPID em base64url: pública = ponto P-256 não comprimido (65 bytes), privada = escalar (32 bytes).
- */
 public class WebPushSender {
     private static final Base64.Decoder B64 = Base64.getUrlDecoder();
     private static final Base64.Encoder B64E = Base64.getUrlEncoder().withoutPadding();
@@ -72,7 +68,6 @@ public class WebPushSender {
         return header + "." + claims + "." + B64E.encodeToString(s.sign());
     }
 
-    /** Criptografa um único registro aes128gcm para o agente do usuário. */
     public static byte[] encrypt(byte[] plaintext, byte[] uaPublic, byte[] authSecret) throws Exception {
         KeyPair as = generate();
         byte[] asPublic = encodePoint((ECPublicKey) as.getPublic());
@@ -151,7 +146,6 @@ public class WebPushSender {
         return o.toByteArray();
     }
 
-    /** Gera um par de chaves VAPID (base64url) para configurar o ambiente. */
     public static String[] generateVapidKeys() throws Exception {
         KeyPair kp = generate();
         byte[] pub = encodePoint((ECPublicKey) kp.getPublic());

@@ -1,6 +1,3 @@
-/* Opções do estúdio: paletas, estilos de botão, cantos e tamanho de texto. Aplicadas por atributos em .lab-mix. */
-
-/* ---------- Paletas (todas escuras, texto com contraste AA) ---------- */
 .lab-mix[data-pal='galaxia'] .v2 {
   --bg0: #070b1d; --bg1: #0d1330; --bg2: #141c42; --bg3: #1d2756; --bg4: #27336b; --line: #2c3a70; --line2: #43549a;
   --tx: #eef1ff; --tx2: #bcc5ee; --tx3: #9ea9d8;
@@ -35,14 +32,11 @@
 }
 .lab-mix[data-pal='contraste'] .v2 .fo-opt, .lab-mix[data-pal='contraste'] .v2 .cl-lines, .lab-mix[data-pal='contraste'] .v2 .streak-chip { border-color: #d0d0d0; }
 
-/* ---------- Estilos de botão ---------- */
-/* Pílula: totalmente arredondado, base fina e brilho na face. */
 .lab-mix[data-btn='pilula'] .pb { --d: 3px; border-radius: 999px; }
 .lab-mix[data-btn='pilula'] .pb-face { border-radius: 999px; background: linear-gradient(180deg, color-mix(in srgb, var(--pb-face) 78%, #fff), var(--pb-face) 55%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), 0 8px 18px -8px var(--pb-face); }
 .lab-mix[data-btn='pilula'] .pb:disabled .pb-face { background: var(--bg3); box-shadow: inset 0 0 0 2px var(--line); }
 .lab-mix[data-btn='pilula'] .pb[data-down] .pb-face { box-shadow: inset 0 2px 6px rgb(0 0 0 / .35); }
 
-/* Neon: face escura, contorno luminoso; ao apertar o brilho cresce. */
 .lab-mix[data-btn='neon'] .pb { --d: 0px; box-shadow: none; }
 .lab-mix[data-btn='neon'] .pb-face {
   background: rgb(8 4 14 / .85); color: color-mix(in srgb, var(--pb-face) 45%, #ffffff); border: 2px solid var(--pb-face);
@@ -55,7 +49,6 @@
 .lab-mix[data-btn='neon'] .pb:disabled .pb-face { color: var(--tx3); border-color: var(--line2); box-shadow: none; text-shadow: none; }
 .lab-mix[data-btn='neon'][data-press='reduzido'] .pb[data-down] .pb-face { transform: none; }
 
-/* Pixel: cantos retos em degrau, sombra dura deslocada para baixo e para a direita. */
 .lab-mix[data-btn='pixel'] .pb { --d: 5px; border-radius: 0; box-shadow: var(--d) var(--d) 0 var(--pb-edge); margin-right: var(--d); }
 .lab-mix[data-btn='pixel'] .pb-face {
   border-radius: 0; box-shadow: inset 0 3px 0 rgb(255 255 255 / .25), inset 0 -3px 0 rgb(0 0 0 / .2);
@@ -66,6 +59,5 @@
 @keyframes pb-release-pixel { 0% { transform: translate(var(--d), var(--d)); box-shadow: 0 0 0 var(--pb-edge); } 100% { transform: translate(0, 0); box-shadow: var(--d) var(--d) 0 var(--pb-edge); } }
 .lab-mix[data-btn='pixel'][data-press='reduzido'] .pb[data-down] { transform: none; box-shadow: var(--d) var(--d) 0 var(--pb-edge); }
 
-/* ---------- Tamanho de texto e cantos ---------- */
 .lab-mix[data-text='grande'] .v2 { zoom: 1.15; }
 .lab-mix[data-corner='reto'] .v2 :is(.pb, .pb-face, .fo-opt, .fo-key, .cl-lines, .fb, .hint, .sr, .sr-streak, .streak-chip, .sp, .sp-stats > div, .sp-day, .lc-stat, .lc-ring, .ab-hint, .fb-link, .fix-tag, .fb-badge) { border-radius: 4px; }

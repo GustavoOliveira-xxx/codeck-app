@@ -33,7 +33,7 @@ export function Onboarding() {
   const { refresh } = useAuth();
   const nav = useNavigate();
   const [p, setP] = useState<any>({ experience: '', goal: '', interests: [], knownLanguages: [], difficulties: [], startChoice: 'zero' });
-  useEffect(() => { api('/api/me/profile').then((x) => x && x.experience && setP({ ...p, ...x })).catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { api('/api/me/profile').then((x) => x && x.experience && setP({ ...p, ...x })).catch(() => {}); }, []);
   const interestLabel = (o: string) => ({ web: lang === 'en' ? 'Web' : 'Web', backend: 'Back-end', mobile: 'Mobile', data: lang === 'en' ? 'Data' : 'Dados', games: lang === 'en' ? 'Games' : 'Jogos', automation: lang === 'en' ? 'Automation' : 'Automação' } as any)[o];
   const save = async () => {
     await api('/api/me/profile', { method: 'PUT', body: p });

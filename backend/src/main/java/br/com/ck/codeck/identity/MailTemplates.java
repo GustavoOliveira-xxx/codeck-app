@@ -1,6 +1,5 @@
 package br.com.ck.codeck.identity;
 
-/** Textos de e-mail transacional em PT-BR e inglês. */
 final class MailTemplates {
     private MailTemplates() {}
 

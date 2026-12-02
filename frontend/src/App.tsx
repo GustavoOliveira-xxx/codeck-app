@@ -36,8 +36,6 @@ function RequireAuth({ children, roles }: { children: ReactNode; roles?: string[
 
 export function App() {
   const loc = useLocation();
-  // Laboratório de design: rota própria, fora da casca do app, sem login e sem gravar dados.
-  // Lab 2 (tema escuro, movimento e ofensiva) em /design-lab/v2; o lab 1 continua em /design-lab.
   if (loc.pathname.startsWith('/design-lab/v2')) {
     return <Suspense fallback={<Loading />}><DesignLabV2 /></Suspense>;
   }

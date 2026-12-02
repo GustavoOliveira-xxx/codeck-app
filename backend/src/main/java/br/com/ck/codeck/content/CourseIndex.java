@@ -9,14 +9,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** Índice imutável de uma versão de curso: aulas em ordem pedagógica e exercícios (inclui variantes e alternativas). */
 public final class CourseIndex {
     public record LessonRef(String id, String courseId, String moduleId, String unitId, String kind, JsonNode node, int order) {
         public double passScore() { return node.path("passScore").asDouble(0.7); }
         public boolean scored() { return "challenge".equals(kind) || "final".equals(kind); }
     }
 
-    /** role: main (exercício da aula), variant (questão equivalente), alternative (substitui um code sem executor). */
     public record ExerciseRef(String id, String courseId, String lessonId, String role, String parentId, JsonNode node) {
         public String type() { return node.path("type").asText(); }
         public String competency() { return node.path("competency").asText(); }
@@ -91,7 +89,6 @@ public final class CourseIndex {
     public String competencyTitle(String comp) { return competencyTitles.getOrDefault(comp, comp); }
     public Optional<ModuleRef> module(String moduleId) { return modules.stream().filter(m -> m.id().equals(moduleId)).findFirst(); }
 
-    /** Exercícios obrigatórios de uma aula (main + required). */
     public List<ExerciseRef> requiredExercises(String lessonId) {
         return exerciseById.values().stream().filter(e -> e.lessonId().equals(lessonId) && e.required()).toList();
     }

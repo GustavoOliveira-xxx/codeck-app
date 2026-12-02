@@ -3,7 +3,6 @@ package br.com.ck.codeck.executor;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** JSON mínimo (objeto plano de strings) para manter o executor sem dependências. */
 final class MiniJson {
     private MiniJson() {}
 

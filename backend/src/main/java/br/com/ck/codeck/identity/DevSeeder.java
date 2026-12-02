@@ -16,10 +16,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.EnumSet;
 
-/**
- * Contas fictícias para desenvolvimento e para o ambiente demonstrativo (recrutadores). Só roda com
- * codeck.seed.enabled=true e senha definida; em produção fica desligado por padrão.
- */
 @Component
 @Order(20)
 public class DevSeeder implements ApplicationRunner {

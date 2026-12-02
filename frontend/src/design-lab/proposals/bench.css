@@ -1,4 +1,3 @@
-/* Proposta 2: Bancada de programação. O que você escreveu e o que obteve, lado a lado. */
 .p-bench {
   --bg: #f3f4f7; --panel: #ffffff; --ink: #14161c; --muted: #4c5466; --line: #d5d9e2; --dark: #14161c; --dark-2: #1d2029; --dark-ink: #e7e9ee;
   --accent: #5b21b6; --ok: #146c3a; --bad: #a3231a; --gold: #8a6100;
@@ -27,7 +26,6 @@
 .b-seg span { width: 8px; height: 12px; border: 1px solid currentColor; opacity: .55; }
 .b-seg span.on { background: currentColor; opacity: 1; }
 
-/* Aprender */
 .b-home { padding: 24px 16px; max-width: 1080px; width: 100%; margin: 0 auto; display: grid; gap: 20px; }
 .b-last { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 14px; }
 .b-last h1 { font: 600 20px "JetBrains Mono", monospace; margin: 0; word-break: break-word; }
@@ -50,7 +48,6 @@
 .b-courses .b-seg span { width: 5px; }
 .b-courses p { display: flex; gap: 6px; align-items: center; margin: 12px 0 0; }
 
-/* Aula */
 .b-crumb { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 8px 16px; font-size: 12.5px; border-bottom: 1px solid var(--line); background: var(--panel); }
 .b-crumb .b-seg { color: var(--accent); margin-left: auto; }
 .b-tabs { display: flex; position: sticky; top: 0; z-index: 3; background: var(--panel); border-bottom: 1px solid var(--line); }

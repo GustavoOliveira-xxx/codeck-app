@@ -5,8 +5,8 @@ import { CodeBlock } from './CodeBlock';
 import { Flowchart } from './Flowchart';
 import { inline, Markdown } from './Markdown';
 import { Icon } from './Icon';
+import { Sparks } from './StreakUI';
 
-// Editor carregado sob demanda: só exercícios de código baixam o CodeMirror.
 const CodeEditor = lazy(() => import('./CodeEditor').then((m) => ({ default: m.CodeEditor })));
 
 export type Result = {
@@ -41,7 +41,6 @@ export function isAnswered(ex: any, a: any): boolean {
   }
 }
 
-/** Entrada da resposta para cada formato de exercício. Tudo operável por teclado e com rótulos para leitor de tela. */
 export function ExerciseInput({ ex, value, onChange, disabled, onSubmit }: { ex: any; value: any; onChange: (v: any) => void; disabled?: boolean; onSubmit?: () => void }) {
   const { lang, t } = useI18n();
   const gid = useId();
@@ -223,7 +222,7 @@ export function Feedback({ ex, result, aside }: { ex: any; result: Result; aside
   };
   return (
     <div className={`feedback ${ok ? 'ok' : 'bad'}`} role="status" aria-live="polite">
-      {ok && <span className="fx-stamp" aria-hidden="true">{t('lesson.stamp')}</span>}
+      {ok && <Sparks count={16} spread={0.7} />}
       {aside}
       <h3><span className="fb-icon"><Icon name={ok ? 'check' : 'cross'} size={22} /></span>{ok ? t('lesson.correct') : (result.status && result.status !== 'GRADED' ? t(`lesson.status.${result.status}` as any) : t('lesson.incorrect'))}</h3>
       {result.offline && <p className="small">{t('lesson.offlineGraded')}</p>}
@@ -242,7 +241,6 @@ export function Feedback({ ex, result, aside }: { ex: any; result: Result; aside
   );
 }
 
-/** Mantém o estado da resposta reiniciado quando o exercício muda. */
 export function useAnswer(ex: any) {
   const [value, setValue] = useState<any>(() => emptyAnswer(ex));
   useEffect(() => setValue(emptyAnswer(ex)), [ex?.id]);

@@ -1,4 +1,3 @@
-# Imagem única da API + frontend (mesma origem). O executor roda em processo/host separado (executor/Dockerfile).
 FROM node:22-alpine AS web
 WORKDIR /web
 COPY frontend/package.json frontend/package-lock.json ./

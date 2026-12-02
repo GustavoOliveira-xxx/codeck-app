@@ -99,7 +99,6 @@ export function Register() {
     try {
       const r: any = await api('/api/auth/register', { method: 'POST', body: { ...f, locale: lang, timezone: timezone(), acceptTerms: terms, ageGroup: age, guardianConsent: guardian } });
       if (r?.status === 'can_login') {
-        // Hospedagem sem provedor de e-mail: a conta já está ativa, então entra direto.
         await api('/api/auth/login', { method: 'POST', body: { email: f.email, password: f.password } });
         await refresh();
         navigate('/aprender', { replace: true });
@@ -146,7 +145,7 @@ export function VerifyEmail() {
     api<Me>('/api/auth/verify-email', { method: 'POST', body: { token: params.get('token') } })
       .then((me) => { setMe(me); setTimeout(() => nav(nextPath(me), { replace: true }), 900); })
       .catch((e) => setError(errText(e)));
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div className="card celebrate" style={{ maxWidth: 480, margin: '0 auto' }}>
       {error ? <div className="alert error" role="alert">{error}</div> : <><Zolack move="wave" size="md" /><p role="status">{t('auth.verifying')}</p></>}

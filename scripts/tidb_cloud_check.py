@@ -1,21 +1,4 @@
 #!/usr/bin/env python3
-"""Verificação NÃO destrutiva do CodeCK publicado com o TiDB Cloud existente.
-
-Nunca apaga, trunca ou recria nada. Só lê o banco (SELECT) e usa a API pública como um estudante de teste.
-
-  snapshot <arquivo.json>             conta as linhas de cada tabela (somente leitura)
-  compare  <antes.json> <depois.json> falha se alguma tabela perdeu linhas ou sumiu
-  persist                             conta de teste estuda pela API: erra, acerta, conclui a aula, ganha XP e ofensiva
-  verify                              em outra sessão (ex.: depois de reiniciar ou republicar), confere na API e no banco
-
-Variáveis:
-  API                  URL publicada, ex.: https://codeck.onrender.com
-  TEST_EMAIL           conta de teste (padrão: codeck-teste-persistencia@example.com); criada se não existir
-  TEST_PASSWORD        senha da conta de teste (obrigatória; guarde como segredo)
-  STATE_FILE           arquivo de estado entre persist e verify (padrão: codeck-cloud-check.json)
-  CODECK_DB_HOST, CODECK_DB_PORT, CODECK_DB_USER, CODECK_DB_PASSWORD, CODECK_DB_NAME, CODECK_DB_SSL_CA (TLS do TiDB Cloud)
-Requer: pip install pymysql
-"""
 import http.cookiejar, json, os, sys, time, urllib.error, urllib.request, uuid
 
 API = os.environ.get("API", "").rstrip("/")
@@ -32,7 +15,6 @@ def db():
     if os.environ.get("CODECK_DB_SSL_CA"):
         cfg["ssl"] = {"ca": os.environ["CODECK_DB_SSL_CA"]}
     c = pymysql.connect(**cfg)
-    # Sessão somente leitura: qualquer escrita acidental falha no próprio banco.
     with c.cursor() as cur:
         try:
             cur.execute("SET SESSION TRANSACTION READ ONLY")
@@ -86,7 +68,7 @@ class Api:
                     return r.status, json.loads(r.read() or b"null")
             except urllib.error.HTTPError as e:
                 if e.code in (502, 503, 504) and i < retries - 1:
-                    time.sleep(15)  # plano gratuito acordando
+                    time.sleep(15)
                     continue
                 raw = e.read()
                 try:
@@ -144,7 +126,7 @@ def persist():
     for ex in lesson["exercises"]:
         s, last = api.call("POST", f"/api/lessons/{LESSON}/attempts", {"clientEventId": "ev-" + uuid.uuid4().hex, "exerciseId": ex["id"], "answer": correct(ex), "courseVersion": version})
         assert s == 200 and last["correct"], last
-    for _ in range(2):  # o mesmo evento duas vezes não pode duplicar
+    for _ in range(2):
         s, r = api.call("POST", f"/api/lessons/{LESSON}/attempts", {"clientEventId": dup, "exerciseId": ex0["id"], "answer": correct(ex0), "courseVersion": version})
     s, after = api.call("GET", "/api/me/dashboard")
     assert last["lesson"]["completed"], last
@@ -156,7 +138,7 @@ def persist():
 
 def verify():
     st = json.load(open(STATE))
-    api = login()  # sessão nova, como outro aparelho
+    api = login()
     s, dash = api.call("GET", "/api/me/dashboard")
     _, lesson = api.call("GET", f"/api/lessons/{LESSON}")
     assert lesson.get("completed") is True, lesson
@@ -181,4 +163,4 @@ if __name__ == "__main__":
     elif cmd == "compare": compare(sys.argv[2], sys.argv[3])
     elif cmd == "persist": persist()
     elif cmd == "verify": verify()
-    else: sys.exit(__doc__)
+    else: sys.exit("uso: tidb_cloud_check.py snapshot <arquivo.json> | compare <antes.json> <depois.json> | persist | verify")

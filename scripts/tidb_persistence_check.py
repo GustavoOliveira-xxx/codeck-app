@@ -1,14 +1,4 @@
 #!/usr/bin/env python3
-"""Validação de persistência no TiDB (ou MySQL compatível).
-
-Fases (rode uma por vez):
-  prepare   cria o banco e a tabela lesson_progress no formato do protótipo, com um registro já concluído
-  attempts  com a API no ar, responde errado, certo e repete a aula html-estrutura como visitante (cookie codeck_learner)
-  verify    confere no banco e pela API (após reiniciar a API) que o estado esperado foi gravado e recuperado
-
-Variáveis: CODECK_DB_HOST, CODECK_DB_PORT, CODECK_DB_USER, CODECK_DB_PASSWORD, CODECK_DB_NAME, API (ex.: http://127.0.0.1:18086)
-Para TLS (TiDB Cloud) defina CODECK_DB_SSL_CA com o caminho do certificado. Requer: pip install pymysql
-"""
 import json, os, sys, urllib.request, http.cookiejar, uuid
 
 import pymysql

@@ -68,7 +68,6 @@ const TABS: { id: Tab; label: string; icon: Parameters<typeof Icon>[0]['name']; 
   { id: 'escolha', label: 'Minha escolha', icon: 'check', hint: 'Revise tudo o que escolheu e copie o resumo ou o link para me enviar.' },
 ];
 
-/** Moldura com a largura real do aparelho; as propostas respondem à largura da moldura (container queries). */
 function Frame({ device, children, label, max }: { device: 'mobile' | 'desktop'; children: ReactNode; label: string; max?: number }) {
   const outer = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -96,19 +95,16 @@ function pulseOf(demo: Demo): BgPulse {
   return { kind: k === 'press' ? 'press' : k, n: demo.state.fx.n } as BgPulse;
 }
 
-/** A prévia: fundo animado, proposta (com troca de tela animada) e a camada do Zolack. */
 const zfn: ZFn = (k) => <ZSpot spot={k === 'milestone' ? 'milestone' : k === 'hint' ? 'hint' : 'complete'} />;
 
-/** A prévia: fundo animado, proposta (com troca de tela animada) e o Zolack em GIF nos momentos escolhidos. */
 function Preview({ demo, st, replays, original }: { demo: Demo; st: Studio; replays: number; original: boolean }) {
   const p = PROPOSALS.find((x) => x.id === st.p) ?? PROPOSALS[0];
   const { state: s, actions } = demo;
-  // No acerto, o código aparece corrigido logo depois da faixa verde.
   useEffect(() => {
     if (!(s.screen === 'lesson' && s.check?.ok && s.moment === 'correct')) return;
     const t = setTimeout(() => actions.showFix(), st.anim.reduced ? 0 : 450 / st.anim.speed);
     return () => clearTimeout(t);
-  }, [s.moment, s.fx.n, s.screen]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [s.moment, s.fx.n, s.screen]);
   const attrs = animAttrs(st.anim);
   return (
     <AnimContext.Provider value={st.anim}>
@@ -124,7 +120,6 @@ function Preview({ demo, st, replays, original }: { demo: Demo; st: Studio; repl
   );
 }
 
-/** Roteiro automático do fluxo da aula (retomar, errar, dica, tentar de novo, acertar, ofensiva). */
 function useAutoplay(demo: Demo, bump: () => void) {
   const timers = useRef<number[]>([]);
   const [running, setRunning] = useState(false);
@@ -150,7 +145,7 @@ function useAutoplay(demo: Demo, bump: () => void) {
     for (const [t, f] of steps) { acc = t; timers.current.push(window.setTimeout(f, t)); }
     void acc;
   };
-  useEffect(() => stop, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => stop, []);
   return { running, play, stop };
 }
 
@@ -359,14 +354,14 @@ export default function LabV2({ standalone = false }: { standalone?: boolean }) 
   const auto = useAutoplay(demo, bump);
   const full = init.full;
 
-  useEffect(() => { document.title = 'Laboratório de design · CodeCK'; if (init.m && init.m !== 'home') demo.actions.goTo(init.m); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { document.title = 'Laboratório de design · CodeCK'; if (init.m && init.m !== 'home') demo.actions.goTo(init.m); }, []);
   const params = useMemo(() => {
     const h = new URLSearchParams({ tab, ...studioParams(st), d: device, m: demo.state.moment, s: demo.state.scenario });
     if (bw) h.set('bw', '1');
     if (full) h.set('full', '1');
     return h;
   }, [tab, st, device, demo.state.moment, demo.state.scenario, bw, full]);
-  useEffect(() => { try { history.replaceState(null, '', `${location.pathname}${location.search}#${params}`); } catch { /* moldura sem permissão */ } }, [params]);
+  useEffect(() => { try { history.replaceState(null, '', `${location.pathname}${location.search}#${params}`); } catch {  } }, [params]);
   const link = (() => { try { const u = new URL(location.href); const h = new URLSearchParams(params); h.delete('tab'); u.hash = h.toString(); return u.toString(); } catch { return ''; } })();
 
   const view = <Preview demo={demo} st={st} replays={replays} original={original} />;

@@ -49,11 +49,10 @@ function readHash() {
   return { p, d, m, full: h.get('full') === '1', bw: h.get('bw') === '1' };
 }
 
-/** Moldura com largura real do dispositivo; o layout das propostas responde à largura da moldura (container queries). */
 function Frame({ device, children, label }: { device: 'mobile' | 'desktop'; children: ReactNode; label: string }) {
   const outer = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
-  const W = device === 'mobile' ? 410 : 1280, H = device === 'mobile' ? 864 : 820; // celular: 390 px úteis + moldura
+  const W = device === 'mobile' ? 410 : 1280, H = device === 'mobile' ? 864 : 820;
   useLayoutEffect(() => {
     const el = outer.current; if (!el) return;
     const ro = new ResizeObserver(() => setScale(Math.min(1, el.clientWidth / W)));
@@ -80,16 +79,15 @@ export default function DesignLab({ standalone = false }: { standalone?: boolean
   const full = initial.full;
   const current = PROPOSALS.find((p) => p.id === proposal)!;
 
-  useEffect(() => { document.title = 'Laboratório de design · CodeCK'; if (initial.m !== 'home') demo.actions.goTo(initial.m); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { document.title = 'Laboratório de design · CodeCK'; if (initial.m !== 'home') demo.actions.goTo(initial.m); }, []);
   useEffect(() => {
     const h = new URLSearchParams({ p: proposal, d: device, m: demo.state.moment });
     if (bw) h.set('bw', '1');
     if (full) h.set('full', '1');
-    try { history.replaceState(null, '', `${location.pathname}${location.search}#${h}`); } catch { /* moldura que não permite alterar o endereço */ }
+    try { history.replaceState(null, '', `${location.pathname}${location.search}#${h}`); } catch {  }
   }, [proposal, device, demo.state.moment, bw, full]);
 
   if (full) {
-    // Modo tela cheia: a proposta ocupa a janela real (usado nas capturas e para testar no aparelho).
     return <div className={`dl-full${bw ? ' dl-bw' : ''}`}><div className="dl-viewport dl-viewport-full">{current.render(demo)}</div></div>;
   }
 

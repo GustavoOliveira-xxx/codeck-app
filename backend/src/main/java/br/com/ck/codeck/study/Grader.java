@@ -11,7 +11,6 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Correção determinística e autoritativa. Soluções alternativas de código são aceitas quando a saída confere. */
 @Component
 public class Grader {
     private final ExecutorClient executor;
@@ -35,7 +34,6 @@ public class Grader {
         return new Grade(correct, "GRADED", feedback, ex.get("explanation"), solution(ex), List.of(), null);
     }
 
-    /** Verifica a resposta para tipos estruturados. */
     public static boolean check(JsonNode ex, JsonNode a) {
         if (a == null || a.isNull() || a.isMissingNode()) return false;
         String type = ex.path("type").asText();

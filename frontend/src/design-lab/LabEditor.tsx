@@ -10,7 +10,6 @@ import { javascript } from '@codemirror/lang-javascript';
 export type EditorTheme = 'paper' | 'bench' | 'workshop';
 export type LabEditorHandle = { jumpTo: (line: number) => void; focus: () => void };
 
-// Destaque da linha que merece revisão (fundo + marcador na margem, perceptível também sem cor).
 const setReview = StateEffect.define<number | null>();
 class ReviewMarker extends GutterMarker { toDOM() { const s = document.createElement('span'); s.className = 'cm-review-mark'; s.textContent = '▸'; s.setAttribute('aria-hidden', 'true'); return s; } }
 const reviewField = StateField.define<{ deco: DecorationSet; line: number | null }>({
@@ -90,7 +89,6 @@ const THEMES: Record<EditorTheme, any[]> = {
 
 type Props = { value: string; onChange: (v: string) => void; theme: EditorTheme; reviewLine: number | null; label: string; onRun?: () => void; minHeight?: number };
 
-/** Editor do lab: tema por proposta, linha a revisar e salto para a linha mantendo o estado (cursor, rolagem, histórico). */
 export const LabEditor = forwardRef<LabEditorHandle, Props>(function LabEditor({ value, onChange, theme, reviewLine, label, onRun, minHeight = 220 }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
@@ -98,7 +96,6 @@ export const LabEditor = forwardRef<LabEditorHandle, Props>(function LabEditor({
   const run = useRef(onRun); run.current = onRun;
 
   useEffect(() => {
-    // Em telas estreitas o código quebra linha: sem rolagem horizontal e leitura mais confortável no celular.
     const narrow = (host.current?.closest('.dl-viewport') as HTMLElement | null ?? document.documentElement).clientWidth < 600;
     const v = new EditorView({
       parent: host.current!,
@@ -116,7 +113,7 @@ export const LabEditor = forwardRef<LabEditorHandle, Props>(function LabEditor({
     view.current = v;
     v.dispatch({ effects: setReview.of(reviewLine) });
     return () => v.destroy();
-  }, [theme]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [theme]);
 
   useEffect(() => {
     const v = view.current;

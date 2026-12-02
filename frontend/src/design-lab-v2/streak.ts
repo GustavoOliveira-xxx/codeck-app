@@ -1,9 +1,3 @@
-/**
- * Ofensiva do lab com as mesmas regras da V1 (porte fiel de StreakService.compute no backend):
- * saldo inicial e máximo de 2 proteções; uma proteção é consumida por dia passado sem estudo enquanto há sequência;
- * repõe uma depois de 7 dias estudados com saldo abaixo do máximo; dia protegido mantém a sequência sem contar como
- * estudado; hoje sem estudo ainda não quebra a sequência. Os dados são de demonstração e vivem só na memória da página.
- */
 export const RULES = { initialFreezes: 2, maxFreezes: 2, refillAfterDays: 7 };
 export const MILESTONES = [7, 14, 30, 50, 100, 365];
 
@@ -38,19 +32,16 @@ export function compute(studied: Set<string>, today: string, cfg = RULES): Strea
   return { current: streak, best, freezes: balance, studiedToday: studied.has(today), protectedDays: protectedDays.filter((p) => p >= cutoff), today };
 }
 
-/** Hoje fixo da demonstração, para que capturas e testes sejam reproduzíveis. */
 export const DEMO_TODAY = '2026-11-29';
 
 export type ScenarioId = 'pendente' | 'primeira' | 'segunda' | 'protecao' | 'marco';
 export type Scenario = { id: ScenarioId; label: string; detail: string; studied: string[]; lessonsToday: number; celebrated: number[] };
 
-/** Dias consecutivos terminando em `last` (inclusive). */
 function run(last: string, length: number) {
   return Array.from({ length }, (_, i) => addDays(last, -i));
 }
 
 const yesterday = addDays(DEMO_TODAY, -1);
-// Histórico comum: um recorde antigo de 21 dias, uma pausa e a sequência atual.
 const OLD_RECORD = run(addDays(DEMO_TODAY, -50), 21);
 
 export const SCENARIOS: Scenario[] = [
@@ -78,10 +69,9 @@ export const SCENARIOS: Scenario[] = [
 
 export type DayState = 'studied' | 'protected' | 'missed' | 'today-pending' | 'today-done' | 'future' | 'before';
 
-/** Últimas `weeks` semanas (segunda a domingo) com o estado de cada dia, para o histórico. */
 export function history(studied: Set<string>, s: Streak, weeks = 5): { iso: string; state: DayState }[] {
   const today = new Date(`${s.today}T00:00:00Z`);
-  const dow = (today.getUTCDay() + 6) % 7; // 0 = segunda
+  const dow = (today.getUTCDay() + 6) % 7;
   const start = addDays(s.today, -dow - (weeks - 1) * 7);
   const first = [...studied].sort()[0] ?? s.today;
   const prot = new Set(s.protectedDays);

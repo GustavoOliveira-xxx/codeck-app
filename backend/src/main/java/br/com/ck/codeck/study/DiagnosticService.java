@@ -20,10 +20,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-/**
- * Diagnóstico geral adaptativo de lógica e familiaridade: começa na dificuldade 2, sobe após acerto e desce após erro.
- * Pode ser pulado e retomado; refazer reinicia o estado. Competências específicas são avaliadas no percurso.
- */
 @Service
 public class DiagnosticService {
     public static final int LENGTH = 8;
@@ -98,7 +94,6 @@ public class DiagnosticService {
         return out;
     }
 
-    /** Nível: média ponderada pela dificuldade dos acertos. */
     static String level(ArrayNode answers) {
         double got = 0, total = 0;
         for (JsonNode a : answers) { int d = a.path("difficulty").asInt(1); total += d; if (a.path("correct").asBoolean()) got += d; }

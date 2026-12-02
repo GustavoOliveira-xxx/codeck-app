@@ -17,7 +17,6 @@ public class AppConfig {
     @Bean
     public Clock clock() { return Clock.systemUTC(); }
 
-    /** DATETIME é sempre UTC; o driver MySQL/TiDB devolve LocalDateTime, então serializamos com "Z" como o H2 (Timestamp). */
     @Bean
     public com.fasterxml.jackson.databind.Module utcLocalDateTimeModule() {
         com.fasterxml.jackson.databind.module.SimpleModule m = new com.fasterxml.jackson.databind.module.SimpleModule("codeck-utc");

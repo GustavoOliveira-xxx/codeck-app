@@ -31,11 +31,6 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 
-/**
- * Modos de prática. Treinar: sessão rápida (3, 5, 10, 15 min ou livre) por assunto/competência, priorizando
- * competências com menor domínio. Revisar: itens vencidos, erros recorrentes primeiro, com questões equivalentes.
- * Debug: exercícios de depuração. A seleção é determinística (semente = estudante + dia + parâmetros) para testes.
- */
 @Service
 public class PracticeService {
     public static final Map<Integer, Integer> ITEMS_BY_MINUTES = Map.of(3, 4, 5, 6, 10, 10, 15, 14, 0, 8);
@@ -94,7 +89,6 @@ public class PracticeService {
         return out;
     }
 
-    /** Revisão: vencidos; para cada item escolhe o original ou uma variante equivalente em rodízio. */
     List<Item> reviewItems(String learnerId, int count) {
         List<Item> out = new ArrayList<>();
         for (ReviewService.ReviewItem r : reviews.due(learnerId, count)) {
@@ -113,7 +107,6 @@ public class PracticeService {
         return out;
     }
 
-    /** Treino/Debug: exercícios de aulas já iniciadas ou concluídas, ponderados pelo menor domínio. */
     List<Item> pool(String learnerId, String courseId, String competencyId, boolean debugOnly, int count, String salt) {
         var prog = progress.forLearner(learnerId);
         Map<String, Double> mast = mastery.effectiveByCompetency(learnerId);
@@ -153,10 +146,6 @@ public class PracticeService {
         return out;
     }
 
-    /**
-     * Conclui uma sessão de prática. XP uma única vez por sessão (chave session:&lt;id&gt;), apenas se ao menos 60% dos
-     * itens tiverem tentativa registrada nessa sessão. Reenvio devolve o mesmo resultado.
-     */
     @Transactional
     public JsonNode complete(String learnerId, String sessionId, String clientEventId, Instant occurredAt) {
         String eventId = clientEventId != null ? clientEventId : "session-complete-" + sessionId;

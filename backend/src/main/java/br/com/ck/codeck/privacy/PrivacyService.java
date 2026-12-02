@@ -16,12 +16,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Exportação legível e exclusão controlada (exigem autenticação recente).
- * Exclusão: remove conta, identidades externas, sessões (todas revogadas), progresso, tentativas, XP, ofensiva,
- * conquistas, links compartilhados (deixam de funcionar), certificados (a verificação pública passa a "não encontrado"),
- * preferências, notificações e pedidos da demo. Fica apenas um registro de auditoria com o hash do id, sem dados pessoais.
- */
 @Service
 public class PrivacyService {
     private static final List<String> BY_LEARNER = List.of("lesson_progress", "attempts", "mastery", "review_items", "practice_sessions",

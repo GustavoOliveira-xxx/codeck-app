@@ -1,11 +1,8 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { Burst, CountUp, Odometer, RollingNumber, Typewriter, useAnim, useStyle } from './motion';
 
-/* Efeitos do catálogo que precisam de JS. Todos são decorativos (aria-hidden) e somem no movimento reduzido. */
-
 const GLYPHS = ['{ }', '</>', ';', '=>', '( )', '#', '[ ]', '&&', '++', '/>'];
 
-/** Decoração da faixa de acerto conforme o estilo escolhido. */
 export function CorrectDecor() {
   const st = useStyle('correct');
   if (st === 'reduzido' || st === 'faixa') return null;
@@ -21,7 +18,6 @@ export function CorrectDecor() {
   return null;
 }
 
-/** Besourinho que anda até a parte errada (estilo de erro "bug"). */
 export function CrawlingBug() {
   const st = useStyle('wrong');
   if (st !== 'bug') return null;
@@ -38,7 +34,6 @@ export function CrawlingBug() {
   );
 }
 
-/** Barra de progresso do módulo com o estilo escolhido. */
 export function ProgressBar({ value, total, label }: { value: number; total: number; label: string }) {
   const st = useStyle('progress');
   const pct = Math.round((value / total) * 100);
@@ -64,7 +59,6 @@ export function ProgressBar({ value, total, label }: { value: number; total: num
   );
 }
 
-/** Número do XP conforme o estilo (contagem, orbes voando, número saltando). */
 export function XpNumber({ value, run }: { value: number; run: boolean }) {
   const st = useStyle('xp');
   if (st === 'contagem') return <>+<CountUp to={value} run={run} /> XP</>;
@@ -76,14 +70,12 @@ export function XpNumber({ value, run }: { value: number; run: boolean }) {
   );
 }
 
-/** Contador da ofensiva conforme o estilo (rolar, chama, odômetro, clarão). */
 export function StreakNumber({ value }: { value: number }) {
   const st = useStyle('streak');
   if (st === 'odometro') return <Odometer value={value} />;
   return <RollingNumber value={value} />;
 }
 
-/** Decoração que acompanha o ícone quando o contador muda. */
 export function StreakFlourish({ on }: { on: boolean }) {
   const st = useStyle('streak');
   if (!on) return null;
@@ -92,7 +84,6 @@ export function StreakFlourish({ on }: { on: boolean }) {
   return null;
 }
 
-/** Comemoração do fim de aula (camada sobre a tela inteira da proposta). */
 export function Celebration({ run }: { run: boolean }) {
   const st = useStyle('celebrate');
   if (!run || st === 'reduzido') return null;
@@ -126,7 +117,6 @@ function Rays() {
   );
 }
 
-/** Canvas temporário (cerca de 2 s) que cobre a proposta. */
 function useCanvasFx(draw: (g: CanvasRenderingContext2D, w: number, h: number, t: number, dt: number) => boolean) {
   const ref = useRef<HTMLCanvasElement>(null);
   const a = useAnim();
@@ -148,7 +138,7 @@ function useCanvasFx(draw: (g: CanvasRenderingContext2D, w: number, h: number, t
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   return ref;
 }
 

@@ -3,7 +3,6 @@ import react from '@vitejs/plugin-react';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-// Grava um identificador de build no Service Worker para versionar e descartar caches antigos a cada publicação.
 function swVersion() {
   return {
     name: 'codeck-sw-version',
@@ -17,8 +16,6 @@ function swVersion() {
   };
 }
 
-// A API é servida pela mesma origem via proxy (cookies de sessão e CSRF sem CORS).
-// CODECK_PORT define a porta do backend local (padrão 8080; o guia usa 18085).
 const apiPort = process.env.CODECK_PORT || '8080';
 const target = `http://127.0.0.1:${apiPort}`;
 

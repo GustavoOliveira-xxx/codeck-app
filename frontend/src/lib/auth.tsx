@@ -26,7 +26,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (m.authenticated && m.id) {
       openAccount(m.id);
       startSync(m.id);
-      try { localStorage.setItem('codeck.me', JSON.stringify(m)); } catch { /* ignora */ }
+      try { localStorage.setItem('codeck.me', JSON.stringify(m)); } catch {  }
       if (m.preferences?.uiLocale && m.preferences.uiLocale !== lang) setLang(m.preferences.uiLocale);
     } else {
       startSync(null);
@@ -40,7 +40,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setOfflineAccount(null);
       return m;
     } catch {
-      // Offline: reabre a última conta deste dispositivo para estudar o conteúdo já armazenado.
       const acc = lastAccount();
       let cached: Me | null = null;
       try { cached = JSON.parse(localStorage.getItem('codeck.me') || 'null'); } catch { cached = null; }
@@ -52,13 +51,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [apply]);
 
-  useEffect(() => { refresh(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { refresh(); }, []);
 
   const logout = useCallback(async () => {
     const id = me?.id;
-    try { await api('/api/auth/logout', { method: 'POST' }); } catch { /* sessão já encerrada */ }
+    try { await api('/api/auth/logout', { method: 'POST' }); } catch {  }
     if (id) await discardAccount(id);
-    try { localStorage.removeItem('codeck.me'); localStorage.removeItem('codeck.lastAccount'); sessionStorage.clear(); } catch { /* ignora */ }
+    try { localStorage.removeItem('codeck.me'); localStorage.removeItem('codeck.lastAccount'); sessionStorage.clear(); } catch {  }
     startSync(null);
     setMeState({ authenticated: false });
   }, [me]);

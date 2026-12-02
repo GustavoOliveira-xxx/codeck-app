@@ -47,7 +47,6 @@ class StreakServiceTest {
     void reposicaoAposSeteDiasDeEstudoAteOLimite() {
         TreeSet<LocalDate> days = new TreeSet<>();
         days.add(D);
-        // dia D+1 ausente consome 1 proteção; depois 7 dias estudados repõem 1.
         for (int i = 2; i <= 8; i++) days.add(D.plusDays(i));
         var s = StreakService.compute(days, D.plusDays(8), CFG);
         assertThat(s.freezes()).isEqualTo(2);
@@ -67,7 +66,6 @@ class StreakServiceTest {
 
     @Test
     void meiaNoiteEFusoDaContaDefinemODia() {
-        // 02:30 UTC do dia 2 ainda é 23:30 do dia 1 em São Paulo (UTC-3).
         Instant t = Instant.parse("2026-11-02T02:30:00Z");
         assertThat(t.atZone(ZoneId.of("America/Sao_Paulo")).toLocalDate()).isEqualTo(LocalDate.of(2026, 11, 1));
         assertThat(t.atZone(ZoneId.of("Asia/Tokyo")).toLocalDate()).isEqualTo(LocalDate.of(2026, 11, 2));

@@ -1,14 +1,4 @@
 #!/usr/bin/env python3
-"""Backup lógico e restauração verificável do banco do CodeCK (TiDB/MySQL), sem ferramentas extras além de pymysql.
-
-  backup  <arquivo.jsonl.gz>                 exporta schema (SHOW CREATE TABLE) e dados de todas as tabelas
-  restore <arquivo.jsonl.gz> <banco-destino> recria as tabelas e os dados em um banco novo (nunca sobrescreve um banco existente)
-  verify  <arquivo.jsonl.gz> <banco>         compara contagem e checksum de cada tabela com o backup
-
-Conexão: CODECK_DB_HOST, CODECK_DB_PORT, CODECK_DB_USER, CODECK_DB_PASSWORD, CODECK_DB_NAME (origem do backup),
-CODECK_DB_SSL_CA (ex.: infrastructure/certificates/isrgrootx1.pem para TiDB Cloud). Requer: pip install pymysql
-O TiDB Cloud também mantém backups automáticos do lado do provedor; este script dá uma cópia portátil e um teste de restauração.
-"""
 import base64, datetime, decimal, gzip, hashlib, json, os, sys
 
 import pymysql

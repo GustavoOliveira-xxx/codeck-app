@@ -8,7 +8,6 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import java.time.Instant;
 import java.util.Optional;
 
-/** Acesso ao usuário autenticado da requisição atual (definido pelo {@link AuthFilter}). */
 public final class CurrentUser {
     static final String USER_ATTR = "codeck.user";
     static final String SESSION_ATTR = "codeck.session";

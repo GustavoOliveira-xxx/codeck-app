@@ -36,22 +36,17 @@ class DemoCommerceTest extends IntegrationTest {
         JsonNode order = u.post("/api/demo/orders", Map.of("items", List.of(Map.of("productId", p, "quantity", 1)))).json();
         String session = order.path("sessionId").asText();
         String orderId = order.path("orderId").asText();
-        // Recusa
         JsonNode declined = u.post("/api/demo/test-checkout/" + session + "/pay", Map.of("card", DemoCommerceService.CARD_DECLINED)).json();
         assertThat(declined.path("status").asText()).isEqualTo("FAILED");
-        // Nova tentativa e aprovação
         String session2 = u.post("/api/demo/orders/" + orderId + "/checkout", null).json().path("sessionId").asText();
         JsonNode paid = u.post("/api/demo/test-checkout/" + session2 + "/pay", Map.of("card", DemoCommerceService.CARD_OK)).json();
         assertThat(paid.path("status").asText()).isEqualTo("PAID");
         assertThat(paid.path("enrollments").get(0).path("status").asText()).isEqualTo("ACTIVE");
-        // Matrícula fictícia não altera o acesso educacional (cursos continuam gratuitos e iguais).
         assertThat(u.get("/api/catalog").status()).isEqualTo(200);
-        // Reembolso pelo operador
         Client op = login("recrutador@codeck.local", "codeck-test-123");
         JsonNode refunded = op.post("/api/demo/admin/orders/" + orderId + "/refund", Map.of()).json();
         assertThat(refunded.path("status").asText()).isEqualTo("REFUNDED");
         assertThat(refunded.path("enrollments").get(0).path("status").asText()).isEqualTo("REVOKED");
-        // Cancelamento de outro pedido
         JsonNode o2 = u.post("/api/demo/orders", Map.of("items", List.of(Map.of("productId", p, "quantity", 1)))).json();
         assertThat(u.post("/api/demo/test-checkout/" + o2.path("sessionId").asText() + "/cancel", null).json().path("status").asText()).isEqualTo("CANCELED");
     }
@@ -78,7 +73,6 @@ class DemoCommerceTest extends IntegrationTest {
         var dup = mvc.perform(post("/api/demo/webhooks/stripe").contentType(MediaType.APPLICATION_JSON).content(payload).header("Stripe-Signature", sig)).andReturn().getResponse();
         assertThat(dup.getContentAsString()).contains("duplicate");
         assertThat(db.sql("SELECT COUNT(*) FROM demo_enrollments WHERE order_id = ?").param(orderId).query(Integer.class).single()).isEqualTo(1);
-        // Valor divergente é rejeitado (pedido ainda não pago).
         String order2 = u.post("/api/demo/orders", Map.of("items", List.of(Map.of("productId", p, "quantity", 1)))).json().path("orderId").asText();
         String tampered = payload.replace("evt_test_", "evt_tamper_").replace(orderId, order2).replace("\"amount_total\":" + total, "\"amount_total\":1");
         var bad = mvc.perform(post("/api/demo/webhooks/stripe").contentType(MediaType.APPLICATION_JSON).content(tampered)

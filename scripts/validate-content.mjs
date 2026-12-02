@@ -1,6 +1,4 @@
 #!/usr/bin/env node
-// Pré-validação estrutural dos arquivos de conteúdo do CodeCK (mesmas regras do validador Java,
-// que é o autoritativo no fluxo de publicação). Uso: node scripts/validate-content.mjs [arquivos...]
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

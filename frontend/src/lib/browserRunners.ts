@@ -1,5 +1,3 @@
-// Runtimes controlados no navegador para o Laboratório: JavaScript em Web Worker descartável (com tempo limite)
-// e SQL com sql.js (SQLite em WebAssembly). HTML/CSS usam iframe com sandbox sem scripts de mesma origem.
 import initSqlJs from 'sql.js';
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
 

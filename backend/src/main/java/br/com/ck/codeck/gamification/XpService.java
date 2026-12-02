@@ -13,10 +13,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
-/**
- * XP global por atividade educacional válida. Cada concessão tem uma chave idempotente (ex.: lesson:html-estrutura,
- * session:&lt;id&gt;); a restrição única (learner_id, event_key) impede XP em dobro em reenvios online ou offline.
- */
 @Service
 public class XpService {
     private final JdbcClient db;
@@ -42,7 +38,6 @@ public class XpService {
         };
     }
 
-    /** @return XP concedido agora (0 se a chave já existia). */
     public int award(String learnerId, String eventKey, String reason, String ref, Instant occurredAt) {
         int amount = amountFor(reason);
         if (amount <= 0) return 0;

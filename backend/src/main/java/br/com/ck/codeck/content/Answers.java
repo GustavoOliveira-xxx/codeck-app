@@ -10,10 +10,6 @@ import java.util.Locale;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
-/**
- * Normalização e forma canônica das respostas. A mesma lógica existe no frontend (src/lib/grading.ts) para a
- * correção offline por hash; os testes de paridade usam os mesmos casos (backend/src/test/resources/grading-cases.json).
- */
 public final class Answers {
     private Answers() {}
 
@@ -37,7 +33,6 @@ public final class Answers {
         return s.substring(0, end);
     }
 
-    /** Forma canônica da resposta do estudante (ou do gabarito) para tipos de resposta única. */
     public static String canonical(String type, JsonNode answer) {
         if (answer == null || answer.isNull()) return "";
         return switch (type) {

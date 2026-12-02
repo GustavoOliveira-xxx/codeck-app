@@ -9,10 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Modelos lidos pelo estudante: removem gabaritos, feedback por alternativa e testes ocultos, embaralham de forma
- * determinística e acrescentam a chave offline (hashes) para correção de estudo sem rede.
- */
 public final class StudentViews {
     private StudentViews() {}
 
@@ -73,7 +69,6 @@ public final class StudentViews {
         return o;
     }
 
-    /** Hashes das respostas aceitas (sha256 de "id|canônico"). Permite feedback offline sem expor o gabarito em claro. */
     public static ObjectNode offlineKey(JsonNode e) {
         String id = e.path("id").asText();
         String type = e.path("type").asText();
@@ -103,7 +98,6 @@ public final class StudentViews {
         return k;
     }
 
-    /** Embaralhamento determinístico (semente = id do exercício) que evita devolver a ordem correta. */
     static ArrayNode shuffled(JsonNode items, String seed, JsonNode answerOrder) {
         List<JsonNode> list = new ArrayList<>();
         if (items != null) items.forEach(list::add);

@@ -15,7 +15,6 @@ function Top({ demo }: { demo: Demo }) {
   );
 }
 
-/** Visor do Zolack: a mesma tela do peito do personagem, usada para mostrar a pista de depuração. */
 function Visor({ demo, zolack }: { demo: Demo; zolack: (k: 'milestone' | 'lesson' | 'hint') => ReactNode }) {
   const { state: s } = demo;
   const c = s.check;
@@ -62,7 +61,6 @@ function Lesson({ demo, zolack }: { demo: Demo; zolack: (k: 'milestone' | 'lesso
   const consoleRef = useRef<HTMLDivElement>(null);
   const [band, setBand] = useState<{ top: number; height: number } | null>(null);
   useRetryFocus(root, s);
-  // A pista marca a região do body (linhas 6 a 9), não a linha exata: o estudante ainda precisa encontrar o erro.
   useLayoutEffect(() => {
     const box = consoleRef.current;
     if (!box) return;

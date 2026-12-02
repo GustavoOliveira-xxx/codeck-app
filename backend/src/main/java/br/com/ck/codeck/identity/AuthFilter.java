@@ -20,10 +20,6 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Resolve a sessão a partir do cookie e aplica proteção CSRF por double-submit cookie:
- * métodos que alteram estado exigem o cabeçalho X-CSRF-Token igual ao cookie codeck_csrf.
- */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
 public class AuthFilter extends OncePerRequestFilter {

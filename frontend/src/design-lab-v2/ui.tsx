@@ -8,8 +8,6 @@ import { Celebration, CorrectDecor, CrawlingBug, ProgressBar, StreakFlourish, St
 import { FreezeIcon, StreakIcon, type StreakState } from './StreakIcon';
 import { history, plural, RULES, type Streak } from './streak';
 
-/* ---------- Zolack: os cinco GIFs originais ---------- */
-
 export type GifMove = ZolackMove;
 const ALT: Record<GifMove, string> = {
   wave: 'Zolack acenando e fazendo sinal positivo',
@@ -20,14 +18,8 @@ const ALT: Record<GifMove, string> = {
 };
 const base = () => import.meta.env.BASE_URL;
 
-/** Configuração do Zolack na prévia: GIF de cada momento e o controle "Ver no tamanho original". */
 export const ZolackLabContext = createContext<{ cfg: ZConfig; original: boolean }>({ cfg: Z_DEFAULT, original: false });
 
-/**
- * GIF original com largura responsiva: tamanho de celular na moldura estreita e de desktop a partir de 760 px de
- * moldura (container query). Altura pela proporção do arquivo, espaço reservado antes de carregar, quadro parado do
- * próprio GIF no movimento reduzido. `px` fixa uma largura; `original` mostra os cerca de 315 px do arquivo.
- */
 export function ZGif({ move, size = 'md', px, still = false, decorative = false, reserve = false, original, className = '' }: {
   move: GifMove; size?: ZolackSize; px?: number; still?: boolean; decorative?: boolean; reserve?: boolean; original?: boolean; className?: string;
 }) {
@@ -44,7 +36,6 @@ export function ZGif({ move, size = 'md', px, still = false, decorative = false,
   );
 }
 
-/** O GIF escolhido para um momento (aba Zolack), no tamanho daquele momento. */
 export function ZSpot({ spot, reserve = false, className = '' }: { spot: ZSpotId; reserve?: boolean; className?: string }) {
   const { cfg } = useContext(ZolackLabContext);
   const o = zOption(cfg, spot);
@@ -52,8 +43,6 @@ export function ZSpot({ spot, reserve = false, className = '' }: { spot: ZSpotId
   const size = Z_SPOTS.find((x) => x.id === spot)!.size;
   return <ZGif move={o.gif} size={size} decorative reserve={reserve} className={className} />;
 }
-
-/* ---------- Ofensiva ---------- */
 
 export function todayState(s: State, st: Streak): StreakState {
   if (s.pendingStreak !== null) return 'pending';
@@ -69,7 +58,6 @@ export function todayLabel(s: State, st: Streak) {
   return 'Hoje pendente';
 }
 
-/** Botão compacto da ofensiva (barra superior). Tocar abre o histórico. */
 export function StreakChip({ demo, className = '', size = 22 }: { demo: Demo; className?: string; size?: number }) {
   const { state: s, streak: st, actions } = demo;
   const ts = todayState(s, st);
@@ -82,7 +70,6 @@ export function StreakChip({ demo, className = '', size = 22 }: { demo: Demo; cl
   );
 }
 
-/** Bloco da tela Aprender: contador, ícone, estado de hoje e Continuar aula juntos. */
 export function StreakResume({ demo, variant, children }: { demo: Demo; variant: string; children?: ReactNode }) {
   const { state: s, streak: st, actions } = demo;
   const ts = todayState(s, st);
@@ -115,7 +102,6 @@ const DAY_LABEL: Record<string, string> = {
   studied: 'estudado', protected: 'coberto por proteção', missed: 'sem estudo', 'today-pending': 'hoje, pendente', 'today-done': 'hoje, garantido', future: '', before: 'antes da sequência',
 };
 
-/** Painel da ofensiva: histórico, recorde e proteções. Fica dentro da moldura do aparelho. */
 export function StreakPanel({ demo }: { demo: Demo }) {
   const { state: s, streak: st, actions } = demo;
   const ref = useRef<HTMLDivElement>(null);
@@ -170,15 +156,12 @@ export function StreakPanel({ demo }: { demo: Demo }) {
   );
 }
 
-/* ---------- Exercício de depuração (mesma aula nas três propostas) ---------- */
-
 export function CodeLines({ demo, className = '', numbers = true }: { demo: Demo; className?: string; numbers?: boolean }) {
   const { state: s, actions } = demo;
   const name = useId();
   const locked = s.solved;
   const gaze = s.gaze === 'line';
   if (s.codeFixed) {
-    // Documento corrigido: o title subiu para dentro do head (linha 5).
     return (
       <fieldset className={`cl cl-fixed ${className}`} disabled>
         <legend className="cl-legend">Documento corrigido <span className="cl-ok"><Icon name="check" size={14} /> validador sem erros</span></legend>
@@ -222,7 +205,6 @@ export function FixTag() {
   return <span className="fix-tag"><Icon name="arrow" size={14} /> Corrija aqui</span>;
 }
 
-/** Texto com `código` inline. */
 export function Inline({ text }: { text: string }) {
   const parts = text.split(/(`[^`]+`)/g);
   return <>{parts.map((p, i) => (p.startsWith('`') ? <code key={i}>{p.slice(1, -1)}</code> : <span key={i}>{p}</span>))}</>;
@@ -253,7 +235,6 @@ export function FixOptions({ demo, className = '' }: { demo: Demo; className?: s
   );
 }
 
-/** Depois de "Tentar de novo", o foco vai direto para a parte que precisa de correção. */
 export function useRetryFocus(root: React.RefObject<HTMLElement | null>, s: State) {
   const last = useRef<State['check']>(null);
   useEffect(() => {
@@ -263,13 +244,12 @@ export function useRetryFocus(root: React.RefObject<HTMLElement | null>, s: Stat
       target?.focus({ preventScroll: false });
     }
     last.current = s.check;
-  }, [s.check]); // eslint-disable-line react-hooks/exhaustive-deps
-  // No erro, rola até a parte corrigível sem roubar o foco do botão.
+  }, [s.check]);
   useEffect(() => {
     if (!s.gaze) return;
     const el = root.current?.querySelector<HTMLElement>(`[data-fix="${s.gaze}"]`);
     if (el) scrollIntoContainer(el);
-  }, [s.gaze, s.fx.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [s.gaze, s.fx.n]);
 }
 
 export function scrollIntoContainer(el: HTMLElement, pad = 16) {
@@ -280,7 +260,6 @@ export function scrollIntoContainer(el: HTMLElement, pad = 16) {
   p.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
-/** Barra de ação inferior: Verificar e Dica antes; faixa de resultado depois (verde ou vermelha). */
 export function ActionBar({ demo, className = '', hintLabel = 'Dica', children }: { demo: Demo; className?: string; hintLabel?: string; children?: ReactNode }) {
   const { state: s, actions } = demo;
   const c = s.check;
@@ -292,7 +271,6 @@ export function ActionBar({ demo, className = '', hintLabel = 'Dica', children }
         <div className="fb-row">
           <span className="fb-badge"><Icon name={c.ok ? 'check' : 'cross'} size={26} /></span>
           <div className="fb-text">
-            {/* O Zolack fica ao lado da explicação; o botão continua logo abaixo. */}
             <ZSpot spot={c.ok ? 'correct' : 'error'} className="z-aside" />
             <p className="fb-title">{c.title}</p>
             <p className="fb-body"><Inline text={c.body} /></p>
@@ -321,12 +299,6 @@ export function ActionBar({ demo, className = '', hintLabel = 'Dica', children }
 
 export const HINT = () => pt(DEBUG.hint);
 
-/* ---------- Conclusão da aula ---------- */
-
-/**
- * Sequência da conclusão: selo, XP e, no passo certo, a ofensiva. O contador só muda quando a ofensiva entra em cena
- * (ou na hora, no movimento reduzido). O marco grande aparece uma vez e é fechado pelo estudante.
- */
 export function LessonComplete({ demo, variant }: { demo: Demo; variant: string; zolack?: (kind: 'milestone' | 'lesson') => ReactNode }) {
   const { state: s, streak: st, actions } = demo;
   const anim = useAnim();
@@ -338,7 +310,7 @@ export function LessonComplete({ demo, variant }: { demo: Demo; variant: string;
     const k = (anim.level === 'exagerado' ? 1.25 : anim.level === 'suave' ? 0.8 : 1) / anim.speed;
     const t = [setTimeout(() => setStep(1), 250 * k), setTimeout(() => setStep(2), 700 * k), setTimeout(() => { setStep(3); actions.commitStreak(); }, 1300 * k)];
     return () => t.forEach(clearTimeout);
-  }, [s.fx.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [s.fx.n]);
   const kind = s.celebration;
   const ts = step >= 3 ? (kind === 'milestone' ? 'milestone' : todayState(s, st)) : 'pending';
   const msg = kind === 'kept' ? `Hoje já estava garantido. Continua em ${plural(s.shownStreak, 'dia', 'dias')}.`
@@ -368,7 +340,6 @@ export function LessonComplete({ demo, variant }: { demo: Demo; variant: string;
         <p className="lc-progress-k">Estrutura: 1 de {lessons} aulas</p>
         {step >= 2 ? <ProgressBar value={1} total={lessons} label={`Módulo Estrutura: 1 de ${lessons} aulas concluídas`} /> : <div className="pg pg-bar" />}
       </div>
-      {/* Espaço do GIF reservado desde o início: quando ele entra, nada pula. */}
       {kind !== 'milestone' && <div className="lc-z"><ZSpot spot="complete" reserve={step < 1} /></div>}
       <div className="lc-actions">
         <PressButton tone="primary" wide onClick={actions.home}>Continuar</PressButton>
@@ -392,8 +363,6 @@ export function LessonComplete({ demo, variant }: { demo: Demo; variant: string;
 function nextMilestone(n: number) {
   return [7, 14, 30, 50, 100, 365].find((m) => m > n) ?? n + 100;
 }
-
-/* ---------- Navegação ---------- */
 
 export const NAV: { id: string; label: string; icon: IconName }[] = [
   { id: 'learn', label: 'Aprender', icon: 'learn' },

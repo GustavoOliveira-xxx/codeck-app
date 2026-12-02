@@ -13,7 +13,6 @@ import java.util.Map;
 
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
-/** Cliente de teste que guarda cookies (sessão, CSRF, learner) entre requisições, como um navegador. */
 public class Client {
     private final MockMvc mvc;
     private final Map<String, String> cookies = new LinkedHashMap<>();

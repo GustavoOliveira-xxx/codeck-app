@@ -1,4 +1,3 @@
-/* Arcade (escuro): HUD de videogame neon. Magenta, ciano e dourado; cantos pixelados; fonte pixel só em títulos e números. */
 .p-arcade {
   --bg0: #0a0612; --bg1: #130a22; --bg2: #1c1030; --bg3: #281843; --line: #3d2766; --line2: #5c3d93;
   --tx: #f7f0ff; --tx2: #d2c3ec; --tx3: #b3a1d2;

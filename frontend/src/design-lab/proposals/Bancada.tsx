@@ -90,9 +90,8 @@ function Lesson({ demo }: { demo: Demo }) {
   useEffect(() => {
     if (!state.focusLine) return;
     setPane('code');
-    // Espera o painel de código ficar visível antes de mover o cursor e o foco.
     requestAnimationFrame(() => requestAnimationFrame(() => editor.current?.jumpTo(state.focusLine!)));
-  }, [state.focusSignal]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [state.focusSignal]);
   const run = () => { actions.run(state.code); };
 
   const tabs: { id: Pane; label: string; icon: any }[] = [

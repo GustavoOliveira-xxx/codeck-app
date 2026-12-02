@@ -76,7 +76,7 @@ export function CoursePage() {
   const [c, setC] = useState<any>(null);
   const [error, setError] = useState(false);
   const load = () => api(`/api/courses/${courseId}`).then(setC).catch(() => setError(true));
-  useEffect(() => { load(); }, [courseId]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, [courseId]);
   if (error) return <div className="alert error">{t('common.error')}</div>;
   if (!c) return <p className="muted" role="status">{t('common.loading')}</p>;
   const follow = async () => { await api(`/api/me/courses/${courseId}/follow`, { method: c.following ? 'DELETE' : 'POST' }); load(); };

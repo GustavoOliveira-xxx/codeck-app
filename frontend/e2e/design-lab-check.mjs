@@ -1,5 +1,3 @@
-// Verifica o laboratório de design: fluxo interativo completo nas três propostas, salto para a linha
-// sem perder o editor (celular da Bancada) e auditoria axe (WCAG 2.1 AA). Uso: BASE_URL=... node e2e/design-lab-check.mjs
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -27,7 +25,6 @@ for (const [id, f] of Object.entries(FLOW)) {
     await stage.getByText('2 de 3 testes passaram').first().waitFor({ timeout: 15000 });
     await stage.getByRole('button', { name: f.hint }).click();
     await stage.getByText('caso mais específico', { exact: false }).first().waitFor();
-    // corrige editando de verdade: desfaz a ordem trocando o código pelo botão de demonstração
     await stage.getByRole('button', { name: f.fix }).click();
     await stage.getByRole('button', { name: f.run }).click();
     await stage.getByText(f.done).first().waitFor({ timeout: 15000 });
@@ -37,7 +34,6 @@ for (const [id, f] of Object.entries(FLOW)) {
   await ctx.close();
 }
 
-// Edição real no editor (sem o botão de demonstração): troca a ordem das linhas digitando.
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'pt-BR' });
   const page = await ctx.newPage();
@@ -56,7 +52,6 @@ for (const [id, f] of Object.entries(FLOW)) {
   await ctx.close();
 }
 
-// Celular da Bancada: "Abrir linha" troca para o código e posiciona o cursor sem recriar o editor.
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, locale: 'pt-BR', hasTouch: true });
   const page = await ctx.newPage();
@@ -79,7 +74,6 @@ for (const [id, f] of Object.entries(FLOW)) {
   await ctx.close();
 }
 
-// Acessibilidade: shell + três propostas, desktop e celular, momento de erro e de dica.
 for (const d of ['desktop', 'mobile']) {
   for (const p of ['manual', 'bancada', 'oficina']) {
     for (const m of ['home', 'hint']) {

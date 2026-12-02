@@ -8,7 +8,6 @@ import './trail.css';
 
 type ZFn = (k: 'milestone' | 'lesson' | 'hint') => ReactNode;
 
-/** Barra superior: ofensiva, XP e nível sempre à vista, como num jogo de trilha. */
 function Top({ demo }: { demo: Demo }) {
   const { state: s } = demo;
   return (
@@ -109,7 +108,6 @@ function Lesson({ demo, zolack }: { demo: Demo; zolack: ZFn }) {
   );
 }
 
-/** Trilha: a direção mais próxima do Duolingo. Caminho de aulas em zigue-zague e lição em tela de foco. */
 export function Trilha({ demo, zolack }: { demo: Demo; zolack: ZFn }) {
   const { state: s } = demo;
   return (

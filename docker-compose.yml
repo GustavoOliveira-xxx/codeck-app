@@ -1,5 +1,3 @@
-# Ambiente local completo: TiDB local + API (perfil tidb) + executor. Para H2, rode só a API com ./mvnw spring-boot:run.
-# Uso: docker compose up --build   (antes: docker build -t codeck-exec-csharp:1 executor/images/csharp)
 services:
   tidb:
     image: pingcap/tidb:v8.5.1

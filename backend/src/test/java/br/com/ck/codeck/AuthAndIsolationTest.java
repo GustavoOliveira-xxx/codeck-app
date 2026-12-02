@@ -20,13 +20,11 @@ class AuthAndIsolationTest extends IntegrationTest {
         String email = uniqueEmail();
         Client c = client();
         assertThat(c.post("/api/auth/register", registration(email)).status()).isEqualTo(202);
-        // Antes de verificar: login recusado com aviso específico (só para quem sabe a senha).
         Client.Res early = client().post("/api/auth/login", Map.of("email", email, "password", "senha-muito-boa-1"));
         assertThat(early.status()).isEqualTo(403);
         assertThat(early.json().path("error").asText()).isEqualTo("email_not_verified");
         String token = lastToken(email);
         assertThat(c.post("/api/auth/verify-email", Map.of("token", token)).json().path("authenticated").asBoolean()).isTrue();
-        // Token de uso único.
         assertThat(client().post("/api/auth/verify-email", Map.of("token", token)).status()).isEqualTo(400);
         assertThat(me(c).path("email").asText()).isEqualTo(email);
         assertThat(c.post("/api/auth/logout", null).status()).isEqualTo(204);
@@ -99,11 +97,9 @@ class AuthAndIsolationTest extends IntegrationTest {
         String bSession = b.get("/api/auth/sessions").json().get(0).path("id").asText();
         assertThat(a.delete("/api/auth/sessions/" + bSession).status()).isEqualTo(404);
         assertThat(me(b).path("authenticated").asBoolean()).isTrue();
-        // Pedido demo de B não aparece para A.
         String product = b.get("/api/demo/products").json().path("products").get(0).path("id").asText();
         String orderId = b.post("/api/demo/orders", Map.of("items", java.util.List.of(Map.of("productId", product, "quantity", 1)))).json().path("orderId").asText();
         assertThat(a.get("/api/demo/orders/" + orderId).status()).isEqualTo(404);
-        // Papéis: estudante não acessa administração, painel comercial nem publicação.
         assertThat(a.get("/api/admin/metrics").status()).isEqualTo(403);
         assertThat(a.get("/api/demo/admin").status()).isEqualTo(403);
         assertThat(a.post("/api/admin/content/html/versions/" + Answers.course("html").path("version").asInt() + "/publish", null).status()).isEqualTo(403);
@@ -121,7 +117,6 @@ class AuthAndIsolationTest extends IntegrationTest {
 
     @Test
     void googleVinculaPorEmailVerificadoEProtegeContraPreCadastro() {
-        // Conta local com e-mail ainda não confirmado (poderia ter sido criada por terceiro).
         String email = uniqueEmail();
         assertThat(client().post("/api/auth/register", registration(email)).status()).isEqualTo(202);
         var u = google.linkOrCreate(new GoogleIdTokenVerifier.Claims("sub-" + email, email, true, "Fulana"));

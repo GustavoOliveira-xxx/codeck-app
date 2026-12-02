@@ -72,7 +72,6 @@ class CryptoAdaptersTest {
 
     @Test
     void webPushAes128gcmDecifravelPeloAgente() throws Exception {
-        // Agente do usuário (navegador) simulado.
         KeyPairGenerator g = KeyPairGenerator.getInstance("EC");
         g.initialize(new ECGenParameterSpec("secp256r1"));
         KeyPair ua = g.generateKeyPair();
@@ -80,7 +79,6 @@ class CryptoAdaptersTest {
         byte[] auth = new byte[16];
         new java.security.SecureRandom().nextBytes(auth);
         byte[] body = br.com.ck.codeck.notify.WebPushSender.encrypt("{\"kind\":\"study\"}".getBytes(StandardCharsets.UTF_8), uaPub, auth);
-        // Decifra seguindo a RFC 8291.
         ByteBuffer bb = ByteBuffer.wrap(body);
         byte[] salt = new byte[16]; bb.get(salt);
         assertThat(bb.getInt()).isEqualTo(4096);

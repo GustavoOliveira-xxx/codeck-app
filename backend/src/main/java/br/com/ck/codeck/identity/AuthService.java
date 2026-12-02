@@ -67,7 +67,6 @@ public class AuthService {
 
         Optional<User> existing = users.findByEmail(email);
         if (existing.isPresent()) {
-            // Resposta idêntica ao cadastro novo, para não revelar se o e-mail existe.
             User u = existing.get();
             if (!props.mail().verificationRequired()) return;
             if (u.emailVerified()) {
@@ -193,7 +192,6 @@ public class AuthService {
         if (token == null || token.isBlank()) throw invalidToken();
         Instant now = clock.instant();
         String hash = Ids.sha256(token);
-        // Uso único: o UPDATE condicional garante que apenas uma requisição consome o token.
         int updated = db.sql("UPDATE auth_tokens SET used_at = ? WHERE token_hash = ? AND purpose = ? AND used_at IS NULL AND expires_at > ?")
                 .params(Times.ts(now), hash, purpose, Times.ts(now)).update();
         if (updated == 0) throw invalidToken();

@@ -19,10 +19,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
-/**
- * Carga inicial do conteúdo do repositório (content/) pelo mesmo contrato de importação da administração.
- * Publica automaticamente versões novas e válidas; versões já publicadas não são alteradas.
- */
 @Component
 @Order(10)
 public class ContentLoader implements ApplicationRunner {

@@ -34,13 +34,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/**
- * Comércio demonstrativo, isolado da área educacional (tabelas demo_*, rotas /api/demo, papel COMMERCE_OPERATOR).
- * Valores calculados no servidor; status confirmado por webhook assinado; reprocessamento idempotente por id de evento.
- * Gateway: Stripe Sandbox quando STRIPE_SECRET_KEY (sk_test_...) está configurada; senão, gateway de teste local que
- * emite eventos no mesmo formato e pelo mesmo caminho de verificação de assinatura.
- * Nenhuma compra altera o acesso a cursos educacionais, que continuam gratuitos.
- */
 @Service
 public class DemoCommerceService {
     private static final Logger log = LoggerFactory.getLogger(DemoCommerceService.class);
@@ -98,7 +91,7 @@ public class DemoCommerceService {
             else {
                 int amount = ((Number) c.get().get("amount")).intValue();
                 discount = "PERCENT".equals(c.get().get("discount_kind")) ? Math.round(subtotal * amount / 100f) : amount;
-                discount = Math.min(discount, subtotal - 100); // mínimo cobrado: R$ 1,00 (limite do processador)
+                discount = Math.min(discount, subtotal - 100);
                 applied = code;
             }
         }
@@ -120,7 +113,6 @@ public class DemoCommerceService {
         return checkout(userId, orderId);
     }
 
-    /** Abre (ou reabre após recusa/cancelamento) o checkout do pedido. */
     @Transactional
     public Map<String, Object> checkout(String userId, String orderId) {
         Map<String, Object> o = order(orderId, userId, false);
@@ -171,8 +163,6 @@ public class DemoCommerceService {
         return order(orderId, userId, false);
     }
 
-    // ---------------- gateway de teste local ----------------
-
     public Map<String, Object> localSession(String sessionId, String userId) {
         Map<String, Object> o = db.sql("SELECT id, user_id, status, total_cents, currency FROM demo_orders WHERE provider = 'local' AND provider_session_id = ?").param(sessionId)
                 .query().listOfRows().stream().findFirst().orElseThrow(() -> ApiException.notFound("Sessão de checkout"));
@@ -181,7 +171,6 @@ public class DemoCommerceService {
                 "testCards", Map.of("approved", CARD_OK, "declined", CARD_DECLINED));
     }
 
-    /** Simula o pagamento no gateway local: emite o evento assinado e o entrega ao mesmo handler do webhook. */
     public Map<String, Object> localPay(String sessionId, String userId, String card, boolean cancel) {
         if (stripe()) throw ApiException.badRequest("stripe_mode", "Gateway local desativado: use o checkout do Stripe Sandbox");
         Map<String, Object> s = localSession(sessionId, userId);
@@ -225,9 +214,6 @@ public class DemoCommerceService {
         return "t=" + timestamp + ",v1=" + hmacHex(secret, timestamp + "." + payload);
     }
 
-    // ---------------- webhook ----------------
-
-    /** Verifica a assinatura (formato Stripe-Signature) e processa o evento uma única vez. */
     @Transactional
     public String handleWebhook(String payload, String signatureHeader) {
         String secret = stripe() ? props.demo().stripeWebhookSecret() : props.demo().localWebhookSecret();
@@ -333,8 +319,6 @@ public class DemoCommerceService {
         db.sql("UPDATE demo_orders SET status = ?, updated_at = ? WHERE id = ?").params(status, Times.ts(clock.instant()), orderId).update();
     }
 
-    // ---------------- reembolso (operador) ----------------
-
     @Transactional
     public Map<String, Object> refund(String orderId, Integer amountCents, String operatorId) {
         Map<String, Object> p = db.sql("SELECT id, provider, provider_payment_id, amount_cents, refunded_cents FROM demo_payments WHERE order_id = ? AND status IN ('SUCCEEDED','PARTIALLY_REFUNDED') ORDER BY created_at DESC")
@@ -374,8 +358,6 @@ public class DemoCommerceService {
         m.put("mode", stripe() ? "stripe_sandbox" : "local_test_gateway");
         return m;
     }
-
-    // ---------------- Stripe Sandbox ----------------
 
     private JsonNode stripeCreateSession(String orderId, int totalCents) {
         Map<String, String> f = new LinkedHashMap<>();

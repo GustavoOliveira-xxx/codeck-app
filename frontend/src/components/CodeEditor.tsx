@@ -13,7 +13,6 @@ import { sql } from '@codemirror/lang-sql';
 import { html } from '@codemirror/lang-html';
 import { css } from '@codemirror/lang-css';
 
-// Realce para o tema escuro do CodeCK (fundo #0c0910), todas as cores com contraste AA (4,5:1 ou mais).
 const accessibleHighlight = HighlightStyle.define([
   { tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword, tags.definitionKeyword, tags.moduleKeyword], color: '#ffcf5c' },
   { tag: [tags.string, tags.special(tags.string), tags.regexp, tags.character], color: '#a5e3a1' },
@@ -40,10 +39,6 @@ function langExt(l: string) {
   }
 }
 
-/**
- * Editor com realce de sintaxe, indentação, autocompletar básico, atalhos e acesso por teclado.
- * Tab indenta; Esc seguido de Tab sai do editor (padrão do CodeMirror para não prender o foco).
- */
 export function CodeEditor({ value, onChange, language, label, onSubmit, minHeight = 200 }: { value: string; onChange: (v: string) => void; language: string; label: string; onSubmit?: () => void; minHeight?: number }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
@@ -70,7 +65,7 @@ export function CodeEditor({ value, onChange, language, label, onSubmit, minHeig
     });
     view.current = new EditorView({ state, parent: host.current });
     return () => { view.current?.destroy(); view.current = null; };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     view.current?.dispatch({ effects: langComp.current.reconfigure(langExt(language)) });

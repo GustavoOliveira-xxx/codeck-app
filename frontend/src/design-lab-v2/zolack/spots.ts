@@ -1,6 +1,5 @@
 import type { ZolackMove, ZolackSize } from '../../lib/zolack';
 
-/** Momentos do app em que o Zolack pode aparecer e o GIF de cada um. Só os cinco GIFs originais; sem 3D. */
 export type ZSpot = 'home' | 'error' | 'hint' | 'correct' | 'complete' | 'milestone' | 'freeze';
 export type GifMove = ZolackMove;
 export type ZOption = { id: string; label: string; kind: 'none' | 'gif'; gif?: GifMove };
@@ -34,9 +33,7 @@ export const Z_SPOTS: { id: ZSpot; label: string; detail: string; size: ZolackSi
 
 export type ZConfig = Record<ZSpot, string>;
 export const Z_DEFAULT: ZConfig = { home: 'gif-aceno', error: 'gif-pensando', hint: 'gif-pensando', correct: 'nenhum', complete: 'gif-comemora', milestone: 'gif-comemora', freeze: 'gif-repouso' };
-/** O Zolack em todos os momentos possíveis. */
 export const Z_ALL: ZConfig = { ...Z_DEFAULT, correct: 'gif-coracao' };
-/** Só cumprimento e comemorações; a aula fica sem personagem. */
 export const Z_QUIET: ZConfig = { home: 'gif-aceno', error: 'nenhum', hint: 'nenhum', correct: 'nenhum', complete: 'gif-comemora', milestone: 'gif-comemora', freeze: 'nenhum' };
 
 export function zOption(cfg: ZConfig, spot: ZSpot): ZOption {

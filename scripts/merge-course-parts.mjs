@@ -1,6 +1,4 @@
 #!/usr/bin/env node
-// Mescla partes de um curso escritas separadamente (ex.: content/parts/java-part2.json) no arquivo principal.
-// Uso: node scripts/merge-course-parts.mjs content/courses/java.json content/parts/java-part2.json
 import { readFileSync, writeFileSync } from 'node:fs';
 const [main, ...parts] = process.argv.slice(2);
 const course = JSON.parse(readFileSync(main, 'utf8'));

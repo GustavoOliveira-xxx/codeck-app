@@ -1,5 +1,3 @@
-/* Service Worker do CodeCK: shell do app em cache versionado, assets imutáveis, fallback offline de navegação,
-   sincronização em segundo plano e Web Push. Conteúdo de aulas e fila de eventos ficam no IndexedDB (por conta). */
 const VERSION = '__BUILD_ID__';
 const SHELL = 'codeck-shell-' + VERSION;
 const ASSETS = 'codeck-assets-' + VERSION;
@@ -12,7 +10,6 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  // Descarta caches de versões anteriores (política de atualização).
   event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('codeck-') && k !== SHELL && k !== ASSETS).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });

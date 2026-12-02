@@ -1,6 +1,5 @@
 package br.com.ck.codeck.notify;
 
-/** Gera um par de chaves VAPID para Web Push: java -cp target/classes br.com.ck.codeck.notify.WebPushSenderKeys */
 public final class WebPushSenderKeys {
     private WebPushSenderKeys() {}
 

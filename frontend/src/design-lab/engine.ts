@@ -1,5 +1,3 @@
-// Motor de demonstração do laboratório de design. Estado 100% local (não chama a API, não grava progresso):
-// as três propostas leem o mesmo estado e podem repetir o mesmo fluxo quantas vezes quiser.
 import { useCallback, useMemo, useReducer, useRef } from 'react';
 import data from './lesson.json';
 
@@ -10,7 +8,6 @@ export const CODE_EXERCISE = EXERCISES.find((e) => e.type === 'code');
 export const DEBUG_EXERCISE = EXERCISES.find((e) => e.type === 'debug');
 export const pt = (t: any) => (typeof t === 'string' ? t : t?.['pt-BR'] ?? '');
 
-/** Rascunho salvo na última sessão do estudante: a ordem das condições está invertida. */
 export const SAVED_CODE = `const input = require('fs').readFileSync(0, 'utf8');
 const n = Number(input.trim());
 
@@ -87,11 +84,8 @@ export function progressOf(s: State) {
   };
 }
 
-// ---------- execução real no navegador ----------
 const normalize = (s: string) => s.replace(/\r\n?/g, '\n').split('\n').map((l) => l.replace(/\s+$/, '')).join('\n').replace(/\n+$/, '');
 
-// O código do estudante vira o próprio script de um Worker descartável (Blob), sem eval: funciona mesmo com CSP restritiva.
-// Erros de sintaxe chegam por onerror; erros de execução, pelo catch. As linhas são ajustadas para o código do estudante.
 const PRELUDE = (stdin: string) => [
   'const __out = [];',
   "const __fmt = (a) => a.map((x) => typeof x === 'string' ? x : String(x)).join(' ');",
@@ -123,7 +117,6 @@ function runOnce(code: string, stdin: string): Promise<any> {
   });
 }
 
-/** Linha do código que merece revisão: um teste de múltiplo de 3 ou 5 que vem antes do teste de múltiplo de 15. */
 export function findOrderLine(code: string): number | null {
   const lines = code.split('\n');
   const both = lines.findIndex((l) => /%\s*15\b|%\s*3\s*===?\s*0\s*&&.*%\s*5|%\s*5\s*===?\s*0\s*&&.*%\s*3/.test(l));
@@ -148,7 +141,6 @@ export async function runTests(code: string): Promise<Report> {
     tests.push({ stdin: t.stdin, expected: t.expected, actual: r.out, pass: normalize(r.out) === normalize(t.expected), hidden: i > 0 });
   }
   const passed = tests.filter((t) => t.pass).length;
-  // Dica contextual quando o motor reconhece o erro; senão, a dica do próprio exercício.
   const orderBug = findOrderLine(code) !== null;
   const hint = orderBug
     ? 'Num `if/else`, a primeira condição verdadeira vence e as outras nem são testadas. Um número múltiplo de 15 também é múltiplo de 3 e de 5, então o caso mais específico precisa vir **primeiro**.'
@@ -178,7 +170,6 @@ export async function runTests(code: string): Promise<Report> {
     title: `${passed} de ${tests.length} testes passaram`, explanation, reviewLine: orderLine, hint };
 }
 
-// ---------- estado ----------
 type Action =
   | { type: 'moment'; moment: Moment; report?: Report | null }
   | { type: 'code'; code: string }

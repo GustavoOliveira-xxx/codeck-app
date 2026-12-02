@@ -17,10 +17,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Configuração da hospedagem (Render, imagem única): a API serve o app na mesma origem, inclusive na raiz, e a
- * primeira versão sem provedor de e-mail deixa a conta entrar sem confirmar o e-mail.
- */
 class HostingTest extends IntegrationTest {
     static final Path DIST = dist();
 
@@ -60,7 +56,6 @@ class HostingTest extends IntegrationTest {
         Client.Res login = c.post("/api/auth/login", Map.of("email", email, "password", "senha-muito-boa-1"));
         assertThat(login.status()).isEqualTo(200);
         assertThat(c.get("/api/me/dashboard").status()).isEqualTo(200);
-        // A ofensiva traz os dias recentes para o histórico da tela Aprender.
         assertThat(c.get("/api/me/dashboard").json().path("streak").has("recentDays")).isTrue();
     }
 
@@ -70,7 +65,6 @@ class HostingTest extends IntegrationTest {
         Client c = client();
         c.post("/api/auth/register", registration(email));
         assertThat(c.post("/api/auth/forgot-password", Map.of("email", email)).status()).isLessThan(300);
-        // Sem isso, qualquer pessoa leria o link de redefinição de senha de outra conta.
         Client.Res outbox = client().get("/api/dev/outbox");
         assertThat(outbox.status()).isEqualTo(404);
     }
