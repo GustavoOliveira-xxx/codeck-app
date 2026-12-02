@@ -4,8 +4,8 @@ const VERSION = '__BUILD_ID__';
 const SHELL = 'codeck-shell-' + VERSION;
 const ASSETS = 'codeck-assets-' + VERSION;
 const PRECACHE = ['/', '/index.html', '/manifest.webmanifest', '/favicon.png', '/logo-160.png', '/logo-320.png',
-  '/icons/icon-192.png', '/zolack/zolack1-static.png', '/zolack/zolack2-static.png', '/zolack/zolack3-static.png',
-  '/zolack/zolack4-static.png', '/zolack/zolack5-static.png'];
+  '/icons/icon-192.png', '/zolack/acenar-parado.png', '/zolack/pensar-parado.png', '/zolack/comemorar-parado.png',
+  '/zolack/repouso-parado.png', '/zolack/carinho-parado.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(SHELL).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));

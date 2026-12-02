@@ -21,7 +21,7 @@ export function Landing() {
             </div>
             <p style={{ marginTop: 12 }}><Link to="/aulas/html-estrutura">{t('landing.try')} →</Link></p>
           </div>
-          <Zolack move="wave" size={200} persistent />
+          <Zolack move="wave" size="lg" persistent />
         </div>
       </section>
       <section className="grid cols-2">

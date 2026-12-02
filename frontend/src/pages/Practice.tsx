@@ -98,7 +98,7 @@ function Runner({ session, onDone }: { session: any; onDone: () => void }) {
   const items = session.items || [];
   if (!items.length) return (
     <div className="card celebrate">
-      <Zolack move="idle" size={120} />
+      <Zolack move="idle" size="md" />
       <p>{session.mode === 'review' ? t('practice.noReviews') : t('practice.empty')}</p>
       <Link className="btn" to="/aprender">{t('nav.learn')}</Link>
     </div>
@@ -117,7 +117,7 @@ function Runner({ session, onDone }: { session: any; onDone: () => void }) {
   };
   if (summary) return (
     <div className="card celebrate" aria-live="polite">
-      <Zolack move="celebrate" size={150} />
+      <Zolack move="celebrate" size="lg" />
       {summary.offline ? <p>{t('lesson.offlineGraded')}</p> : <p className="kpi">{t('practice.summary', { correct: summary.correct, items: summary.items })}</p>}
       {summary.xpAwarded > 0 && <p className="kpi" style={{ color: 'var(--gold-600)' }}>{t('lesson.xp', { n: summary.xpAwarded })}</p>}
       {summary.valid === false && <p className="small">{t('practice.invalid')}</p>}

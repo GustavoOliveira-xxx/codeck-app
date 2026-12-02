@@ -203,17 +203,29 @@ input[type=text], input[type=email], input[type=password], input[type=number], i
 /* Marco de ofensiva e escudo (camada sobre a tela). */
 .zmodal { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: radial-gradient(circle at 50% 40%, rgb(52 26 98 / .96), rgb(8 5 14 / .98)); }
 .zmodal-card { position: relative; display: grid; justify-items: center; gap: 6px; text-align: center; width: min(100%, 420px); }
-.zmodal-stage { width: 220px; height: 275px; }
+.zmodal-stage { display: grid; place-items: center; width: 100%; }
 .zmodal-num { display: flex; align-items: center; gap: 8px; font-size: 4rem; font-weight: 900; line-height: 1; color: var(--gold-tx); margin: 0; }
 .zmodal-title { font-size: 1.2rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; margin: 0; }
 .zmodal-text { color: var(--text-muted); line-height: 1.5; margin: 6px 0 12px; }
-.zcorner { position: fixed; z-index: 60; pointer-events: none; width: 150px; height: 188px; right: 0; top: 34%; }
-@media (min-width: 900px) { .zcorner { width: 230px; height: 288px; right: 24px; top: auto; bottom: 24px; } }
-.zcorner .z3d-status { display: none; }
-.zbeam { position: fixed; inset: 0; z-index: 59; pointer-events: none; width: 100vw; height: 100vh; }
-.zbeam .glow { stroke: #ff3d6e; stroke-linecap: round; opacity: .55; filter: blur(4px); }
-.zbeam .core { stroke: #fff4d6; stroke-linecap: round; }
-.zbeam .scan { stroke: #6fe3ff; stroke-linecap: round; opacity: .8; }
-.zbeam .hit { fill: #ffe7a3; filter: blur(2px); }
 .z3d { position: relative; width: 100%; height: 100%; touch-action: none; }
 .z3d canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
+
+/* Zolack ao lado de uma explicação (dica, erro): flutua à direita do texto, que contorna o GIF. Assim o botão de
+   continuar não desce além do necessário. */
+.z-aside { float: right; margin: 0 0 6px 12px; }
+.has-zolack, .feedback { display: flow-root; }
+/* Ao rolar até os botões do exercício, eles param acima da barra inferior do celular. */
+.ex-actions { scroll-margin-bottom: calc(var(--nav-h) + 12px); }
+@media (min-width: 900px) { .ex-actions { scroll-margin-bottom: 16px; } }
+/* Tela Aprender: no celular o aceno fica ao lado do título da sessão, de pé sobre a linha dourada; no desktop ocupa a
+   coluna da direita, ao lado do estado de hoje e do botão. */
+.learn-today { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "kick zolack" "today today"; column-gap: 12px; align-items: end; }
+.learn-today > .kicker { grid-area: kick; }
+/* Largura fixa da coluna (o 100% de uma trilha automática não serve de referência). */
+.learn-today > .learn-zolack { grid-area: zolack; width: var(--zw); margin-bottom: -2px; }
+.learn-today > .today { grid-area: today; }
+@media (min-width: 760px) { .learn-today > .learn-zolack { width: var(--zwd); } }
+@media (min-width: 1000px) {
+  .learn-today { grid-template-areas: "kick zolack" "today zolack"; grid-template-rows: 1fr auto; column-gap: 28px; }
+  .learn-today > .learn-zolack { align-self: end; margin-bottom: 0; }
+}

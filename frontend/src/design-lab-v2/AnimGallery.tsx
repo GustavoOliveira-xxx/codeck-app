@@ -59,7 +59,7 @@ function Demo({ ev, n, style }: { ev: AnimEvent; n: number; style: string }): Re
         {['Linha do código', 'Correção', 'Verificar'].map((t, i) => <label key={t} className="fo-opt"><span className="fo-key">{i + 1}</span><span className="fo-text">{t}</span></label>)}
       </div>
     );
-    case 'mascot': return <div className="ag-center" key={n}><ZGif move="wave" size={96} decorative /></div>;
+    case 'mascot': return <div className="ag-center" key={n}><ZGif move="wave" px={160} decorative /></div>;
   }
 }
 

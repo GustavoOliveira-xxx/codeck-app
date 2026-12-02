@@ -208,8 +208,12 @@ details.alt { margin-bottom: 12px; } details.alt summary { cursor: pointer; font
 .flow-edges { font-size: .85rem; color: var(--text-muted); margin-top: 6px; }
 
 /* Mascote */
-.zolack { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
-.zolack img { display: block; object-fit: contain; }
+/* GIF original com largura responsiva e altura pela proporção do arquivo; o espaço fica reservado antes de carregar.
+   Nada de transform, filtro ou ampliação: as larguras ficam abaixo dos cerca de 315 px do arquivo. */
+.zolack { --zw: 160px; --zwd: 200px; display: inline-grid; justify-items: center; gap: 4px; flex: none; width: min(var(--zw), 100%); }
+@media (min-width: 760px) { .zolack { width: min(var(--zwd), 100%); } }
+.zolack-frame { display: block; width: 100%; aspect-ratio: var(--zar, 1); }
+.zolack-frame img { display: block; width: 100%; height: auto; }
 .zolack button { font-size: .75rem; min-height: 32px; padding: 2px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); cursor: pointer; }
 
 /* Estados */

@@ -110,7 +110,7 @@ export function Register() {
   };
   if (done) return (
     <div className="card celebrate" style={{ maxWidth: 520, margin: '0 auto' }}>
-      <Zolack move="heart" size={140} />
+      <Zolack move="heart" size="md" />
       <h1>{t('auth.checkEmail')}</h1>
       <p>{t('auth.checkEmailText')}</p>
       {location.hostname === 'localhost' || location.hostname === '127.0.0.1' ? <p><Link to="/dev/caixa-de-saida">{t('auth.devOutbox')}</Link></p> : null}
@@ -149,7 +149,7 @@ export function VerifyEmail() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="card celebrate" style={{ maxWidth: 480, margin: '0 auto' }}>
-      {error ? <div className="alert error" role="alert">{error}</div> : <><Zolack move="wave" size={140} /><p role="status">{t('auth.verifying')}</p></>}
+      {error ? <div className="alert error" role="alert">{error}</div> : <><Zolack move="wave" size="md" /><p role="status">{t('auth.verifying')}</p></>}
       {error && <Link to="/entrar">{t('auth.login')}</Link>}
     </div>
   );

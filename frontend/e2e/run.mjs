@@ -367,10 +367,12 @@ await mctx.close();
 // ---------- Movimento reduzido ----------
 const rctx = await browser.newContext({ reducedMotion: 'reduce', locale: 'pt-BR' });
 const rp = await rctx.newPage();
-await step('prefers-reduced-motion usa o Zolack estático', async () => {
+await step('prefers-reduced-motion usa o quadro parado do próprio GIF do Zolack', async () => {
   await rp.goto(BASE + '/');
-  const src = await rp.locator('img[alt*="Zolack"]').first().getAttribute('src');
-  if (!src.includes('-static.png')) throw new Error('src=' + src);
+  const img = rp.locator('img[alt*="Zolack"]').first();
+  await img.evaluate((i) => i.complete || new Promise((r) => i.addEventListener('load', r, { once: true })));
+  const src = await img.evaluate((i) => i.currentSrc || i.src);
+  if (!/\/zolack\/acenar-parado\.png$/.test(new URL(src).pathname)) throw new Error('src=' + src);
 });
 await rctx.close();
 await browser.close();

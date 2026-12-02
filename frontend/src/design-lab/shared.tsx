@@ -1,5 +1,6 @@
 import { Markdown } from '../components/Markdown';
 import { LESSON, pt } from './engine';
+import { ZOLACK_GIFS, zolackSrc, type ZolackMove } from '../lib/zolack';
 
 export { Markdown };
 
@@ -23,9 +24,16 @@ export const analogyBlock = () => LESSON.content.find((b: any) => b.type === 'an
 
 export function Text({ body }: { body: any }) { return <Markdown text={pt(body)} />; }
 
-/** Imagens estáticas renderizadas do modelo 3D oficial do Zolack (assets/brand/Zolack.glb). */
-export function Zolack3D({ view, alt, className, width, height }: { view: 'full' | 'bust' | 'visor' | 'full-sm'; alt: string; className?: string; width: number; height: number }) {
-  return <img className={className} src={`${import.meta.env.BASE_URL}zolack3d/zolack-${view}.webp`} alt={alt} width={width} height={height} decoding="async" />;
+/** Zolack com um dos cinco GIFs originais; quadro parado do próprio GIF quando o sistema pede menos movimento. */
+export function ZolackGif({ move, alt, className, width }: { move: ZolackMove; alt: string; className?: string; width: number }) {
+  const g = ZOLACK_GIFS[move];
+  const base = import.meta.env.BASE_URL;
+  return (
+    <picture className={className} style={{ display: 'block', width: Math.min(width, g.w), maxWidth: '100%', aspectRatio: `${g.w} / ${g.h}` }}>
+      <source media="(prefers-reduced-motion: reduce)" srcSet={zolackSrc(move, true, base)} />
+      <img src={zolackSrc(move, false, base)} alt={alt} width={g.w} height={g.h} decoding="async" style={{ display: 'block', width: '100%', height: 'auto' }} />
+    </picture>
+  );
 }
 
 /** Resumo de uma linha do resultado, usado na tela Aprender ("onde parei"). */

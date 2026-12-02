@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useId, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from 'react';
 import { useI18n } from '../i18n';
 import { pick } from '../lib/loc';
 import { CodeBlock } from './CodeBlock';
@@ -206,7 +206,7 @@ export function ExercisePrompt({ ex }: { ex: any }) {
   );
 }
 
-export function Feedback({ ex, result }: { ex: any; result: Result }) {
+export function Feedback({ ex, result, aside }: { ex: any; result: Result; aside?: ReactNode }) {
   const { lang, t } = useI18n();
   const ok = result.correct;
   const solution = result.solution;
@@ -224,6 +224,7 @@ export function Feedback({ ex, result }: { ex: any; result: Result }) {
   return (
     <div className={`feedback ${ok ? 'ok' : 'bad'}`} role="status" aria-live="polite">
       {ok && <span className="fx-stamp" aria-hidden="true">{t('lesson.stamp')}</span>}
+      {aside}
       <h3><span className="fb-icon"><Icon name={ok ? 'check' : 'cross'} size={22} /></span>{ok ? t('lesson.correct') : (result.status && result.status !== 'GRADED' ? t(`lesson.status.${result.status}` as any) : t('lesson.incorrect'))}</h3>
       {result.offline && <p className="small">{t('lesson.offlineGraded')}</p>}
       {result.feedback && <Markdown text={pick(result.feedback, lang)} />}

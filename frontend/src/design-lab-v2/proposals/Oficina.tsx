@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../../design-lab/icons';
 import { EXERCISES, pt, type Demo } from '../engine';
 import { inline } from '../text';
-import { ActionBar, Bell, CodeLines, FixOptions, HINT, Inline, LessonComplete, NavLinks, StreakChip, StreakPanel, StreakResume, useRetryFocus, ZGif } from '../ui';
+import { ActionBar, Bell, CodeLines, FixOptions, HINT, Inline, LessonComplete, NavLinks, StreakChip, StreakPanel, StreakResume, useRetryFocus, ZGif, ZSpot } from '../ui';
 import './workshop.css';
 
 function Top({ demo }: { demo: Demo }) {
@@ -39,7 +39,7 @@ function Visor({ demo, zolack }: { demo: Demo; zolack: (k: 'milestone' | 'lesson
           )}
         </div>
       </div>
-      <div className="o-visor-z">{s.hintShown && !s.solved ? zolack('hint') : <ZGif move={s.solved ? 'heart' : c && !c.ok ? 'think' : 'idle'} size={84} decorative still={!c && !s.solved} />}</div>
+      <div className="o-visor-z">{s.hintShown && !s.solved ? zolack('hint') : <ZGif move={s.solved ? 'heart' : c && !c.ok ? 'think' : 'idle'} size="sm" decorative still={!c && !s.solved} />}</div>
     </section>
   );
 }
@@ -48,7 +48,7 @@ function Home({ demo }: { demo: Demo }) {
   return (
     <main className="o-home">
       <div className="o-greet">
-        <ZGif move="wave" size={120} />
+        <ZSpot spot="home" />
         <div className="o-bubble"><p className="o-bubble-k">Zolack</p><p>Falta uma peça na aula de estrutura. Vamos fechar o dia?</p></div>
       </div>
       <StreakResume demo={demo} variant="oficina" />

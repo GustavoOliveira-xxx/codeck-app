@@ -28,10 +28,8 @@ import { BUTTON_STYLES, CORNERS, NEW_PROPOSALS, PALETTES, TEXT_SIZES } from './o
 import { PressButton } from './motion';
 import { SCENARIOS } from './streak';
 import { DEFAULT_STUDIO, PRESETS, readHash, studioParams, type Device, type ProposalId, type Studio, type Tab } from './studio-state';
-import { ZGif } from './ui';
-import { ZolackMoment } from './zolack/ZolackMoment';
-import { ZolackOverlay } from './zolack/ZolackOverlay';
-import { ZolackTheater } from './zolack/ZolackTheater';
+import { ZolackLabContext, ZSpot } from './ui';
+import { ZolackGifs } from './zolack/ZolackGifs';
 import { Z_SPOTS, zOption } from './zolack/spots';
 import './base.css';
 import './motion-catalog.css';
@@ -65,7 +63,7 @@ export const PROPOSALS: PDef[] = [...BASE_PROPOSALS, ...NEW_PROPOSALS.map((p) =>
 const TABS: { id: Tab; label: string; icon: Parameters<typeof Icon>[0]['name']; hint: string }[] = [
   { id: 'estudio', label: 'Estúdio', icon: 'eye', hint: 'Monte a aparência: combinação pronta, interface, paleta, botões e fundo animado. A prévia muda na hora.' },
   { id: 'animacoes', label: 'Animações', icon: 'play', hint: 'Escolha um estilo para cada evento. Toque nos estilos para ver cada um; a prévia ao lado usa a sua escolha.' },
-  { id: 'zolack', label: 'Zolack 3D', icon: 'star', hint: 'Assista às cenas 3D, gire o modelo, percorra a linha do tempo e escolha onde ele aparece no app.' },
+  { id: 'zolack', label: 'Zolack', icon: 'star', hint: 'Os cinco GIFs originais: compare o tamanho na tela com o original, veja no celular de 390 px e escolha onde cada um aparece.' },
   { id: 'ofensiva', label: 'Ofensiva', icon: 'review', hint: 'Simule a sequência diária com as regras da V1: dia pendente, primeira aula, segunda aula, proteção e marco.' },
   { id: 'escolha', label: 'Minha escolha', icon: 'check', hint: 'Revise tudo o que escolheu e copie o resumo ou o link para me enviar.' },
 ];
@@ -99,26 +97,29 @@ function pulseOf(demo: Demo): BgPulse {
 }
 
 /** A prévia: fundo animado, proposta (com troca de tela animada) e a camada do Zolack. */
-function Preview({ demo, st, replays }: { demo: Demo; st: Studio; replays: number }) {
+const zfn: ZFn = (k) => <ZSpot spot={k === 'milestone' ? 'milestone' : k === 'hint' ? 'hint' : 'complete'} />;
+
+/** A prévia: fundo animado, proposta (com troca de tela animada) e o Zolack em GIF nos momentos escolhidos. */
+function Preview({ demo, st, replays, original }: { demo: Demo; st: Studio; replays: number; original: boolean }) {
   const p = PROPOSALS.find((x) => x.id === st.p) ?? PROPOSALS[0];
-  const zfn: ZFn = (k) => {
-    const spot = k === 'milestone' ? 'milestone' : k === 'hint' ? 'hint' : 'complete';
-    const o = zOption(st.z, spot);
-    if (o.kind === 'none') return null;
-    const amp = st.anim.level === 'exagerado' ? 1.3 : 1;
-    if (o.kind === '3d' && o.clip) return <ZolackMoment clip={o.clip} mode="3d" size={k === 'milestone' ? 190 : 150} amp={amp} reduced={st.anim.reduced} />;
-    return <ZGif move={o.gif ?? 'think'} size={k === 'milestone' ? 170 : 110} still={st.anim.reduced} />;
-  };
+  const { state: s, actions } = demo;
+  // No acerto, o código aparece corrigido logo depois da faixa verde.
+  useEffect(() => {
+    if (!(s.screen === 'lesson' && s.check?.ok && s.moment === 'correct')) return;
+    const t = setTimeout(() => actions.showFix(), st.anim.reduced ? 0 : 450 / st.anim.speed);
+    return () => clearTimeout(t);
+  }, [s.moment, s.fx.n, s.screen]); // eslint-disable-line react-hooks/exhaustive-deps
   const attrs = animAttrs(st.anim);
   return (
     <AnimContext.Provider value={st.anim}>
-      <div className="lab-mix" {...attrs} data-pal={st.pal} data-btn={st.btn} data-corner={st.corner} data-text={st.text} data-bg={st.bg}>
-        <div className="v2 lab-bgwrap">
-          <AnimatedBackground kind={st.bg as BgKind} intensity={st.bgi} calm={st.calm && demo.state.screen === 'lesson'} pulse={pulseOf(demo)} reduced={st.anim.reduced} />
+      <ZolackLabContext.Provider value={{ cfg: st.z, original }}>
+        <div className="lab-mix" {...attrs} data-pal={st.pal} data-btn={st.btn} data-corner={st.corner} data-text={st.text} data-bg={st.bg}>
+          <div className="v2 lab-bgwrap">
+            <AnimatedBackground kind={st.bg as BgKind} intensity={st.bgi} calm={st.calm && demo.state.screen === 'lesson'} pulse={pulseOf(demo)} reduced={st.anim.reduced} />
+          </div>
+          <div className="scr" key={`${st.p}-${demo.state.screen}-${replays}`}>{p.render(demo, zfn)}</div>
         </div>
-        <div className="scr" key={`${st.p}-${demo.state.screen}-${replays}`}>{p.render(demo, zfn)}</div>
-        <ZolackOverlay demo={demo} cfg={st.z} proposal={st.p} />
-      </div>
+      </ZolackLabContext.Provider>
     </AnimContext.Provider>
   );
 }
@@ -274,7 +275,7 @@ function StudioControls({ st, set, device, setDevice, bw, setBw }: { st: Studio;
 
 function summaryRows(st: Studio) {
   const p = PROPOSALS.find((x) => x.id === st.p)!;
-  const z3d = Z_SPOTS.filter((s) => zOption(st.z, s.id).kind === '3d').length;
+  const zOn = Z_SPOTS.filter((s) => zOption(st.z, s.id).kind === 'gif').length;
   return [
     { k: 'Interface', v: p.name, tab: 'estudio' as Tab },
     { k: 'Paleta', v: PALETTES.find((x) => x.id === st.pal)?.label ?? st.pal, tab: 'estudio' as Tab },
@@ -283,7 +284,7 @@ function summaryRows(st: Studio) {
     { k: 'Texto e cantos', v: `${TEXT_SIZES.find((x) => x.id === st.text)?.label ?? st.text}, ${CORNERS.find((x) => x.id === st.corner)?.label ?? st.corner}`, tab: 'estudio' as Tab },
     { k: 'Animações', v: st.anim.reduced ? 'Movimento reduzido' : `${LEVELS.find((l) => l.id === st.anim.level)?.label}, velocidade ${st.anim.speed === 1 ? 'normal' : st.anim.speed < 1 ? 'lenta' : 'rápida'}`, tab: 'animacoes' as Tab },
     ...CATALOG.map((c) => ({ k: `· ${c.label}`, v: st.anim.reduced ? 'parado' : c.styles.find((s) => s.id === st.anim.s[c.id])?.label ?? '', tab: 'animacoes' as Tab })),
-    { k: 'Zolack', v: `${z3d} de ${Z_SPOTS.length} momentos em 3D`, tab: 'zolack' as Tab },
+    { k: 'Zolack', v: `GIF em ${zOn} de ${Z_SPOTS.length} momentos`, tab: 'zolack' as Tab },
     ...Z_SPOTS.map((s) => ({ k: `· ${s.label}`, v: zOption(st.z, s.id).label, tab: 'zolack' as Tab })),
   ];
 }
@@ -313,7 +314,7 @@ function MyChoice({ st, setTab, link, apply }: { st: Studio; setTab: (t: Tab) =>
         <h3 id="reco-h">Minha recomendação: {reco.name}</h3>
         <p>Para estudar, o que mais importa é ler sem cansar, entender o erro rápido e sentir que avançou. Por isso recomendo o Manual de campo na paleta ametista, com fundo aurora suave que se acalma durante a aula: a tela fica viva na entrada e na comemoração, mas não disputa atenção com o texto.</p>
         <p>Nas animações: botão de base espessa (dá para sentir o clique sem atrasar), escolha com brilho, acerto com o check desenhado, erro que só balança e aponta a parte corrigível, dica com holofote, XP em orbes, ofensiva com a chama explodindo e confete no fim. É expressivo como o Duolingo, mas o exagero fica reservado para o que é raro.</p>
-        <p>O Zolack em GIF no dia a dia, com três momentos em 3D: o raio compilador no acerto da depuração (ele conserta o bug na sua frente e liga o acerto ao código), o salto do marco de ofensiva e o escudo quando uma proteção salva a sequência. Se quiser mais energia, a combinação Duolingo total mostra o outro extremo.</p>
+        <p>O Zolack com os GIFs aprovados: aceno grande na tela Aprender, pensando ao lado da dica e do erro (sem empurrar o botão) e comemorando na conclusão e no marco de ofensiva. Se quiser mais energia, a combinação Duolingo total mostra o outro extremo.</p>
         <button type="button" className="lab-btn lab-btn-strong" onClick={() => apply(reco.studio)}><Icon name="check" size={16} /> Aplicar a recomendada</button>
       </section>
     </div>
@@ -350,6 +351,7 @@ export default function LabV2({ standalone = false }: { standalone?: boolean }) 
   const [st, setSt] = useState<Studio>(() => (location.hash.includes('a=') || !prefersReducedMotion() ? init.studio : { ...init.studio, anim: { ...init.studio.anim, reduced: true } }));
   const [device, setDevice] = useState<Device>(init.d);
   const [bw, setBw] = useState(init.bw);
+  const [original, setOriginal] = useState(false);
   const [replays, setReplays] = useState(0);
   const set = (p: Partial<Studio>) => setSt((s) => ({ ...s, ...p }));
   const bump = () => setReplays((n) => n + 1);
@@ -367,7 +369,7 @@ export default function LabV2({ standalone = false }: { standalone?: boolean }) 
   useEffect(() => { try { history.replaceState(null, '', `${location.pathname}${location.search}#${params}`); } catch { /* moldura sem permissão */ } }, [params]);
   const link = (() => { try { const u = new URL(location.href); const h = new URLSearchParams(params); h.delete('tab'); u.hash = h.toString(); return u.toString(); } catch { return ''; } })();
 
-  const view = <Preview demo={demo} st={st} replays={replays} />;
+  const view = <Preview demo={demo} st={st} replays={replays} original={original} />;
   const current = PROPOSALS.find((p) => p.id === st.p)!;
 
   if (full) {
@@ -438,7 +440,8 @@ export default function LabV2({ standalone = false }: { standalone?: boolean }) 
           </div>
         )}
         {tab === 'animacoes' && <div className="tab-split"><AnimGallery anim={st.anim} setAnim={(anim) => set({ anim })} />{side}</div>}
-        {tab === 'zolack' && <div className="tab-split"><ZolackTheater z={st.z} setZ={(z) => set({ z })} />{side}</div>}
+        {tab === 'zolack' && <div className="tab-split"><ZolackGifs z={st.z} setZ={(z) => set({ z })} original={original} setOriginal={setOriginal}
+          still={st.anim.reduced} setStill={(v) => set({ anim: { ...st.anim, reduced: v } })} />{side}</div>}
         {tab === 'ofensiva' && <div className="tab-split"><StreakSim demo={demo} go={go} />{side}</div>}
         {tab === 'escolha' && <div className="tab-split"><MyChoice st={st} setTab={setTab} link={link} apply={(s) => setSt(s)} />{side}</div>}
       </div>

@@ -8,7 +8,7 @@ A aula é a mesma em todas as opções: Estrutura de um documento HTML, exercíc
 
 1. Na aba **Estúdio**, escolha uma combinação pronta ou monte a sua.
 2. Toque em **Tocar o fluxo completo**, ou faça a aula você mesmo: erre, peça a dica e acerte.
-3. Ajuste **Animações** e **Zolack 3D**. Depois, em **Minha escolha**, copie o resumo ou o link.
+3. Ajuste **Animações** e **Zolack**. Depois, em **Minha escolha**, copie o resumo ou o link.
 
 O botão "Tela cheia (celular)" abre só a prévia. Nela, o botão **Lab** troca a combinação, a interface, a cena, o cenário da ofensiva e o fundo.
 
@@ -38,26 +38,20 @@ O botão "Tela cheia (celular)" abre só a prévia. Nela, o botão **Lab** troca
   - Tocar no contador abre histórico, recorde e proteções.
   - Simulador com as regras da V1: dia pendente, primeira aula do dia, segunda aula, uso de proteção e marco de 30 dias.
 
-## Zolack 3D
+## Zolack
 
-O modelo aprovado (`assets/brand/Zolack.glb`) ganhou 17 articulações em tempo de execução (`zolack/rig.ts`), sem alterar a pose de repouso. As cenas ficam em `zolack/clipData.ts`, e os efeitos de programação (painel holográfico, raio, teclado, escudo, bug, teletransporte e símbolos) em `zolack/fx.ts`.
+O personagem usa exclusivamente os cinco GIFs originais aprovados (`frontend/public/zolack/`), sem conversão: `acenar`, `pensar`, `comemorar`, `repouso` e `carinho`. Não há cenas 3D, reações em SVG ou imagens WebP do mascote no lab nem no app. A cabeça mecânica em SVG e o logo CodeCK Arena são marcas estáticas e não animam o personagem.
 
-| Cena | O que acontece | Momento sugerido |
-|---|---|---|
-| Raio compilador | Carrega a lente, dispara no bug, o código se conserta e aparece "BUG CORRIGIDO" | Acerto na depuração |
-| Varredura | A lente escaneia o código e marca a região, sem entregar a linha | Dica |
-| Compilar | Digita no teclado holográfico; trechos de código sobem e o carimbo diz "COMPILADO" | Aula concluída |
-| Pega o bug | Um besouro voa até ele e é capturado entre as mãos | Erro |
-| Escudo | Escudo hexagonal de proteção se forma em volta dele | Proteção usada |
-| Deploy | Aparece por varredura, como um deploy, aterrissa e acena | Abrir o app |
-| Marco | Flexiona, salta e abre os braços com chaves de código explodindo | Marco de ofensiva |
-| Pista, Aceno, Repouso | Aponta a pista, cumprimenta, respira | Dica, Aprender, telas calmas |
+| Momento | GIF | Largura no celular | Largura no desktop |
+|---|---|---|---|
+| Aprender (cumprimento) | acenar | 160 px | 200 px |
+| Dica, erro e acerto (ao lado da explicação) | pensar, carinho | 112 px | 136 px |
+| Aula concluída e marco (comemoração) | comemorar | 200 px | 240 px |
 
-- **Raio na prévia:** no acerto, o raio sai da lente do Zolack 3D e atravessa a tela até a linha 7. No impacto, o `<title>` sobe para dentro do `<head>`.
-- **Onde ele aparece:** a aba Zolack 3D escolhe, para cada momento (Aprender, erro, dica, acerto, conclusão, marco e proteção), entre nenhum, GIF ou 3D.
-- **Quando o 3D não abre:** sem WebGL, com economia de dados, pouca memória ou movimento reduzido, o app usa o GIF ou uma pose parada.
-- **Carregamento:** o three.js e o modelo (1,2 MB comprimido) só carregam quando uma cena 3D aparece.
-- **GLB exportado:** `assets/brand/Zolack-articulado.glb` traz as articulações e as 10 animações (só o movimento do corpo; os efeitos são do app). Para regerar, com o Vite em 5173: `node frontend/e2e/export-zolack-rig.mjs`.
+- **Proporção e velocidade:** largura responsiva e altura automática pela proporção de cada arquivo; a velocidade é a do GIF. Nenhum tamanho passa da largura do arquivo (cerca de 315 px), então o navegador só reduz. Sem zoom por `transform`, esticamento, filtros ou ampliação artificial; a entrada "pular" só desloca.
+- **Sem salto de layout:** o espaço do GIF fica reservado (`aspect-ratio`) antes de carregar e, na conclusão, antes de ele entrar na sequência.
+- **Movimento reduzido:** entra um quadro parado extraído do próprio GIF (`*-parado.png`, quadro listado em `frontend/src/lib/zolack.ts`).
+- **Aba Zolack:** mostra os cinco GIFs, os três tamanhos de cada um ao lado do original, um celular de 390 px em tamanho real (aceno, comemoração e erro) e a escolha do GIF de cada momento. O botão **Ver no tamanho original** troca todas as exibições da aba e da prévia pela largura do arquivo.
 
 ## Abrir localmente
 
@@ -75,9 +69,10 @@ Abra `http://127.0.0.1:4181/`. Para abrir no celular na mesma rede, use o IP do 
 
 - `BASE_URL=http://127.0.0.1:4181/ npm run lab2:check` cobre:
   - o fluxo completo nas seis interfaces (celular com toque, desktop com mouse e teclado);
-  - o raio 3D consertando o código;
-  - combinações prontas, fluxo automático, galeria, teatro 3D e cenários da ofensiva;
-  - o movimento reduzido;
+  - o código consertado no acerto, com o GIF ao lado da explicação e o botão à vista;
+  - combinações prontas, fluxo automático, galeria, aba Zolack (tamanho original) e cenários da ofensiva;
+  - que o Zolack só usa os cinco GIFs originais;
+  - o movimento reduzido (quadro parado do próprio GIF);
   - o axe (WCAG 2.1 AA) nas cinco abas e nas telas principais das seis interfaces.
 - `BASE_URL=http://127.0.0.1:4181/ node e2e/design-lab-v2-shots.mjs` gera as capturas desta pasta.
 
@@ -86,10 +81,7 @@ Abra `http://127.0.0.1:4181/`. Para abrir no celular na mesma rede, use o IP do 
 | `interfaces-aprender.png`, `interfaces-erro.png`, `interfaces-conclusao.png` | As seis interfaces lado a lado em cada momento |
 | `interfaces-pb.png` | As seis em preto e branco |
 | `combinacoes-prontas.png` | As oito combinações prontas aplicadas |
-| `raio-na-aula.png` | Sequência do raio compilador na aula |
-| `zolack-cenas-3d.png` | As cenas 3D no momento forte de cada uma |
-| `aba-estudio.png`, `aba-animacoes.png`, `aba-ofensiva.png` | O lab em si |
-| `marco-3d-e-gif.png` | Marco de 30 dias em 3D e em GIF |
+| `aba-estudio.png`, `aba-animacoes.png`, `aba-zolack.png`, `aba-ofensiva.png` | O lab em si |
 
 ## Recomendação
 
@@ -97,6 +89,6 @@ A combinação **Foco no estudo**:
 
 - **Interface e fundo:** Manual de campo em ametista, com fundo aurora suave que se acalma na aula.
 - **Animações:** base espessa, escolha com brilho, check desenhado, erro que só balança, holofote na dica, orbes de XP, chama na ofensiva e confete no fim.
-- **Zolack:** GIF no dia a dia e 3D em três momentos: raio compilador, salto do marco e escudo.
+- **Zolack:** os GIFs aprovados: aceno grande em Aprender, pensando ao lado da dica e do erro e comemorando na conclusão e no marco.
 
 O redesign do restante do app espera a escolha do proprietário.

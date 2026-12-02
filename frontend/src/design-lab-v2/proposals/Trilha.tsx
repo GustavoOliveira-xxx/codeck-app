@@ -2,7 +2,7 @@ import { useRef, type ReactNode } from 'react';
 import { Icon } from '../../design-lab/icons';
 import { EXERCISES, LAB, pt, type Demo } from '../engine';
 import { inline } from '../text';
-import { ActionBar, CodeLines, FixOptions, HintBox, LessonComplete, NavLinks, StreakChip, StreakPanel, todayState, useRetryFocus, ZGif } from '../ui';
+import { ActionBar, CodeLines, FixOptions, HintBox, LessonComplete, NavLinks, StreakChip, StreakPanel, todayState, useRetryFocus, ZSpot } from '../ui';
 import { StreakIcon } from '../StreakIcon';
 import './trail.css';
 
@@ -72,7 +72,7 @@ function Home({ demo }: { demo: Demo }) {
           );
         })}
       </ol>
-      <div className="t-mascot"><ZGif move="wave" size={96} decorative /></div>
+      <div className="t-mascot"><ZSpot spot="home" /></div>
       <p className="t-hint-row"><Icon name="review" size={18} /> 6 exercícios para revisar hoje · {LAB.modules.length} unidades no curso</p>
     </main>
   );

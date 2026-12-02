@@ -68,8 +68,7 @@
 .o-map-part { padding: 6px 8px; border: 1px dashed rgb(255 255 255 / .3); border-radius: 4px; }
 .o-map-part b { color: var(--screen-hi); margin-right: 6px; }
 .o-map-hot { border: 2px solid var(--gold); }
-.o-visor-z { flex: none; display: grid; place-items: end center; width: 90px; }
-.o-visor-z .zm { margin-bottom: -6px; }
+.o-visor-z { flex: none; display: grid; place-items: end center; }
 .o-bar { border-top: 2px solid var(--line); background: #150e22; }
 .o-ab.ab { padding: 10px 12px 12px; max-width: 1180px; margin: 0 auto; }
 .o-ab.fb { border-radius: 0; }

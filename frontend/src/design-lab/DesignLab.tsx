@@ -155,7 +155,7 @@ export default function DesignLab({ standalone = false }: { standalone?: boolean
           <thead><tr><th scope="col">Proposta</th><th scope="col">Faz melhor</th><th scope="col">Concessão</th></tr></thead>
           <tbody>{PROPOSALS.map((p) => <tr key={p.id}><th scope="row">{p.name}</th><td>{p.best}</td><td>{p.tradeoff}</td></tr>)}</tbody>
         </table>
-        <p className="dl-note">Ícones: família própria desenhada para esta etapa (grade de 24, traço de 1,75), sempre com nome acessível no controle. Mascote: renderizações estáticas do modelo 3D aprovado (assets/brand/Zolack.glb). Fontes empacotadas no app (funcionam offline): Newsreader e IBM Plex Mono no Manual, IBM Plex Sans Condensed e JetBrains Mono na Bancada, Chakra Petch e JetBrains Mono na Oficina.</p>
+        <p className="dl-note">Ícones: família própria desenhada para esta etapa (grade de 24, traço de 1,75), sempre com nome acessível no controle. Mascote: os cinco GIFs originais aprovados, com quadro parado do próprio GIF no movimento reduzido. Fontes empacotadas no app (funcionam offline): Newsreader e IBM Plex Mono no Manual, IBM Plex Sans Condensed e JetBrains Mono na Bancada, Chakra Petch e JetBrains Mono na Oficina.</p>
       </section>
     </div>
   );

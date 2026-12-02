@@ -28,7 +28,7 @@ Os arquivos `comparar-<momento>-<dispositivo>.png` mostram as três propostas no
 
 ## Decisões desta etapa
 
-- **Mascote**: renderizações estáticas do modelo 3D aprovado (`assets/brand/Zolack.glb`, pose original, sem animação) em `frontend/public/zolack3d/`.
+- **Mascote**: os cinco GIFs originais aprovados (`frontend/public/zolack/`), com o quadro parado do próprio GIF no movimento reduzido.
 - **Emojis de interface**: removidos. Onde o texto basta, só texto (Manual). Onde o ícone ajuda, uma família própria (`src/design-lab/icons.tsx`, grade de 24, traço de 1,75), sempre decorativa e com nome acessível no controle.
 - **Tela Aprender**: a retomada vem primeiro em todas as propostas. Ofensiva, recorde e proteções viram uma linha ou um medidor, não cartões próprios.
 - **Acessibilidade**: axe-core WCAG 2.1 AA sem problemas sérios nas três propostas (celular e desktop), foco visível, navegação por teclado, ligaduras de código desligadas, quebra de linha do código em telas estreitas e preferência por movimento reduzido.

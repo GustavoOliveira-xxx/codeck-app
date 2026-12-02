@@ -3,7 +3,7 @@ import '@fontsource/press-start-2p/latin-400.css';
 import { Icon } from '../../design-lab/icons';
 import { EXERCISES, LAB, LESSON, pt, XP_LESSON, type Demo } from '../engine';
 import { inline } from '../text';
-import { ActionBar, Bell, CodeLines, FixOptions, HintBox, LessonComplete, NavLinks, StreakChip, StreakPanel, todayState, useRetryFocus, ZGif } from '../ui';
+import { ActionBar, Bell, CodeLines, FixOptions, HintBox, LessonComplete, NavLinks, StreakChip, StreakPanel, todayState, useRetryFocus, ZSpot } from '../ui';
 import { StreakIcon } from '../StreakIcon';
 import './arcade.css';
 
@@ -63,7 +63,7 @@ function Home({ demo }: { demo: Demo }) {
             <li key={m.id} data-on={i === 0 ? '' : undefined}><span className="a-px">{i + 1}</span> {pt(m.title)} <small>{i === 0 ? 'em jogo' : 'bloqueado'}</small></li>
           ))}
         </ol>
-        <div className="a-z"><ZGif move="idle" size={76} decorative /></div>
+        <div className="a-z"><ZSpot spot="home" /></div>
       </section>
     </main>
   );

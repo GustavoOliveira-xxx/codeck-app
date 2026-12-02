@@ -241,9 +241,9 @@
 .sp-rule { font-size: 14px; line-height: 1.5; color: var(--tx2); }
 
 /* ---------- Dica ---------- */
-.hint { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 16px; background: var(--gold-soft); border: 1px solid #6b5216; font-size: 15px; line-height: 1.5; }
+.hint { display: flow-root; padding: 14px; border-radius: 16px; background: var(--gold-soft); border: 1px solid #6b5216; font-size: 15px; line-height: 1.5; }
 .hint-k { display: flex; align-items: center; gap: 6px; font-weight: 900; color: var(--gold-tx); margin-bottom: 4px !important; }
-.hint .zgif { flex: none; }
+.hint > div { min-width: 0; }
 
 /* ---------- Conclusão ---------- */
 .lc { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 28px 20px 24px; }
@@ -274,17 +274,22 @@
 /* Marco grande. */
 .ms { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: radial-gradient(circle at 50% 40%, rgb(52 26 98 / .96), rgb(8 5 14 / .98)); }
 .ms-card { position: relative; display: grid; justify-items: center; gap: 6px; text-align: center; width: min(100%, 420px); }
-.ms-stage { min-height: 120px; display: grid; place-items: center; }
+.ms-stage { display: grid; place-items: center; width: 100%; }
 .ms-num { display: flex; align-items: center; gap: 8px; font-size: 64px; font-weight: 900; line-height: 1; color: var(--gold-tx); }
 .ms-title { font-size: 20px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
 .ms-text { color: var(--tx2); font-size: 15px; line-height: 1.5; margin: 6px 0 12px; }
 .ms-card .pb { width: min(100%, 320px); }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
-.zm { position: relative; }
-.z3d { position: relative; width: 100%; height: 100%; touch-action: none; }
-.z3d canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
-.z3d-status { position: absolute; inset: auto 0 8px; text-align: center; font-size: 13px; color: var(--tx2); }
+/* ---------- Zolack (GIF original) ----------
+   Largura de celular na moldura estreita e de desktop a partir de 760 px de moldura; altura pela proporção do arquivo;
+   espaço reservado antes de carregar. Sem transform de escala, sem filtros, nunca acima da largura do arquivo. */
+.zgif { --zw: 160px; --zwd: 200px; display: inline-block; flex: none; vertical-align: bottom; width: min(var(--zw), 100%); aspect-ratio: var(--zar, 1); }
+.zgif img { display: block; width: 100%; height: auto; }
+.zgif.is-original { width: var(--zw); max-width: none; }
+@container vp (min-width: 760px) { .zgif:not(.is-original) { width: min(var(--zwd), 100%); } }
+.z-aside { float: right; margin: 0 0 6px 12px; }
+.fb-text, .sr-notice { display: flow-root; }
 
 /* Navegação comum */
 .bell { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; border: 0; background: transparent; cursor: pointer; color: var(--tx2); }

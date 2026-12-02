@@ -10,8 +10,7 @@ import { ExerciseInput, ExercisePrompt, Feedback, isAnswered, useAnswer, type Re
 import { Markdown } from './Markdown';
 import { Zolack } from './Zolack';
 import { Icon } from './Icon';
-import { CornerZolack } from './ZolackFx';
-import { emitFx } from '../lib/fx';
+import { emitFx, motionReduced } from '../lib/fx';
 
 export type SubmitPayload = { clientEventId: string; exerciseId: string; answer: any; hintsUsed: number; durationMs: number; occurredAt: string; timezone: string };
 
@@ -42,7 +41,7 @@ export function ExerciseRunner({ ex: original, submit, offline, onResult, onNext
   const heading = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
-  const [scene, setScene] = useState<null | 'raio' | 'varredura'>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
   const [wrongN, setWrongN] = useState(0);
 
   useEffect(() => { setAlt(null); setResult(null); setHints(0); attempts.current = 0; started.current = Date.now(); setError(''); heading.current?.focus(); }, [original?.id]);
@@ -75,16 +74,18 @@ export function ExerciseRunner({ ex: original, submit, offline, onResult, onNext
     attempts.current++;
     setResult(r);
     emitFx(r.correct ? 'correct' : 'wrong');
+    // Explicação, Zolack e botão (Tentar de novo ou Continuar) à vista juntos, acima da barra inferior.
+    requestAnimationFrame(() => actionsRef.current?.scrollIntoView({ behavior: motionReduced() ? 'auto' : 'smooth', block: 'nearest' }));
     if (!r.correct) setWrongN((n) => n + 1);
-    // Acerto na depuração: o Zolack 3D dispara o raio compilador da lente até a linha escolhida.
-    if (r.correct && ex.type === 'debug') setScene('raio');
+    // Acerto na depuração: a linha escolhida acende (animação da interface).
+    if (r.correct && ex.type === 'debug') requestAnimationFrame(() => inputRef.current?.querySelector('.ln-btn[aria-pressed="true"]')?.classList.add('is-zapped'));
     onResult?.(r, first);
   };
   const retry = () => {
     setResult(null);
     requestAnimationFrame(() => inputRef.current?.querySelector<HTMLElement>('input:not([disabled]), button:not([disabled]), textarea, select, .cm-content')?.focus());
   };
-  const openHint = () => { setHints(1); emitFx('hint'); setScene('varredura'); };
+  const openHint = () => { setHints(1); emitFx('hint'); requestAnimationFrame(() => hintRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })); };
 
   const done = result && (result.correct || singleAttempt);
   return (
@@ -96,18 +97,21 @@ export function ExerciseRunner({ ex: original, submit, offline, onResult, onNext
         <ExerciseInput ex={ex} value={answer} onChange={(v) => { setAnswer(v); if (result && !result.correct) setResult(null); }} disabled={busy || !!done} onSubmit={check} />
       </div>
       {ex.hint && !done && (
-        hints > 0 ? <div className="block-tip hint-open" ref={hintRef}><p className="row" style={{ gap: 6, margin: '0 0 4px', fontWeight: 900 }}><Icon name="hint" size={16} /> {t('lesson.hint')}</p><Markdown text={pick(ex.hint, lang)} /></div>
+        hints > 0 ? (
+          <div className="block-tip hint-open has-zolack" ref={hintRef}>
+            {/* O Zolack fica ao lado do texto da dica, sem ocupar uma linha só para ele (no erro, ele passa para a explicação). */}
+            {!result && <Zolack move="think" size="sm" decorative className="z-aside" />}
+            <p className="row" style={{ gap: 6, margin: '0 0 4px', fontWeight: 900 }}><Icon name="hint" size={16} /> {t('lesson.hint')}</p><Markdown text={pick(ex.hint, lang)} />
+          </div>
+        )
           : <button type="button" className="btn ghost small hint-btn" onClick={openHint}><Icon name="hint" size={18} /> {t('lesson.hint')}</button>
       )}
-      {scene === 'varredura' && <CornerZolack clip="varredura" gif="think" mode="scan" target={() => hintRef.current} onDone={() => setScene(null)} />}
-      {scene === 'raio' && <CornerZolack clip="raio" gif="heart" target={() => inputRef.current?.querySelector<HTMLElement>('.ln-btn[aria-pressed="true"]') ?? null}
-        onImpact={() => inputRef.current?.querySelector('.ln-btn[aria-pressed="true"]')?.classList.add('is-zapped')} onDone={() => setScene(null)} />}
       {error && <div className="alert error" role="alert">{error}</div>}
-      {result && <Feedback ex={ex} result={result} />}
+      {result && <Feedback ex={ex} result={result} aside={!result.correct && !singleAttempt ? <Zolack move="think" size="sm" decorative className="z-aside" /> : undefined} />}
       {result && !result.correct && !singleAttempt && (
-        <div className="row" style={{ marginTop: 8 }}><Zolack move="think" size={72} decorative /><button type="button" className="btn danger" onClick={retry}><Icon name="reset" size={18} /> {t('lesson.tryAgain')}</button></div>
+        <div className="row" style={{ marginTop: 8 }}><button type="button" className="btn danger" onClick={retry}><Icon name="reset" size={18} /> {t('lesson.tryAgain')}</button></div>
       )}
-      <div className="row" style={{ marginTop: 16, justifyContent: 'flex-end' }}>
+      <div className="row ex-actions" ref={actionsRef} style={{ marginTop: 16, justifyContent: 'flex-end' }}>
         {!done && <button type="button" className="btn" onClick={check} disabled={busy || !isAnswered(ex, answer)}>{busy ? t('common.loading') : ex.type === 'code' ? t('lesson.runTests') : t('lesson.check')}</button>}
         {done && <button type="button" className="btn gold" onClick={onNext} autoFocus>{nextLabel || t('lesson.next')}</button>}
       </div>

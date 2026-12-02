@@ -234,26 +234,14 @@
 [data-a-enter] .fo-opt[data-picked] { animation-fill-mode: none; }
 
 /* ===================== Entrada do Zolack ===================== */
-[data-a-mascot='pular'] .zgif, [data-a-mascot='pular'] .zm { animation: m-jump calc(700ms / var(--spd, 1)) cubic-bezier(.2, 1.6, .4, 1) both; }
-@keyframes m-jump { 0% { transform: translateY(calc(40px * var(--amp, 1))) scale(.6, 1.2); opacity: 0; } 45% { transform: translateY(calc(-12px * var(--amp, 1))) scale(1.08, .92); opacity: 1; } 70% { transform: translateY(2px) scale(.97, 1.03); } 100% { transform: none; } }
-[data-a-mascot='deslizar'] .zgif, [data-a-mascot='deslizar'] .zm { animation: m-slide calc(520ms / var(--spd, 1)) cubic-bezier(.2, 1.2, .4, 1) both; }
+[data-a-mascot='pular'] .zgif { animation: m-jump calc(700ms / var(--spd, 1)) cubic-bezier(.2, 1.6, .4, 1) both; }
+/* Só deslocamento: o GIF nunca é esticado nem ampliado. */
+@keyframes m-jump { 0% { transform: translateY(calc(40px * var(--amp, 1))); opacity: 0; } 45% { transform: translateY(calc(-12px * var(--amp, 1))); opacity: 1; } 70% { transform: translateY(2px); } 100% { transform: none; } }
+[data-a-mascot='deslizar'] .zgif { animation: m-slide calc(520ms / var(--spd, 1)) cubic-bezier(.2, 1.2, .4, 1) both; }
 @keyframes m-slide { from { transform: translateX(calc(-50px * var(--amp, 1))); opacity: 0; } to { transform: none; opacity: 1; } }
-[data-a-mascot='aparecer'] .zgif, [data-a-mascot='aparecer'] .zm { animation: fade-in calc(500ms / var(--spd, 1)) ease both; }
+[data-a-mascot='aparecer'] .zgif { animation: fade-in calc(500ms / var(--spd, 1)) ease both; }
 
-/* ===================== Overlay do Zolack (raio e cantos) ===================== */
-.zo { position: absolute; inset: 0; z-index: 36; pointer-events: none; overflow: hidden; }
-.zo-stage { position: absolute; width: 150px; height: 188px; left: -4px; top: 34%; }
-.zo-stage.at-right { left: auto; right: 4px; top: 26%; }
-.zo-stage.at-top { left: auto; right: -8px; top: 8%; width: 132px; height: 166px; }
-.zo-stage.is-gif { width: 120px; height: 120px; }
-.zo .z3d-status { display: none; }
-@container vp (min-width: 760px) { .zo-stage { width: 210px; height: 262px; left: 12px; top: 30%; } .zo-stage.at-right, .zo-stage.at-top { left: auto; right: 24px; top: 14%; width: 200px; height: 250px; } }
-.zo-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.zo-beam-glow { stroke: #ff3d6e; stroke-linecap: round; opacity: .55; filter: blur(4px); }
-.zo-beam-core { stroke: #fff4d6; stroke-linecap: round; }
-.zo-hit { fill: #ffe7a3; filter: blur(2px); }
-.zo-out { animation: zo-out 400ms ease forwards; }
-@keyframes zo-out { to { opacity: 0; transform: translateY(20px); } }
+/* Linha certa no acerto da depuração. */
 .cl-line.is-zapped { animation: zap 700ms ease-out both; }
 @keyframes zap { 0% { background: rgb(255 240 200 / .7); box-shadow: inset 0 0 30px rgb(255 211 106 / .8); } 100% { background: var(--ok-bg); box-shadow: none; } }
 .cl-line.is-moved { animation: moved calc(700ms / var(--spd, 1)) cubic-bezier(.2, 1.3, .4, 1) both; }
@@ -261,6 +249,6 @@
 [data-level='reduzido'] .cl-line.is-moved, [data-level='reduzido'] .cl-line.is-zapped { animation: none; }
 
 /* Movimento reduzido: nada de deslocamento nos elementos de entrada e do mascote. */
-[data-level='reduzido'] .zgif, [data-level='reduzido'] .zm, [data-level='reduzido'] .fo-opt, [data-level='reduzido'] .sr-body > *, [data-level='reduzido'] .sr-streak, [data-level='reduzido'] .lc-stat { animation: none !important; }
+[data-level='reduzido'] .zgif, [data-level='reduzido'] .fo-opt, [data-level='reduzido'] .sr-body > *, [data-level='reduzido'] .sr-streak, [data-level='reduzido'] .lc-stat { animation: none !important; }
 [data-level='reduzido'] .fo-opt[data-picked] { transform: none; }
 [data-level='reduzido'] .fo-opt[data-picked]::after, [data-level='reduzido'] .fo-opt[data-picked]::before, [data-level='reduzido'] .cl-line[data-picked]::after, [data-level='reduzido'] .cl-line[data-picked]::before { content: none; }

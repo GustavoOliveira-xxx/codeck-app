@@ -2,7 +2,7 @@ import type { BgIntensity, BgKind } from './backgrounds/Backgrounds';
 import { DEFAULT_ANIM, decodeAnim, encodeAnim, type Anim } from './motion';
 import type { Moment } from './engine';
 import type { ScenarioId } from './streak';
-import { decodeZ, encodeZ, Z_ALL_3D, Z_ALL_GIF, Z_DEFAULT, type ZConfig } from './zolack/spots';
+import { decodeZ, encodeZ, Z_ALL, Z_DEFAULT, Z_QUIET, type ZConfig } from './zolack/spots';
 
 export type ProposalId = 'manual' | 'bancada' | 'oficina' | 'trilha' | 'terminal' | 'arcade';
 export type Tab = 'estudio' | 'animacoes' | 'zolack' | 'ofensiva' | 'escolha';
@@ -32,35 +32,35 @@ export const PRESETS: Preset[] = [
     detail: 'Trilha de aulas, tudo pulando, confete e fogos. O máximo de energia.',
     studio: { p: 'trilha', pal: 'ametista', btn: 'espesso', corner: 'arredondado', text: 'normal', bg: 'simbolos', bgi: 'medio', calm: true,
       anim: A({ press: 'mola', select: 'levantar', correct: 'confete', wrong: 'tremer', hint: 'lampada', progress: 'segmentos', xp: 'moedas', streak: 'chama', celebrate: 'fogos', transition: 'deslizar', enter: 'pop', mascot: 'pular' }, 'exagerado'),
-      z: Z_ALL_3D },
+      z: Z_ALL },
   },
   {
     id: 'hacker', name: 'Hacker noturno',
     detail: 'Terminal verde, chuva de código, glitch no erro e "build ok" no acerto.',
     studio: { p: 'terminal', pal: 'matrix', btn: 'neon', corner: 'reto', text: 'normal', bg: 'codigo', bgi: 'medio', calm: true,
       anim: A({ press: 'afundar', select: 'tecla', correct: 'compilou', wrong: 'glitch', hint: 'digitacao', progress: 'retro', xp: 'contagem', streak: 'odometro', celebrate: 'chuva', transition: 'varredura', enter: 'cascata', mascot: 'aparecer' }),
-      z: { ...Z_ALL_3D, home: '3d-deploy', hint: '3d-varredura' } },
+      z: Z_QUIET },
   },
   {
     id: 'arcade', name: 'Fliperama',
     detail: 'HUD neon, botões pixel, grade synthwave e chaves de código explodindo.',
     studio: { p: 'arcade', pal: 'synthwave', btn: 'pixel', corner: 'reto', text: 'normal', bg: 'grade', bgi: 'intenso', calm: false,
       anim: A({ press: 'pop', select: 'carimbo', correct: 'carimbo', wrong: 'tremer', hint: 'scanner', progress: 'segmentos', xp: 'saltando', streak: 'flare', celebrate: 'chaves', transition: 'zoom', enter: 'pop', mascot: 'pular' }, 'exagerado', 1.4),
-      z: Z_ALL_3D },
+      z: Z_ALL },
   },
   {
     id: 'oficina', name: 'Oficina do Zolack',
-    detail: 'O Zolack em 3D em todos os momentos: deploy, pega o bug, varredura, raio, compilar, marco e escudo.',
+    detail: 'O Zolack em todos os momentos: aceno, erro, dica, acerto, conclusão, marco e proteção.',
     studio: { p: 'oficina', pal: 'ametista', btn: 'espesso', corner: 'arredondado', text: 'normal', bg: 'circuito', bgi: 'medio', calm: true,
       anim: A({ correct: 'onda', wrong: 'bug', hint: 'scanner', celebrate: 'raio', streak: 'flare', xp: 'moedas', progress: 'brilho', select: 'pulso' }),
-      z: Z_ALL_3D },
+      z: Z_ALL },
   },
   {
     id: 'bancada', name: 'Bancada serena',
     detail: 'Ferramenta de código com galáxia ao fundo, botões em pílula e sublinhado do compilador no erro.',
     studio: { p: 'bancada', pal: 'galaxia', btn: 'pilula', corner: 'arredondado', text: 'normal', bg: 'constelacao', bgi: 'suave', calm: true,
       anim: A({ press: 'pop', select: 'brilho', correct: 'compilou', wrong: 'ondulado', hint: 'scanner', progress: 'liso', xp: 'contagem', streak: 'odometro', celebrate: 'chaves', transition: 'desvanecer', enter: 'cascata', mascot: 'deslizar' }, 'suave'),
-      z: { ...Z_DEFAULT, hint: '3d-varredura' } },
+      z: Z_DEFAULT },
   },
   {
     id: 'brasa', name: 'Brasa',
@@ -73,7 +73,7 @@ export const PRESETS: Preset[] = [
     id: 'minimo', name: 'Mínimo e acessível',
     detail: 'Alto contraste, texto grande, sem fundo e movimento reduzido. O significado fica no texto e nos ícones.',
     studio: { p: 'manual', pal: 'contraste', btn: 'espesso', corner: 'arredondado', text: 'grande', bg: 'nenhum', bgi: 'suave', calm: true,
-      anim: { ...DEFAULT_ANIM, reduced: true }, z: Z_ALL_GIF },
+      anim: { ...DEFAULT_ANIM, reduced: true }, z: Z_DEFAULT },
   },
 ];
 

@@ -1,18 +1,26 @@
 // Verifica o laboratório de design (estúdio com abas): fluxo completo nas seis interfaces (retomar, errar, dica,
-// tentar de novo, acertar, ofensiva), botões com toque, mouse e teclado, raio do Zolack consertando o código,
-// combinações prontas, galeria de animações, teatro 3D, cenários da ofensiva, movimento reduzido e axe (WCAG 2.1 AA).
+// tentar de novo, acertar, ofensiva), botões com toque, mouse e teclado, código consertado no acerto, combinações
+// prontas, galeria de animações, aba Zolack (só os cinco GIFs originais, tamanho original), cenários da ofensiva,
+// movimento reduzido (quadro parado do próprio GIF) e axe (WCAG 2.1 AA).
 // Uso: BASE_URL=http://127.0.0.1:4181/ node e2e/design-lab-v2-check.mjs  (ou o Vite: .../design-lab-v2.html)
 import { chromium } from 'playwright';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:4181/';
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await chromium.launch();
 let failures = 0;
 const ok = (m) => console.log('✓ ' + m);
 const bad = (m) => { failures++; console.log('✗ ' + m); };
 const url = (hash) => `${BASE}?r=${Math.random().toString(36).slice(2)}#${hash}`;
-const ALL_GIF = 'z=1101101';
+const ALL_GIF = 'z=1111101';
+// O Zolack só pode vir dos cinco GIFs originais (ou do quadro parado extraído deles).
+async function onlyGifs(page, label) {
+  const srcs = await page.evaluate(() => [...document.querySelectorAll('.zgif img, .zolack img')].map((i) => i.currentSrc || i.src));
+  const wrong = srcs.filter((s) => !/\/zolack\/(acenar|pensar|comemorar|repouso|carinho)(\.gif|-parado\.png)$/.test(new URL(s).pathname));
+  const banned = await page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /\.(glb|webp)(\?|$)|zolack3d/.test(n)));
+  if (wrong.length || banned.length) bad(`${label}: Zolack fora dos GIFs originais (${[...wrong, ...banned].join(', ')})`); else ok(`${label}: Zolack só com os GIFs originais (${srcs.length})`);
+}
 const HINT = { manual: 'Ver dica', bancada: 'Dica', oficina: 'Pedir pista', trilha: 'Dica', terminal: '--dica', arcade: 'Power-up: dica' };
 
 async function audit(page, label, include) {
@@ -69,16 +77,19 @@ for (const [id, vp] of RUNS) {
   await ctx.close();
 }
 
-// Raio compilador em 3D: a lente dispara e o código se conserta no impacto.
+// Acerto: o código aparece corrigido e o GIF do acerto fica ao lado da explicação, com o botão à vista.
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-BR' });
   const page = await ctx.newPage();
-  await page.goto(url('p=manual&m=correct&s=primeira&z=1102101&bg=nenhum&full=1'));
+  await page.goto(url(`p=manual&m=correct&s=primeira&${ALL_GIF}&bg=nenhum&full=1`));
   try {
-    await page.locator('.zo .z3d[data-status="ready"]').waitFor({ timeout: 20000 });
-    await page.locator('.cl-fixed').waitFor({ timeout: 12000 });
-    ok('raio compilador 3D: o Zolack aparece, dispara e o código aparece corrigido no impacto');
-  } catch (e) { bad(`raio 3D: ${String(e.message).split('\n')[0]}`); }
+    await page.locator('.cl-fixed').waitFor({ timeout: 6000 });
+    await page.locator('.fb-text .zgif img[src$="carinho.gif"]').waitFor({ timeout: 4000 });
+    const btn = await page.getByRole('button', { name: 'Continuar', exact: true }).boundingBox();
+    if (!btn || btn.y + btn.height > 844) throw new Error('botão Continuar fora da tela');
+    ok('acerto: código corrigido, GIF ao lado da explicação e Continuar à vista');
+    await onlyGifs(page, 'acerto');
+  } catch (e) { bad(`acerto: ${String(e.message).split('\n')[0]}`); }
   await ctx.close();
 }
 
@@ -111,13 +122,16 @@ for (const [id, vp] of RUNS) {
     await page.getByRole('button', { name: 'Tocar todas' }).click();
     if ((await page.locator('.ag-card').count()) < 12) bad('galeria com menos de 12 eventos'); else ok('galeria com 12 eventos e estilos separados');
 
-    await page.getByRole('tab', { name: 'Zolack 3D' }).click();
-    await page.getByRole('button', { name: 'Abrir o palco 3D' }).click();
-    await page.locator('.zt-view .z3d[data-status="ready"]').waitFor({ timeout: 20000 });
-    await page.getByRole('button', { name: /^Escudo/ }).click();
-    await page.getByRole('button', { name: 'abre o escudo' }).click();
-    ok('teatro 3D: abre o palco, troca de cena e salta para um tempo forte');
-    await page.locator('.zt-spot', { hasText: 'Erro' }).getByText('pega o bug').click();
+    await page.getByRole('tab', { name: 'Zolack' }).click();
+    const grid = page.locator('.zg-grid .zgif');
+    const shown = await grid.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+    await page.getByRole('button', { name: 'Ver no tamanho original' }).click();
+    const orig = await grid.evaluateAll((els) => els.map((e) => [Math.round(e.getBoundingClientRect().width), e.querySelector('img').naturalWidth]));
+    if (shown.some((w) => w !== 160) || orig.some(([w, n]) => w !== n || n < 310)) bad(`tamanho original: ${JSON.stringify({ shown, orig })}`);
+    else ok('aba Zolack: 160 px na tela do celular e, em "Ver no tamanho original", a largura do arquivo');
+    await page.getByRole('button', { name: 'Ver no tamanho original' }).click();
+    await onlyGifs(page, 'aba Zolack');
+    await page.locator('.zt-spot', { hasText: 'Acerto' }).getByText('Carinho').click();
 
     await page.getByRole('tab', { name: 'Ofensiva' }).click();
     const sim = page.locator('.of');
@@ -136,7 +150,7 @@ for (const [id, vp] of RUNS) {
     if (await side.getByRole('dialog', { name: 'Marco de 30 dias' }).count()) bad('marco comemorado duas vezes'); else ok('marco: comemoração grande uma vez; a aula seguinte só confirma o dia');
 
     await page.getByRole('tab', { name: 'Minha escolha' }).click();
-    await page.getByText('Pega o bug', { exact: false }).first().waitFor();
+    await page.locator('.mc-table tr', { hasText: 'Acerto' }).getByText('Carinho').waitFor();
     ok('minha escolha: resumo reflete as escolhas feitas nas abas');
   } catch (e) { bad(`lab: ${String(e.message).split('\n')[0]}`); }
   for (const t of ['estudio', 'animacoes', 'zolack', 'ofensiva', 'escolha']) {
@@ -154,8 +168,8 @@ for (const [id, vp] of RUNS) {
   await page.goto(url('p=oficina&m=done&s=marco&full=1'));
   await page.locator('.lab-mix[data-level="reduzido"][data-a-press="reduzido"]').waitFor();
   await page.getByRole('dialog', { name: 'Marco de 30 dias' }).waitFor();
-  const has3d = await page.locator('.z3d').count();
-  if (has3d) bad('movimento reduzido ainda abriu o 3D'); else ok('movimento reduzido: sem 3D, Zolack parado, significado em texto e ícone');
+  const still = await page.locator('.ms-stage .zgif img').getAttribute('src');
+  if (!still?.endsWith('comemorar-parado.png')) bad(`movimento reduzido sem o quadro parado do GIF (${still})`); else ok('movimento reduzido: Zolack no quadro parado do próprio GIF, significado em texto e ícone');
   await ctx.close();
 }
 

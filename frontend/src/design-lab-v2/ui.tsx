@@ -1,4 +1,6 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { ZOLACK_GIFS, ZOLACK_SIZES, zolackSrc, type ZolackMove, type ZolackSize } from '../lib/zolack';
+import { Z_DEFAULT, Z_SPOTS, zOption, type ZConfig, type ZSpot as ZSpotId } from './zolack/spots';
 import { Icon, type IconName } from '../design-lab/icons';
 import { CODE_LINES, DEBUG, FIXED_LINES, LAB, LESSON, pt, XP_LESSON, type Demo, type State } from './engine';
 import { Burst, PressButton, RollingNumber, Typewriter, useAnim, useStyle } from './motion';
@@ -6,26 +8,49 @@ import { Celebration, CorrectDecor, CrawlingBug, ProgressBar, StreakFlourish, St
 import { FreezeIcon, StreakIcon, type StreakState } from './StreakIcon';
 import { history, plural, RULES, type Streak } from './streak';
 
-/* ---------- Zolack em GIF (a maioria das aparições) ---------- */
+/* ---------- Zolack: os cinco GIFs originais ---------- */
 
-export type GifMove = 'wave' | 'think' | 'celebrate' | 'idle' | 'heart';
-const GIF: Record<GifMove, { n: number; alt: string }> = {
-  wave: { n: 1, alt: 'Zolack acenando' },
-  think: { n: 2, alt: 'Zolack pensando, com a mão no queixo' },
-  celebrate: { n: 3, alt: 'Zolack comemorando com os braços para cima' },
-  idle: { n: 4, alt: 'Zolack parado, atento' },
-  heart: { n: 5, alt: 'Zolack fazendo coração com as mãos' },
+export type GifMove = ZolackMove;
+const ALT: Record<GifMove, string> = {
+  wave: 'Zolack acenando e fazendo sinal positivo',
+  think: 'Zolack pensando, cercado de símbolos de código',
+  celebrate: 'Zolack pulando com confete',
+  idle: 'Zolack parado, respirando',
+  heart: 'Zolack fazendo um coração com as mãos',
 };
 const base = () => import.meta.env.BASE_URL;
 
-export function ZGif({ move, size = 96, still = false, decorative = false, className = '' }: { move: GifMove; size?: number; still?: boolean; decorative?: boolean; className?: string }) {
+/** Configuração do Zolack na prévia: GIF de cada momento e o controle "Ver no tamanho original". */
+export const ZolackLabContext = createContext<{ cfg: ZConfig; original: boolean }>({ cfg: Z_DEFAULT, original: false });
+
+/**
+ * GIF original com largura responsiva: tamanho de celular na moldura estreita e de desktop a partir de 760 px de
+ * moldura (container query). Altura pela proporção do arquivo, espaço reservado antes de carregar, quadro parado do
+ * próprio GIF no movimento reduzido. `px` fixa uma largura; `original` mostra os cerca de 315 px do arquivo.
+ */
+export function ZGif({ move, size = 'md', px, still = false, decorative = false, reserve = false, original, className = '' }: {
+  move: GifMove; size?: ZolackSize; px?: number; still?: boolean; decorative?: boolean; reserve?: boolean; original?: boolean; className?: string;
+}) {
   const anim = useAnim();
-  const g = GIF[move];
-  const staticOnly = still || anim.reduced;
+  const ctx = useContext(ZolackLabContext);
+  const g = ZOLACK_GIFS[move];
+  const orig = original ?? ctx.original;
+  const [m, d] = px ? [px, px] : ZOLACK_SIZES[size];
+  const style = { '--zw': `${orig ? g.w : m}px`, '--zwd': `${orig ? g.w : d}px`, '--zar': `${g.w} / ${g.h}` } as CSSProperties;
   return (
-    <img className={`zgif ${className}`} src={`${base()}zolack/zolack${g.n}${staticOnly ? '-static.png' : '.gif'}`} alt={decorative ? '' : g.alt}
-      width={size} height={size} loading="lazy" decoding="async" style={{ width: size, height: size }} />
+    <span className={`zgif zgif-${size}${orig ? ' is-original' : ''} ${className}`} style={style} data-move={move}>
+      {!reserve && <img src={zolackSrc(move, still || anim.reduced, base())} alt={decorative ? '' : ALT[move]} width={g.w} height={g.h} decoding="async" />}
+    </span>
   );
+}
+
+/** O GIF escolhido para um momento (aba Zolack), no tamanho daquele momento. */
+export function ZSpot({ spot, reserve = false, className = '' }: { spot: ZSpotId; reserve?: boolean; className?: string }) {
+  const { cfg } = useContext(ZolackLabContext);
+  const o = zOption(cfg, spot);
+  if (o.kind === 'none' || !o.gif) return null;
+  const size = Z_SPOTS.find((x) => x.id === spot)!.size;
+  return <ZGif move={o.gif} size={size} decorative reserve={reserve} className={className} />;
 }
 
 /* ---------- Ofensiva ---------- */
@@ -75,7 +100,7 @@ export function StreakResume({ demo, variant, children }: { demo: Demo; variant:
           {done ? 'Hoje garantido' : 'Hoje pendente'}
           <span className="sr-sub">{done ? (s.lessonsToday > 1 ? ` · ${s.lessonsToday} aulas hoje` : ' · ofensiva mantida') : ' · uma aula mantém a sequência'}</span>
         </p>
-        {s.notice && <p className="sr-notice"><FreezeIcon size={16} /> {s.notice}</p>}
+        {s.notice && <p className="sr-notice"><ZSpot spot="freeze" className="z-aside" /><FreezeIcon size={16} /> {s.notice}</p>}
         <h2 id={hid} className="sr-title">{pt(LESSON.title)}</h2>
         <p className="sr-where">HTML · Estrutura · exercício {s.solved ? '5 concluído' : '5 de 5'}</p>
         <PressButton tone={done ? 'quiet' : 'primary'} onClick={actions.open} wide>{done ? 'Abrir a aula' : 'Continuar aula'} <Icon name="arrow" size={18} /></PressButton>
@@ -267,6 +292,8 @@ export function ActionBar({ demo, className = '', hintLabel = 'Dica', children }
         <div className="fb-row">
           <span className="fb-badge"><Icon name={c.ok ? 'check' : 'cross'} size={26} /></span>
           <div className="fb-text">
+            {/* O Zolack fica ao lado da explicação; o botão continua logo abaixo. */}
+            <ZSpot spot={c.ok ? 'correct' : 'error'} className="z-aside" />
             <p className="fb-title">{c.title}</p>
             <p className="fb-body"><Inline text={c.body} /></p>
           </div>
@@ -300,7 +327,7 @@ export const HINT = () => pt(DEBUG.hint);
  * Sequência da conclusão: selo, XP e, no passo certo, a ofensiva. O contador só muda quando a ofensiva entra em cena
  * (ou na hora, no movimento reduzido). O marco grande aparece uma vez e é fechado pelo estudante.
  */
-export function LessonComplete({ demo, variant, zolack }: { demo: Demo; variant: string; zolack?: (kind: 'milestone' | 'lesson') => ReactNode }) {
+export function LessonComplete({ demo, variant }: { demo: Demo; variant: string; zolack?: (kind: 'milestone' | 'lesson') => ReactNode }) {
   const { state: s, streak: st, actions } = demo;
   const anim = useAnim();
   const reduced = anim.reduced;
@@ -341,7 +368,8 @@ export function LessonComplete({ demo, variant, zolack }: { demo: Demo; variant:
         <p className="lc-progress-k">Estrutura: 1 de {lessons} aulas</p>
         {step >= 2 ? <ProgressBar value={1} total={lessons} label={`Módulo Estrutura: 1 de ${lessons} aulas concluídas`} /> : <div className="pg pg-bar" />}
       </div>
-      {zolack && kind !== 'milestone' && step >= 1 && <div className="lc-z">{zolack('lesson')}</div>}
+      {/* Espaço do GIF reservado desde o início: quando ele entra, nada pula. */}
+      {kind !== 'milestone' && <div className="lc-z"><ZSpot spot="complete" reserve={step < 1} /></div>}
       <div className="lc-actions">
         <PressButton tone="primary" wide onClick={actions.home}>Continuar</PressButton>
       </div>
@@ -349,7 +377,7 @@ export function LessonComplete({ demo, variant, zolack }: { demo: Demo; variant:
         <div className="ms" role="dialog" aria-modal="false" aria-label={`Marco de ${s.shownStreak} dias`}>
           <div className="ms-card">
             {!reduced && <Burst count={anim.level === 'exagerado' ? 34 : 18} spread={anim.level === 'exagerado' ? 1.6 : 1} />}
-            <div className="ms-stage">{zolack?.('milestone')}</div>
+            <div className="ms-stage"><ZSpot spot="milestone" /></div>
             <p className="ms-num"><StreakIcon state="milestone" size={40} /> {s.shownStreak}</p>
             <p className="ms-title">dias seguidos</p>
             <p className="ms-text">Marco alcançado. Esta comemoração aparece uma vez por marco; o próximo é em {nextMilestone(s.shownStreak)} dias.</p>
@@ -400,7 +428,7 @@ export function HintBox({ demo, className = '', withZolack = true }: { demo: Dem
   if (!demo.state.hintShown || demo.state.solved) return null;
   return (
     <aside className={`hint ${className}`} aria-label="Dica">
-      {withZolack && <ZGif move="think" size={64} decorative />}
+      {withZolack && <ZSpot spot="hint" className="z-aside" />}
       <div><p className="hint-k"><Icon name="hint" size={16} /> Dica</p><p><HintText /></p></div>
     </aside>
   );

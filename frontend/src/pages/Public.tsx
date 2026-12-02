@@ -47,7 +47,7 @@ export function PublicShare() {
   if (!s) return <p className="muted">{t('common.loading')}</p>;
   return (
     <div className="card celebrate" style={{ maxWidth: 620, margin: '0 auto' }}>
-      <Zolack move="celebrate" size={140} />
+      <Zolack move="celebrate" size="md" />
       <h1>{t('share.title')}</h1>
       <img src={`/api/public/shares/${id}/card.svg`} alt={s.kind === 'achievement' ? t(`ach.${s.ref}` as any) : s.ref} style={{ width: '100%', borderRadius: 16 }} />
       <p><strong>{s.kind === 'achievement' ? t(`ach.${s.ref}` as any) : s.ref}</strong>{s.name ? ` · ${s.name}` : ''}</p>

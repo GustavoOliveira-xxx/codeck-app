@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Icon } from '../../design-lab/icons';
 import { EXERCISES, LAB, LESSON, pt, type Demo } from '../engine';
-import { ActionBar, Bell, CodeLines, FixOptions, HintBox, LessonComplete, StreakChip, StreakPanel, StreakResume, useRetryFocus, ZGif } from '../ui';
+import { ActionBar, Bell, CodeLines, FixOptions, HintBox, LessonComplete, StreakChip, StreakPanel, StreakResume, useRetryFocus, ZSpot } from '../ui';
 import { analogyBlock, codeBlock, inline, Md, SKELETON_NOTES, textBlocks, tipBlock } from '../text';
 import { scrollIntoContainer } from '../ui';
 import './manual.css';
@@ -25,7 +25,7 @@ function Top({ demo }: { demo: Demo }) {
 function Home({ demo }: { demo: Demo }) {
   return (
     <main className="m-home">
-      <div className="m-home-top"><p className="m-kicker">Continue a leitura</p><ZGif move="wave" size={72} decorative /></div>
+      <div className="m-home-top"><p className="m-kicker">Continue a leitura</p><ZSpot spot="home" /></div>
       <StreakResume demo={demo} variant="manual" />
       <section className="m-books" aria-labelledby="m-books-h">
         <h2 id="m-books-h">Caderno de HTML</h2>

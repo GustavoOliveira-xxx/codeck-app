@@ -96,12 +96,10 @@
 [data-motion='full'] .scr .opt:has(input:checked) { animation: key-tap 220ms ease-out; }
 
 /* Entrada do Zolack: desliza pela lateral. */
-[data-motion='full'] .zolack img, [data-motion='full'] .zcorner, [data-motion='full'] .zmodal-stage { animation: m-slide 520ms cubic-bezier(.2, 1.2, .4, 1) both; }
+[data-motion='full'] .zolack img { animation: m-slide 520ms cubic-bezier(.2, 1.2, .4, 1) both; }
 @keyframes m-slide { from { transform: translateX(calc(-50px * var(--amp))); opacity: 0; } to { transform: none; opacity: 1; } }
-.zout { animation: zout 400ms ease forwards; }
-@keyframes zout { to { opacity: 0; transform: translateY(20px); } }
 
-/* Linha consertada pelo raio. */
+/* Linha certa no acerto da depuração. */
 [data-motion='full'] .debug-lines .ln-btn.is-zapped { animation: zap 700ms ease-out both; }
 @keyframes zap { 0% { background: rgb(255 240 200 / .7); box-shadow: inset 0 0 30px rgb(255 211 106 / .8); } 100% { background: var(--success-bg); box-shadow: none; } }
 

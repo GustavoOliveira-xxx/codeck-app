@@ -179,7 +179,7 @@ export function LessonPage() {
     <article className="card celebrate" aria-live="polite" style={{ position: 'relative', overflow: 'hidden' }}>
       {passed !== false && step >= 1 && <div className="fx-rays" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--a': `${i * 36}deg`, '--d': `${i * 35}ms` } as React.CSSProperties} />)}</div>}
       <div style={{ position: 'relative' }}>
-        {passed !== false ? <div className="done-seal"><Icon name="check" size={46} /></div> : <Zolack move="heart" size={150} />}
+        {passed !== false ? <div className="done-seal"><Icon name="check" size={46} /></div> : <Zolack move="heart" size="lg" />}
         <p className="kicker" style={{ color: 'var(--success)' }}>{passed === false ? '' : t('lesson.done')}</p>
         <h1>{passed === false ? t('lesson.failed', { min: Math.round((lesson.passScore || 0.7) * 100) }) : pick(lesson.title, lang)}</h1>
         {lastLesson?.score != null && <p className="kpi">{t('lesson.score', { score: Math.round(lastLesson.score * 100) })} {passed && '· ' + t('lesson.passed')}</p>}
@@ -206,7 +206,8 @@ export function LessonPage() {
             <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={course.total} aria-valuenow={course.completed} aria-label={pick(course.title, lang)}><span style={{ width: `${course.total ? (course.completed / course.total) * 100 : 0}%` }} /></div>
           </div>
         )}
-        {passed !== false && step >= 1 && <Zolack move="celebrate" size={130} decorative />}
+        {/* Espaço reservado desde o início: quando o GIF entra (passo 1), o texto e os botões não pulam. */}
+        {passed !== false && <Zolack move="celebrate" size="lg" decorative reserve={step < 1} className="done-zolack" />}
         {achievements.map((a) => <p key={a} className="badge gold"><Icon name="medal" size={16} /> {t('lesson.newAchievement', { name: t(`ach.${a}` as any) })}</p>)}
         <div className="row" style={{ justifyContent: 'center', marginTop: 12 }}>
           {passed === false && <button className="btn" onClick={() => { sessionId.current = eventId(); setIdx(0); setPhase('exercises'); }}>{t('lesson.tryAgain')}</button>}

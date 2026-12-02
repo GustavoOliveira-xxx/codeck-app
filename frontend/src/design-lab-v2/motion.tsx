@@ -84,7 +84,7 @@ export const CATALOG: { id: AnimEvent; label: string; where: string; styles: Sty
     { id: 'pop', label: 'Pop', detail: 'Os itens surgem crescendo.' },
     { id: 'nenhum', label: 'Sem entrada', detail: 'Tudo já está no lugar.' },
   ] },
-  { id: 'mascot', label: 'Entrada do Zolack', where: 'GIF e 3D', styles: [
+  { id: 'mascot', label: 'Entrada do Zolack', where: 'GIF', styles: [
     { id: 'pular', label: 'Pular para dentro', detail: 'Entra de baixo com um pulo.' },
     { id: 'deslizar', label: 'Deslizar', detail: 'Entra pela lateral.' },
     { id: 'aparecer', label: 'Aparecer', detail: 'Aparece suave, sem deslocamento.' },

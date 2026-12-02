@@ -11,8 +11,8 @@ const TMP = mkdtempSync(join(tmpdir(), 'lab3-'));
 mkdirSync(OUT, { recursive: true });
 const NAMES = { manual: 'Manual de campo', bancada: 'Bancada', oficina: 'Oficina do Zolack', trilha: 'Trilha', terminal: 'Terminal', arcade: 'Arcade' };
 const P = Object.keys(NAMES);
-const GIF = 'z=1101101';
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const GIF = 'z=1111101';
+const browser = await chromium.launch();
 let seq = 0;
 
 async function shot(hash, device, wait = 2200, scale = 2) {
@@ -85,27 +85,8 @@ for (const s of sets) {
   await ctx.close();
 }
 
-// Raio compilador na aula: o Zolack dispara da lente e o código se conserta.
-{
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'pt-BR' });
-  const page = await ctx.newPage();
-  await page.goto(`${BASE}?s=r#p=manual&m=correct&s=primeira&z=1102101&bg=nenhum&full=1`);
-  await page.addStyleTag({ content: '.fc-fab{display:none!important}' });
-  await page.locator('.zo .z3d[data-status="ready"]').waitFor({ timeout: 30000 });
-  const cells = [];
-  let last = 0;
-  for (const [t, label] of [[900, 'Mira'], [1500, 'Carrega a lente'], [1950, 'Dispara'], [2400, 'Código consertado'], [3100, 'Bug corrigido']]) {
-    await page.waitForTimeout(t - last); last = t;
-    const f = join(TMP, `s${seq++}.png`);
-    await page.screenshot({ path: f });
-    cells.push({ file: f, label });
-  }
-  compose(join(OUT, 'raio-na-aula.png'), 'Raio compilador: o acerto vira um conserto ao vivo no código', cells, 5);
-  await ctx.close();
-}
-
 // Abas do lab.
-for (const [tab, file, h] of [['estudio', 'aba-estudio.png', 1100], ['animacoes', 'aba-animacoes.png', 1500], ['ofensiva', 'aba-ofensiva.png', 1300]]) {
+for (const [tab, file, h] of [['estudio', 'aba-estudio.png', 1100], ['animacoes', 'aba-animacoes.png', 1500], ['zolack', 'aba-zolack.png', 2600], ['ofensiva', 'aba-ofensiva.png', 1300]]) {
   const ctx = await browser.newContext({ viewport: { width: 1500, height: h }, deviceScaleFactor: 1, locale: 'pt-BR' });
   const page = await ctx.newPage();
   await page.goto(`${BASE}?s=t#tab=${tab}&d=both`);

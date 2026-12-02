@@ -72,11 +72,9 @@ export function Learn() {
   return (
     <div className="stack">
       <h1>{t('learn.hello', { name: me?.displayName || '' })}</h1>
-      <section className="card" aria-labelledby="today">
-        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
-          <p className="kicker" id="today">{rec.type === 'lesson' && rec.reason === 'in_progress' ? t('learn.continueReading') : t('learn.today')}</p>
-          <Zolack move="wave" size={84} decorative />
-        </div>
+      <section className="card learn-today" aria-labelledby="today">
+        <p className="kicker" id="today">{rec.type === 'lesson' && rec.reason === 'in_progress' ? t('learn.continueReading') : t('learn.today')}</p>
+        <Zolack move="wave" size="md" decorative className="learn-zolack" />
         <div className="today">
           <button type="button" className="streak-btn" data-state={ts} onClick={() => setPanel(true)}
             aria-label={t('streak.open', { n: days(st?.current ?? 0), state: done ? t('streak.todayDone') : t('streak.todayPending') })}>

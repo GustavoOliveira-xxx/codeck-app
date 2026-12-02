@@ -42,7 +42,7 @@ export function Onboarding() {
   };
   return (
     <div className="card" style={{ maxWidth: 720, margin: '0 auto' }}>
-      <div className="row"><Zolack move="idle" size={96} /><h1>{t('onb.title')}</h1></div>
+      <div className="row"><Zolack move="idle" size="sm" /><h1>{t('onb.title')}</h1></div>
       <fieldset className="field" style={{ border: 0, padding: 0 }}>
         <legend style={{ fontWeight: 600 }}>{t('onb.experience')}</legend>
         {['none', 'beginner', 'intermediate', 'professional'].map((x) => <label key={x} className="check"><input type="radio" name="exp" checked={p.experience === x} onChange={() => setP({ ...p, experience: x })} />{t(`onb.exp.${x}` as any)}</label>)}
@@ -109,7 +109,7 @@ export function Diagnostic() {
   };
   if (state.status === 'COMPLETED') return (
     <div className="card celebrate">
-      <Zolack move="celebrate" size={150} />
+      <Zolack move="celebrate" size="lg" />
       <h1>{t('diag.done')}</h1>
       <p>{t(`diag.level.${state.level}` as any)}</p>
       <div className="row" style={{ justifyContent: 'center' }}><Link className="btn" to="/catalogo">{t('learn.catalog')}</Link><button className="btn ghost" onClick={() => start(true)}>{t('diag.redo')}</button></div>
@@ -117,7 +117,7 @@ export function Diagnostic() {
   );
   if (state.status === 'NOT_STARTED' || (state.status === 'SKIPPED' && !last)) return (
     <div className="card">
-      <div className="row"><Zolack move="think" size={110} /><div><h1>{t('diag.title')}</h1><p>{t('diag.intro')}</p></div></div>
+      <div className="row"><Zolack move="think" size="sm" /><div><h1>{t('diag.title')}</h1><p>{t('diag.intro')}</p></div></div>
       <div className="row"><button className="btn" onClick={() => start(false)}>{state.status === 'SKIPPED' ? t('diag.resume') : t('diag.start')}</button><Link className="btn ghost" to="/aprender">{t('diag.skip')}</Link></div>
     </div>
   );

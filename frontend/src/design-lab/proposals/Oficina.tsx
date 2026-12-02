@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { CODE_EXERCISE, EXERCISES, LAB, LESSON, pt, type Demo } from '../engine';
 import { Icon } from '../icons';
 import { LabEditor, type LabEditorHandle } from '../LabEditor';
-import { containerWidth, LAST_SEEN, scrollWithin, Text, Zolack3D } from '../shared';
+import { containerWidth, LAST_SEEN, scrollWithin, Text, ZolackGif } from '../shared';
 import './workshop.css';
 
 function Header({ onHome }: { onHome: () => void }) {
@@ -49,7 +49,7 @@ function Home({ demo }: { demo: Demo }) {
             <p className="w-diag">{p.studiedToday ? 'Diagnóstico: todos os testes passaram. Aula concluída.' : 'Diagnóstico do Zolack: o caso 15 imprime "Fizz". Revise a ordem das condições.'}</p>
             <button type="button" className="w-gold" onClick={demo.actions.open}>{p.studiedToday ? 'Abrir a aula' : 'Retomar o conserto'} <Icon name="arrow" size={20} /></button>
           </div>
-          <Zolack3D view="full" alt="Zolack, mascote do CodeCK, de pé" className="w-hero-zolack" width={300} height={400} />
+          <ZolackGif move="idle" alt="Zolack, mascote do CodeCK, de pé" className="w-hero-zolack" width={300} />
         </section>
         <Gauge demo={demo} />
         <section aria-labelledby="w-drawers" className="w-drawers">
@@ -132,7 +132,7 @@ function Lesson({ demo }: { demo: Demo }) {
               </>)}
             </div>
           </div>
-          <Zolack3D view="bust" alt="" className="w-rail-zolack" width={240} height={216} />
+          <ZolackGif move="think" alt="" className="w-rail-zolack" width={200} />
           {state.solved && !failing && (
             <div className="w-progress">
               <p className="w-label">Progresso</p>
