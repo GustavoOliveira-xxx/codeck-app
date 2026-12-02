@@ -63,7 +63,7 @@ export const en: Partial<Record<MessageKey, string>> = {
   'lesson.review': 'Quick review', 'lesson.reviewIntro': 'An equivalent question to lock in what was hard.', 'lesson.done': 'Lesson complete!', 'lesson.score': 'Score: {score}%',
   'lesson.passed': 'Passed!', 'lesson.failed': 'Almost there! The minimum score is {min}%. Review and try again.', 'lesson.xp': '+{n} XP', 'lesson.nextLesson': 'Next lesson',
   'lesson.backCourse': 'Back to course', 'lesson.exercise': 'Exercise {n} of {total}', 'lesson.offlineGraded': 'Graded offline. It will be confirmed when syncing.',
-  'lesson.execUnavailable': 'The code runner is unavailable right now. Do this equivalent activity:', 'lesson.runTests': 'Submit and test', 'lesson.tests': 'Tests',
+  'lesson.execUnavailable': 'The code runner is unavailable right now. Do this equivalent activity:', 'lesson.execWaking': 'Getting the code runner ready. The first run of the day can take up to a minute.', 'lesson.runTests': 'Submit and test', 'lesson.tests': 'Tests',
   'lesson.hiddenTests': '+{n} hidden tests', 'lesson.example': 'Example', 'lesson.stdin': 'Input', 'lesson.expected': 'Expected', 'lesson.got': 'Got',
   'lesson.status.COMPILE_ERROR': 'Compilation error', 'lesson.status.RUNTIME_ERROR': 'Runtime error', 'lesson.status.TIMEOUT': 'Time limit exceeded',
   'lesson.status.OUTPUT_LIMIT': 'Output too large', 'lesson.status.WRONG_OUTPUT': 'Output differs from expected', 'lesson.status.REJECTED': 'Run refused (limit)',

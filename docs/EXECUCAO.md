@@ -44,4 +44,22 @@ Testes automatizados do isolamento: `cd executor && CODECK_EXECUTOR_IT=1 ./mvnw 
 - Requer um daemon Docker **dedicado** (VM própria ou host separado). Nunca monte o socket Docker do host da API. O `docker-compose.yml` monta o socket apenas para desenvolvimento local.
 - Antes do primeiro uso: `docker pull` das imagens da tabela e `docker build -t codeck-exec-csharp:1 executor/images/csharp`.
 - Configure `CODECK_EXECUTOR_TOKEN` igual na API e no executor; exponha a porta 8090 só para a API (rede privada).
-- Hospedagens gratuitas de contêiner (ex.: Render free) **não** oferecem Docker aninhado; o executor precisa de uma VM. Alternativas a avaliar com custo: VM pequena (Oracle Cloud Free Tier, Fly.io Machines, uma VPS) ou serviço remoto de execução (Judge0 auto-hospedado). Enquanto não houver executor público, o app funciona com as atividades alternativas e com os runtimes do navegador.
+- Hospedagens gratuitas de contêiner (ex.: Render free) **não** oferecem Docker aninhado. Nelas o executor roda no modo processo, descrito abaixo.
+
+## Modo processo (Render gratuito)
+
+Ativado com `CODECK_EXECUTOR_ISOLATION=process`. A imagem `executor/Dockerfile.render` (Ubuntu 24.04) traz JDK 21, gcc/g++ 13, Python 3.12, Node 22, .NET 8 (Roslyn `csc` direto, como na imagem de C#), bubblewrap e tini. O `render.yaml` cria o serviço `codeck-executor` com ela.
+
+Cada execução tem estas camadas:
+
+| Camada | Como |
+|---|---|
+| Caixa isolada | bubblewrap com `--unshare-all`: sem rede (só loopback), sem ver outros processos, raiz montada só com `/usr`, `/bin`, `/lib`, `/etc` e `/opt` somente leitura, código em `/work` somente leitura e `/tmp` próprio da execução |
+| Usuário | `setpriv` para `65534` (nobody), sem capacidades e com `no-new-privs`; ambiente limpo (sem token nem variáveis do executor) |
+| Limites | `prlimit`: 64 processos, arquivos de até 32 MB, 256 descritores, sem core dump; memória de 256 MB para C, C++ e Python; heap limitado em Java (128 MB), Node (96 MB) e .NET (128 MB) |
+| Tempo | o mesmo da tabela por linguagem, com `timeout`; limite total três vezes maior que no Docker por causa da CPU fraca do plano gratuito |
+| Limpeza | cada execução roda num grupo de processos próprio, encerrado por inteiro no fim; o `tini` recolhe os processos encerrados |
+
+Na inicialização o executor testa se o bubblewrap funciona. Se a plataforma não permitir a caixa isolada, ele continua no modo reserva: usuário sem privilégios, ambiente limpo e os mesmos limites, mas **com rede**. O `/health` informa o modo em `isolation` (`sandbox` ou `process`) e a rede em `limits.network`. Para testar o modo reserva localmente: `CODECK_EXECUTOR_SANDBOX=off`.
+
+A correção manda todos os testes de um exercício numa chamada só (`batch`, entradas separadas por `U+001E`): o executor compila uma vez, roda cada entrada e para na primeira que falhar. No plano gratuito o serviço dorme depois de 15 minutos sem uso; a API acorda o executor quando o estudante abre uma aula com exercício de código e espera até 150 s pela resposta, e o app avisa quando a primeira execução demora.

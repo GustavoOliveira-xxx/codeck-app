@@ -6,7 +6,7 @@ Plataforma gratuita da **Conscious Knowledge** para aprender, treinar e revisar 
 |---|---|
 | `backend/` | API REST (Swagger em `/swagger-ui.html`), migrações Flyway, regras de estudo, gamificação, contas, privacidade e comércio demo |
 | `frontend/` | PWA (Aprender, Praticar, Laboratório, Perfil, administração e loja demo), testes E2E e de acessibilidade |
-| `executor/` | Executor isolado de código (processo separado, contêineres Docker sem rede) |
+| `executor/` | Executor isolado de código (processo separado; contêineres Docker sem rede ou, no Render, processos isolados com bubblewrap) |
 | `content/` | Cursos, diagnóstico e trilhas no contrato JSON de autoria |
 | `docs/` | Autoria, operação, execução de código e checklist da V1 |
 | `infrastructure/` | Certificado público da CA do TiDB Cloud |
@@ -38,6 +38,12 @@ docker build -t codeck-exec-csharp:1 executor/images/csharp
 cd executor && ./mvnw -q package && java -jar target/codeck-executor-1.0.0.jar
 ```
 
+Sem Docker, com os compiladores instalados na máquina (o mesmo modo usado no Render):
+
+```bash
+cd executor && CODECK_EXECUTOR_ISOLATION=process java -jar target/codeck-executor-1.0.0.jar
+```
+
 Sem o executor, os exercícios de código oferecem a atividade alternativa equivalente e o Laboratório continua rodando JavaScript, SQL e HTML/CSS no navegador.
 
 ### Com PostgreSQL (Neon)
@@ -56,7 +62,7 @@ Defina `SPRING_PROFILES_ACTIVE=tidb` e `CODECK_DB_HOST`, `CODECK_DB_PORT`, `CODE
 | `cd frontend && npm test` | Paridade da correção offline com o backend e fila offline por conta |
 | `cd frontend && npm run e2e` | 22 cenários no navegador (precisa de API, executor e Vite rodando) |
 | `cd frontend && node e2e/a11y.mjs` | axe-core WCAG 2.1 AA nos temas claro e escuro |
-| `cd executor && CODECK_EXECUTOR_IT=1 ./mvnw verify` | Isolamento real do executor (rede, disco, tempo, memória, processos) |
+| `cd executor && CODECK_EXECUTOR_IT=1 ./mvnw verify` | Isolamento real do executor com Docker e no modo processo (rede, disco, tempo, memória, processos) |
 | `npm run content:check` | Contrato de conteúdo |
 | `python3 scripts/tidb_persistence_check.py prepare\|attempts\|verify` | Persistência no TiDB com reinício da API |
 

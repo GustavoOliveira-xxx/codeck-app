@@ -1,0 +1,21 @@
+FROM eclipse-temurin:21-jdk-noble AS build
+WORKDIR /src
+COPY .mvn .mvn
+COPY mvnw pom.xml ./
+COPY src src
+RUN ./mvnw -q -B -DskipTests package
+
+FROM node:22-bookworm-slim AS node
+
+FROM eclipse-temurin:21-jdk-noble
+ENV DEBIAN_FRONTEND=noninteractive DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends gcc g++ libc6-dev python3 bubblewrap tini dotnet-sdk-8.0 \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY sandbox/setup-csharp.sh /tmp/setup-csharp.sh
+RUN sh /tmp/setup-csharp.sh && rm /tmp/setup-csharp.sh
+COPY --from=build /src/target/codeck-executor-1.0.0.jar /app/executor.jar
+ENV CODECK_EXECUTOR_ISOLATION=process CODECK_EXECUTOR_BIND=0.0.0.0 CODECK_EXECUTOR_CONCURRENCY=1
+EXPOSE 10000
+ENTRYPOINT ["tini", "--", "java", "-Xmx64m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-Xss512k", "-jar", "/app/executor.jar"]

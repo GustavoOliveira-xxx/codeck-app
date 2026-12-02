@@ -31,6 +31,7 @@ export function ExerciseRunner({ ex: original, submit, offline, onResult, onNext
   const [answer, setAnswer] = useAnswer(ex);
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
+  const [slow, setSlow] = useState(false);
   const [error, setError] = useState('');
   const [hints, setHints] = useState(0);
   const attempts = useRef(0);
@@ -42,6 +43,11 @@ export function ExerciseRunner({ ex: original, submit, offline, onResult, onNext
   const sectionRef = useRef<HTMLElement>(null);
   const [wrongN, setWrongN] = useState(0);
 
+  useEffect(() => {
+    if (!busy) { setSlow(false); return; }
+    const timer = setTimeout(() => setSlow(true), 5000);
+    return () => clearTimeout(timer);
+  }, [busy]);
   useEffect(() => { setAlt(null); setResult(null); setHints(0); attempts.current = 0; started.current = Date.now(); setError(''); heading.current?.focus(); }, [original?.id]);
 
   const check = async () => {
@@ -109,6 +115,7 @@ export function ExerciseRunner({ ex: original, submit, offline, onResult, onNext
       )}
       {error && <div className="alert error" role="alert">{error}</div>}
       {result && <Feedback ex={ex} result={result} aside={result.correct ? <Zolack move="heart" size="sm" decorative className="z-aside" /> : !singleAttempt ? <Zolack move="think" size="sm" decorative className="z-aside" /> : undefined} />}
+      {busy && slow && ex.type === 'code' && <p className="small muted" role="status">{t('lesson.execWaking')}</p>}
       <div className="row ex-actions" ref={actionsRef} style={{ marginTop: 16, justifyContent: 'flex-end' }}>
         {wrong && <button type="button" className="btn danger" onClick={retry}><Icon name="reset" size={18} /> {t('lesson.tryAgain')}</button>}
         {!done && !wrong && <button type="button" className="btn" onClick={check} disabled={busy || !isAnswered(ex, answer)}>{busy ? t('common.loading') : ex.type === 'code' ? t('lesson.runTests') : t('lesson.check')}</button>}

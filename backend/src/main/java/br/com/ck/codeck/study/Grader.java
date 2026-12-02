@@ -85,13 +85,21 @@ public class Grader {
         String setup = ex.has("setup") ? ex.get("setup").asText() : null;
         List<TestResult> results = new ArrayList<>();
         JsonNode tests = ex.path("tests");
+        List<String> stdins = new ArrayList<>();
+        tests.forEach(t -> stdins.add(t.path("stdin").asText("")));
+        ExecutorClient.BatchResult batch = executor.runBatch(lang, source, stdins, setup);
+        if (batch.failure() != null) {
+            ExecutorClient.ExecResult r = batch.failure();
+            if ("UNAVAILABLE".equals(r.status())) return new Grade(false, "EXEC_UNAVAILABLE", null, ex.get("explanation"), null, List.of(), null);
+            JsonNode t = tests.path(0);
+            results.add(new TestResult(0, false, false, t.path("stdin").asText(""), t.path("expected").asText(), r.stdout()));
+            return new Grade(false, r.status(), null, ex.get("explanation"), null, results, truncate(r.stderr()));
+        }
         for (int i = 0; i < tests.size(); i++) {
             JsonNode t = tests.get(i);
-            ExecutorClient.ExecResult r = executor.run(lang, source, t.path("stdin").asText(""), setup);
+            if (i >= batch.runs().size()) return new Grade(false, "EXEC_UNAVAILABLE", null, ex.get("explanation"), null, List.of(), null);
+            ExecutorClient.ExecResult r = batch.runs().get(i);
             boolean hidden = i > 0;
-            if ("UNAVAILABLE".equals(r.status())) {
-                return new Grade(false, "EXEC_UNAVAILABLE", null, ex.get("explanation"), null, List.of(), null);
-            }
             if (!r.ok()) {
                 results.add(new TestResult(i, false, hidden, hidden ? null : t.path("stdin").asText(""), hidden ? null : t.path("expected").asText(), hidden ? null : r.stdout()));
                 return new Grade(false, r.status(), null, ex.get("explanation"), null, results, truncate(r.stderr()));

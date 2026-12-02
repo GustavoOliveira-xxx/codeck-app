@@ -14,17 +14,29 @@ export function inline(text: string, key: string): ReactNode[] {
   return out;
 }
 
-export function Markdown({ text }: { text: string }) {
-  const blocks = (text || '').split(/\n\s*\n/);
+function Paragraphs({ text, prefix }: { text: string; prefix: string }) {
+  const blocks = text.split(/\n\s*\n/).filter((b) => b.trim());
   return (
     <>
       {blocks.map((b, bi) => {
         const lines = b.split('\n');
+        const key = `${prefix}${bi}`;
         if (lines.every((l) => /^\s*[-*] /.test(l))) {
-          return <ul key={bi}>{lines.map((l, li) => <li key={li}>{inline(l.replace(/^\s*[-*] /, ''), `${bi}-${li}`)}</li>)}</ul>;
+          return <ul key={key}>{lines.map((l, li) => <li key={li}>{inline(l.replace(/^\s*[-*] /, ''), `${key}-${li}`)}</li>)}</ul>;
         }
-        return <p key={bi}>{lines.map((l, li) => <Fragment key={li}>{li > 0 && <br />}{inline(l, `${bi}-${li}`)}</Fragment>)}</p>;
+        return <p key={key}>{lines.map((l, li) => <Fragment key={li}>{li > 0 && <br />}{inline(l, `${key}-${li}`)}</Fragment>)}</p>;
       })}
+    </>
+  );
+}
+
+export function Markdown({ text }: { text: string }) {
+  const parts = (text || '').split(/```[^\n]*\n([\s\S]*?)\n?```/);
+  return (
+    <>
+      {parts.map((part, i) => (i % 2 === 1
+        ? <pre key={i} className="md-code"><code>{part}</code></pre>
+        : <Paragraphs key={i} text={part} prefix={`${i}-`} />))}
     </>
   );
 }

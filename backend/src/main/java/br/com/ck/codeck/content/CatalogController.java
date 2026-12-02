@@ -3,6 +3,7 @@ package br.com.ck.codeck.content;
 import br.com.ck.codeck.common.ApiException;
 import br.com.ck.codeck.common.Json;
 import br.com.ck.codeck.config.CodeckProperties;
+import br.com.ck.codeck.executor.ExecutorClient;
 import br.com.ck.codeck.identity.CurrentUser;
 import br.com.ck.codeck.identity.User;
 import br.com.ck.codeck.learner.LearnerService;
@@ -34,10 +35,11 @@ public class CatalogController {
     private final AttemptService attempts;
     private final JdbcClient db;
     private final Set<String> previewLessons;
+    private final ExecutorClient executor;
 
     public CatalogController(ContentService content, ProgressService progress, LearnerService learners, AttemptService attempts,
-                             JdbcClient db, CodeckProperties props) {
-        this.content = content; this.progress = progress; this.learners = learners; this.attempts = attempts; this.db = db;
+                             JdbcClient db, CodeckProperties props, ExecutorClient executor) {
+        this.content = content; this.progress = progress; this.learners = learners; this.attempts = attempts; this.db = db; this.executor = executor;
         this.previewLessons = props.anonymousPreviewLessons() == null ? Set.of() : Set.copyOf(props.anonymousPreviewLessons());
     }
 
@@ -149,6 +151,9 @@ public class CatalogController {
         var st = progress.states(c, prog).get(lessonId);
         if (st != null && "locked".equals(st.state()) && CurrentUser.get().isPresent()) {
             throw new ApiException(HttpStatus.FORBIDDEN, "lesson_locked", "Conclua as aulas anteriores ou o desafio do módulo para liberar esta aula");
+        }
+        for (JsonNode ex : ref.node().path("exercises")) {
+            if ("code".equals(ex.path("type").asText())) { executor.wake(); break; }
         }
         ObjectNode o = StudentViews.lesson(ref);
         o.put("courseVersion", c.version());

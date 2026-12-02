@@ -71,7 +71,7 @@ export const ptBR = {
   'lesson.alternative': 'Outra explicação', 'lesson.review': 'Revisão rápida', 'lesson.reviewIntro': 'Uma questão equivalente para fixar o que foi difícil.',
   'lesson.done': 'Aula concluída!', 'lesson.score': 'Nota: {score}%', 'lesson.passed': 'Aprovado!', 'lesson.failed': 'Quase lá! A nota mínima é {min}%. Revise e tente de novo.',
   'lesson.xp': '+{n} XP', 'lesson.nextLesson': 'Próxima aula', 'lesson.backCourse': 'Voltar ao curso', 'lesson.exercise': 'Exercício {n} de {total}',
-  'lesson.offlineGraded': 'Corrigido offline. Será confirmado ao sincronizar.', 'lesson.execUnavailable': 'O executor de código está indisponível agora. Faça esta atividade equivalente:',
+  'lesson.offlineGraded': 'Corrigido offline. Será confirmado ao sincronizar.', 'lesson.execUnavailable': 'O executor de código está indisponível agora. Faça esta atividade equivalente:', 'lesson.execWaking': 'Preparando o ambiente que roda o seu código. Na primeira vez do dia isso pode levar até um minuto.',
   'lesson.runTests': 'Enviar e testar', 'lesson.tests': 'Testes', 'lesson.hiddenTests': '+{n} testes ocultos', 'lesson.example': 'Exemplo',
   'lesson.stdin': 'Entrada', 'lesson.expected': 'Esperado', 'lesson.got': 'Obtido', 'lesson.status.COMPILE_ERROR': 'Erro de compilação',
   'lesson.status.RUNTIME_ERROR': 'Erro em tempo de execução', 'lesson.status.TIMEOUT': 'Tempo limite excedido', 'lesson.status.OUTPUT_LIMIT': 'Saída grande demais',
