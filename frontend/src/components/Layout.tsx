@@ -63,7 +63,10 @@ export function Layout({ children }: { children: ReactNode }) {
       <AppBackground reduced={reduced} />
       <a href="#conteudo" className="skip-link">{t('nav.skip')}</a>
       <header className="topbar">
-        <Link to={authed ? '/aprender' : '/'} className="brand"><img src="/logo-160.png" alt="" width="36" height="38" /><span>CodeCK <em>caderno</em></span></Link>
+        <Link to={authed ? '/aprender' : '/'} className="brand" aria-label="CodeCK caderno">
+          {/* Marca estática aprovada (CodeCK Arena): cabeça mecânica e nome em Barlow Condensed, sem animação. */}
+          <img src="/brand/codeck-arena.svg" alt="" width="300" height="120" /><em aria-hidden="true">caderno</em>
+        </Link>
         <span className="spacer" />
         <label className="sr-only" htmlFor="lang-select">{t('lang.switch')}</label>
         <select id="lang-select" value={lang} onChange={(e) => setLang(e.target.value as Lang)} aria-label={t('lang.switch')}>

@@ -4,6 +4,7 @@ import { ZOLACK_DESKTOP_MIN, ZOLACK_GIFS, ZOLACK_MOVES, ZOLACK_SIZES, type Zolac
 import { ZGif } from '../ui';
 import { Z_ALL, Z_DEFAULT, Z_QUIET, Z_SPOTS, type ZConfig } from './spots';
 
+const BASE = import.meta.env.BASE_URL;
 const SIZE_LABEL: Record<ZolackSize, string> = { sm: 'Ao lado da explicação (dica, erro)', md: 'Cumprimento (Aprender)', lg: 'Comemoração (conclusão, marco)' };
 const sec = (ms: number) => `${(ms / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} s`;
 
@@ -121,6 +122,25 @@ export function ZolackGifs({ z, setZ, original, setOriginal, still, setStill }: 
               <button type="button" className="zg-btn zg-btn-bad">Tentar de novo</button>
             </div>
           </Phone>
+        </div>
+      </section>
+
+      <section className="zg-sec" aria-labelledby={`${hid}-b`}>
+        <h3 id={`${hid}-b`}>Marca</h3>
+        <p className="lab-lead">As marcas não animam: o movimento do personagem fica só com os GIFs. A primeira logo, em imagem, aparece apenas como peça expressiva na abertura do app.</p>
+        <div className="zg-brand">
+          <figure className="zg-card zg-brand-main">
+            <div className="zg-brand-stage"><img src={`${BASE}brand/codeck-arena.svg`} alt="CodeCK" width={300} height={120} /></div>
+            <figcaption><b>CodeCK Arena</b><span>SVG aprovado: cabeça mecânica e nome em Barlow Condensed. Cabeçalho do app.</span></figcaption>
+          </figure>
+          <figure className="zg-card">
+            <div className="zg-brand-stage"><img src={`${BASE}brand/zolack-cabeca.svg`} alt="Cabeça mecânica do Zolack" width={120} height={120} /></div>
+            <figcaption><b>Cabeça mecânica</b><span>SVG aprovado. Ícone do app, favicon e atalho na tela inicial.</span></figcaption>
+          </figure>
+          <figure className="zg-card">
+            <div className="zg-brand-stage"><img src={`${BASE}logo-320.png`} alt="Primeira logo do CodeCK, com o Zolack sobre o escudo" width={160} height={167} /></div>
+            <figcaption><b>Primeira logo</b><span>Imagem. Só como demonstração expressiva, na abertura do app (Landing).</span></figcaption>
+          </figure>
         </div>
       </section>
 

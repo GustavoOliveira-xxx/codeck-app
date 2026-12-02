@@ -10,7 +10,7 @@ Plataforma gratuita da **Conscious Knowledge** para aprender, treinar e revisar 
 | `content/` | Cursos, diagnóstico e trilhas no contrato JSON de autoria |
 | `docs/` | Autoria, operação, execução de código e checklist da V1 |
 | `infrastructure/` | Certificado público da CA do TiDB Cloud |
-| `assets/brand/` | Logo original e pacote original do Zolack (preservados) |
+| `assets/brand/` | Logo original, pacote original do Zolack, marcas aprovadas em SVG (`marca/`) e a fonte da marca (`fonte/`) |
 
 ## Rodar localmente
 

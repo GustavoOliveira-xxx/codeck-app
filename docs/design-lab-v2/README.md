@@ -40,7 +40,17 @@ O botão "Tela cheia (celular)" abre só a prévia. Nela, o botão **Lab** troca
 
 ## Zolack
 
-O personagem usa exclusivamente os cinco GIFs originais aprovados (`frontend/public/zolack/`), sem conversão: `acenar`, `pensar`, `comemorar`, `repouso` e `carinho`. Não há cenas 3D, reações em SVG ou imagens WebP do mascote no lab nem no app. A cabeça mecânica em SVG e o logo CodeCK Arena são marcas estáticas e não animam o personagem.
+O personagem usa exclusivamente os cinco GIFs originais aprovados (`frontend/public/zolack/`), sem conversão: `acenar`, `pensar`, `comemorar`, `repouso` e `carinho`. Não há cenas 3D, reações em SVG ou imagens WebP do mascote no lab nem no app.
+
+Marcas estáticas (sem animação), copiadas sem alteração de `assets/brand/marca/` para `frontend/public/brand/`:
+
+| Peça | Arquivo | Onde aparece |
+|---|---|---|
+| CodeCK Arena (cabeça mecânica e nome em Barlow Condensed) | `brand/codeck-arena.svg` | Cabeçalho do app e do lab |
+| Cabeça mecânica | `brand/zolack-cabeca.svg` | Favicon, ícones do app instalado (`icons/`, gerados a partir do SVG) e logo da Bancada |
+| Primeira logo (imagem) | `logo-320.png` | Só como demonstração expressiva, na abertura do app (Landing) |
+
+A fonte da marca (`assets/brand/fonte/BarlowCondensed-Bold.ttf`, licença OFL) já vem convertida em contornos no SVG; o app não precisa carregá-la.
 
 | Momento | GIF | Largura no celular | Largura no desktop |
 |---|---|---|---|

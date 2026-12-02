@@ -85,7 +85,7 @@ p { margin: 0 0 .8em; }
 .topbar { position: sticky; top: 0; z-index: 20; background: var(--brand-800); color: #fff; display: flex; align-items: center; gap: 12px; padding: 8px 16px; min-height: 56px; }
 .topbar a { color: #fff; text-decoration: none; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: .5px; }
-.brand img { width: 36px; height: 38px; object-fit: contain; }
+.brand img { display: block; width: auto; height: 40px; }
 .topbar .spacer { flex: 1; }
 .topbar select, .topbar button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 8px; padding: 6px 8px; font: inherit; min-height: 40px; }
 .topbar select { width: auto; min-width: 84px; }

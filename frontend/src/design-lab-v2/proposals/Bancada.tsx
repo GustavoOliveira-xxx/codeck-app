@@ -9,7 +9,7 @@ function Top({ demo, lesson }: { demo: Demo; lesson: boolean }) {
   const done = demo.state.solved ? 5 : 4;
   return (
     <header className="b-top">
-      <button type="button" className="b-logo" onClick={demo.actions.home} aria-label="CodeCK, voltar para Aprender"><img src={`${import.meta.env.BASE_URL}logo-160.png`} alt="" width={28} height={28} /></button>
+      <button type="button" className="b-logo" onClick={demo.actions.home} aria-label="CodeCK, voltar para Aprender"><img src={`${import.meta.env.BASE_URL}brand/zolack-cabeca.svg`} alt="" width={30} height={30} /></button>
       {lesson ? (
         <div className="b-crumb">
           <span className="b-path">html / estrutura / <strong>receitas.html</strong></span>

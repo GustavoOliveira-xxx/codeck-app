@@ -11,7 +11,7 @@ const TYPE: Record<string, string> = { multiple_choice: 'Escolha', match: 'Assoc
 function Top({ demo }: { demo: Demo }) {
   return (
     <header className="m-top">
-      <button type="button" className="m-word" onClick={demo.actions.home}>CodeCK <em>caderno</em></button>
+      <button type="button" className="m-word" onClick={demo.actions.home} aria-label="CodeCK caderno"><img src={`${import.meta.env.BASE_URL}brand/codeck-arena.svg`} alt="" width={300} height={120} /><em aria-hidden="true">caderno</em></button>
       <nav aria-label="Navegação principal" className="m-nav">
         {['Aprender', 'Praticar', 'Laboratório', 'Perfil'].map((n, i) => (
           <a key={n} href="#" aria-current={i === 0 ? 'page' : undefined} onClick={(e) => { e.preventDefault(); if (!i) demo.actions.home(); }}>{n}</a>

@@ -17,7 +17,7 @@ function TopBar({ demo, onHome }: { demo: Demo; onHome: () => void }) {
   const p = demo.progress;
   return (
     <header className="b-top">
-      <button type="button" className="b-brand" onClick={onHome}><img src={`${import.meta.env.BASE_URL}logo-160.png`} alt="" width="22" height="23" /> CodeCK</button>
+      <button type="button" className="b-brand" onClick={onHome}><img src={`${import.meta.env.BASE_URL}brand/zolack-cabeca.svg`} alt="" width="24" height="24" /> CodeCK</button>
       <nav aria-label="Navegação principal" className="b-nav">
         <a href="#" aria-current="page" onClick={(e) => { e.preventDefault(); onHome(); }}><Icon name="learn" size={18} /> Aprender</a>
         <a href="#" onClick={(e) => e.preventDefault()}><Icon name="practice" size={18} /> Praticar</a>

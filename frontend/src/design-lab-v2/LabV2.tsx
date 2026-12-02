@@ -401,7 +401,8 @@ export default function LabV2({ standalone = false }: { standalone?: boolean }) 
       <a href="#lab-tabpanel" className="lab-skip">Pular para o conteúdo</a>
       <header className="lab-head">
         <div>
-          <p className="lab-eyebrow">CodeCK · laboratório de design</p>
+          <img className="lab-mark" src={`${import.meta.env.BASE_URL}brand/codeck-arena.svg`} alt="CodeCK" width={300} height={120} />
+          <p className="lab-eyebrow">Laboratório de design</p>
           <h1>Monte o CodeCK do seu jeito</h1>
           <ol className="lab-steps" aria-label="Como usar">
             <li><b>1</b> Escolha uma combinação pronta ou monte a sua no Estúdio.</li>

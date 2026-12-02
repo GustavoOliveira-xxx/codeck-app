@@ -8,7 +8,7 @@ import './workshop.css';
 function Header({ onHome }: { onHome: () => void }) {
   return (
     <header className="w-top">
-      <button type="button" className="w-brand" onClick={onHome}><img src={`${import.meta.env.BASE_URL}logo-160.png`} alt="" width="34" height="36" /> <span>CodeCK</span></button>
+      <button type="button" className="w-brand" onClick={onHome}><img src={`${import.meta.env.BASE_URL}brand/zolack-cabeca.svg`} alt="" width="36" height="36" /> <span>CodeCK</span></button>
       <nav aria-label="Navegação principal" className="w-nav">
         <a href="#" aria-current="page" onClick={(e) => { e.preventDefault(); onHome(); }}><Icon name="learn" size={20} /><span>Aprender</span></a>
         <a href="#" onClick={(e) => e.preventDefault()}><Icon name="practice" size={20} /><span>Praticar</span></a>
