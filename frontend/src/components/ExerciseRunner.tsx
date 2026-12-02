@@ -45,7 +45,7 @@ export function ExerciseRunner({ ex: original, submit, offline, onResult, onNext
 
   useEffect(() => {
     if (!busy) { setSlow(false); return; }
-    const timer = setTimeout(() => setSlow(true), 5000);
+    const timer = setTimeout(() => setSlow(true), 2500);
     return () => clearTimeout(timer);
   }, [busy]);
   useEffect(() => { setAlt(null); setResult(null); setHints(0); attempts.current = 0; started.current = Date.now(); setError(''); heading.current?.focus(); }, [original?.id]);

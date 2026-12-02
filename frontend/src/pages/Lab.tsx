@@ -77,7 +77,7 @@ export default function Lab() {
             <div><h2>{t('lab.preview')}</h2><iframe title={t('lab.preview')} sandbox="" srcDoc={preview} style={{ width: '100%', minHeight: 320, border: '1px solid var(--border)', borderRadius: 10, background: '#fff' }} /></div>
           ) : (
             <div>
-              <h2>{t('lab.output')} {out && <span className={`badge ${out.status === 'OK' ? 'ok' : ''}`}>{out.status}{out.durationMs ? ` · ${out.durationMs} ms` : ''}</span>}</h2>
+              <h2>{t('lab.output')} {out && <span className={`badge ${out.status === 'OK' || out.status === 'PREDICTED' ? 'ok' : ''}`}>{out.status === 'PREDICTED' ? t('lab.predicted') : out.status}{out.durationMs ? ` · ${out.durationMs} ms` : ''}</span>}</h2>
               <pre className="output" aria-live="polite">{out ? out.stdout + (out.stderr ? `\n${out.stderr}` : '') : ''}</pre>
             </div>
           )}

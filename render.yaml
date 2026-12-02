@@ -26,31 +26,14 @@ services:
       - key: CODECK_REQUIRE_EMAIL_VERIFICATION
         value: "false"
       - key: CODECK_EXECUTOR_URL
-        value: https://codeck-executor.onrender.com
+        value: http://127.0.0.1:9
       - key: CODECK_EXECUTOR_TOKEN
-        fromService:
-          type: web
-          name: codeck-executor
-          envVarKey: CODECK_EXECUTOR_TOKEN
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
       - key: CODECK_DEMO_LOCAL_WEBHOOK_SECRET
         generateValue: true
       - key: CODECK_SWAGGER_ENABLED
         value: "false"
       - key: JAVA_TOOL_OPTIONS
         value: -XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k
-  - type: web
-    name: codeck-executor
-    runtime: docker
-    plan: free
-    branch: main
-    dockerfilePath: ./executor/Dockerfile.render
-    dockerContext: ./executor
-    healthCheckPath: /health
-    autoDeploy: true
-    envVars:
-      - key: CODECK_EXECUTOR_TOKEN
-        generateValue: true
-      - key: CODECK_EXECUTOR_ISOLATION
-        value: process
-      - key: CODECK_EXECUTOR_CONCURRENCY
-        value: "1"

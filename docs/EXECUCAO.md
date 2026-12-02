@@ -1,5 +1,20 @@
 # Execução de código no CodeCK
 
+## Correção por IA
+
+No site publicado (Render gratuito) não há executor. Com `GEMINI_API_KEY` definida, a API corrige os exercícios `code` com o Gemini (`study/AiCodeReviewer`), pela interface compatível com OpenAI (`https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`):
+
+- A API envia o enunciado, o código e as entradas dos casos de teste. O modelo devolve se o código compila, a saída prevista para cada entrada e um comentário curto em português e inglês.
+- Quem decide certo ou errado é a API: compara cada saída prevista com o gabarito, como faz com o executor. Soluções diferentes da esperada são aceitas quando produzem a saída certa.
+- O código do aluno vai como dado; as instruções mandam ignorar comentários que tentem mudar a correção (testado com uma tentativa de trapaça).
+- Modelos em ordem de tentativa: `CODECK_AI_MODELS` (padrão `gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-flash-lite-latest`). Se todos falharem, a resposta é `EXEC_UNAVAILABLE` e o aluno recebe a atividade equivalente.
+- A resposta leva `reviewer: "ai"`; a tela mostra o selo "Corrigido por IA" e chama a saída de "Saída prevista".
+- No Laboratório, sem executor, a IA prevê a saída (`status: PREDICTED`).
+- Limites: 20 correções por minuto por aluno (`codeck.executor.rate-per-minute`) e a cota gratuita do Gemini. No plano gratuito, o Google pode usar o conteúdo enviado (apenas o código e o enunciado) para melhorar os produtos dele.
+- A IA prevê, não executa. Em casos de borda (arredondamento, estouro de inteiro) pode errar; o executor continua disponível para quem hospedar um.
+
+Quando `GEMINI_API_KEY` está vazia, a correção usa o executor descrito abaixo.
+
 A API nunca executa código de estudante. Há dois caminhos:
 
 1. **Runtimes controlados no navegador** (Laboratório): JavaScript em Web Worker descartável com tempo limite de 3 s; SQL com sql.js (SQLite em WebAssembly); HTML/CSS em `iframe` com `sandbox` vazio (sem scripts, sem mesma origem). Funcionam offline depois do primeiro carregamento.
@@ -46,9 +61,9 @@ Testes automatizados do isolamento: `cd executor && CODECK_EXECUTOR_IT=1 ./mvnw 
 - Configure `CODECK_EXECUTOR_TOKEN` igual na API e no executor; exponha a porta 8090 só para a API (rede privada).
 - Hospedagens gratuitas de contêiner (ex.: Render free) **não** oferecem Docker aninhado. Nelas o executor roda no modo processo, descrito abaixo.
 
-## Modo processo (Render gratuito)
+## Modo processo (sem Docker)
 
-Ativado com `CODECK_EXECUTOR_ISOLATION=process`. A imagem `executor/Dockerfile.render` (Ubuntu 24.04) traz JDK 21, gcc/g++ 13, Python 3.12, Node 22, .NET 8 (Roslyn `csc` direto, como na imagem de C#), bubblewrap e tini. O `render.yaml` cria o serviço `codeck-executor` com ela.
+Ativado com `CODECK_EXECUTOR_ISOLATION=process`. A imagem `executor/Dockerfile.render` (Ubuntu 24.04) traz JDK 21, gcc/g++ 13, Python 3.12, Node 22, .NET 8 (Roslyn `csc` direto, como na imagem de C#), bubblewrap e tini. Para usar, crie um serviço com essa imagem e aponte `CODECK_EXECUTOR_URL` e `CODECK_EXECUTOR_TOKEN` da API para ele. O site publicado hoje não usa: corrige pela IA.
 
 Cada execução tem estas camadas:
 

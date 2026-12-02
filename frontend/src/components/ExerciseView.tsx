@@ -10,7 +10,7 @@ import { Sparks } from './StreakUI';
 const CodeEditor = lazy(() => import('./CodeEditor').then((m) => ({ default: m.CodeEditor })));
 
 export type Result = {
-  correct: boolean; status: string; feedback?: any; explanation?: any; solution?: any; tests?: any[]; stderr?: string;
+  correct: boolean; status: string; feedback?: any; explanation?: any; solution?: any; tests?: any[]; stderr?: string; reviewer?: string;
   alternative?: any; offline?: boolean; lesson?: any; xpAwarded?: number; newAchievements?: string[];
 };
 
@@ -226,13 +226,14 @@ export function Feedback({ ex, result, aside }: { ex: any; result: Result; aside
       {aside}
       <h3><span className="fb-icon"><Icon name={ok ? 'check' : 'cross'} size={22} /></span>{ok ? t('lesson.correct') : (result.status && result.status !== 'GRADED' ? t(`lesson.status.${result.status}` as any) : t('lesson.incorrect'))}</h3>
       {result.offline && <p className="small">{t('lesson.offlineGraded')}</p>}
+      {result.reviewer === 'ai' && <p className="ai-badge"><Icon name="star" size={14} /> {t('lesson.aiReviewed')}</p>}
       {result.feedback && <Markdown text={pick(result.feedback, lang)} />}
       {result.stderr && <pre className="output" style={{ minHeight: 0 }}>{result.stderr}</pre>}
       {result.tests?.filter((x: any) => !x.passed && !x.hidden).map((x: any) => (
         <div key={x.index} className="small">
           {x.stdin ? <div>{t('lesson.stdin')}: <code>{x.stdin}</code></div> : null}
           <div>{t('lesson.expected')}: <code style={{ whiteSpace: 'pre-wrap' }}>{x.expected}</code></div>
-          <div>{t('lesson.got')}: <code style={{ whiteSpace: 'pre-wrap' }}>{x.actual}</code></div>
+          <div>{result.reviewer === 'ai' ? t('lesson.predicted') : t('lesson.got')}: <code style={{ whiteSpace: 'pre-wrap' }}>{x.actual}</code></div>
         </div>
       ))}
       {showSolution && <div><strong>{t('lesson.solution')}:</strong> <pre style={{ whiteSpace: 'pre-wrap', margin: '4px 0' }}>{solText()}</pre></div>}
