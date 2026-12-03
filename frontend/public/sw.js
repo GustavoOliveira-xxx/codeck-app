@@ -1,7 +1,7 @@
 const VERSION = '__BUILD_ID__';
 const SHELL = 'codeck-shell-' + VERSION;
 const ASSETS = 'codeck-assets-' + VERSION;
-const PRECACHE = ['/', '/index.html', '/manifest.webmanifest', '/favicon.png', '/brand/codeck-arena.svg', '/brand/zolack-cabeca.svg', '/logo-320.png',
+const PRECACHE = ['/', '/index.html', '/manifest.webmanifest', '/favicon.png', '/brand/codeck-arena.svg', '/brand/zolack-cabeca.svg', '/brand/ck-vinheta.js', '/logo-320.png',
   '/icons/icon-192.png', '/zolack/acenar-parado.png', '/zolack/pensar-parado.png', '/zolack/comemorar-parado.png',
   '/zolack/repouso-parado.png', '/zolack/carinho-parado.png'];
 
