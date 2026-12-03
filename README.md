@@ -75,4 +75,4 @@ Defina `SPRING_PROFILES_ACTIVE=tidb` e `CODECK_DB_HOST`, `CODECK_DB_PORT`, `CODE
 - [docs/CHECKLIST-V1.md](docs/CHECKLIST-V1.md): status de cada critério de aceite e pendências
 - [docs/design-lab/README.md](docs/design-lab/README.md): laboratório de design (três direções para a mesma aula, rota `/design-lab`)
 - [docs/design-lab-v2/README.md](docs/design-lab-v2/README.md): estúdio de design (6 interfaces, paletas, fundos animados, catálogo de animações, ofensiva e Zolack com os GIFs originais, rota `/design-lab/v2`)
-- [CLAUDE.md](CLAUDE.md): instruções de manutenção e autoria para o Claude
+- [docs/MANUTENCAO.md](docs/MANUTENCAO.md): mapa do código, regras que não podem regredir e como produzir conteúdo
