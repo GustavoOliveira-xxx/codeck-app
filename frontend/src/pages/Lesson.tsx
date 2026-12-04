@@ -16,7 +16,13 @@ import { isMilestone, ZolackModal } from '../components/ZolackFx';
 import { emitFx } from '../lib/fx';
 import { CountUp, RetroProgress } from '../components/Progress';
 
-type Phase = 'intro' | 'exercises' | 'review' | 'done';
+type Phase = 'intro' | 'exercises' | 'done';
+type Item = { ex: any; fix: boolean };
+
+function summaryText(text: string) {
+  const plain = (text || '').replace(/```[\s\S]*?```/g, ' ').replace(/[`*]/g, '').replace(/\s+/g, ' ').trim();
+  return plain.length > 90 ? plain.slice(0, 87) + '...' : plain;
+}
 
 export function LessonPage() {
   const { lessonId } = useParams();
@@ -27,8 +33,8 @@ export function LessonPage() {
   const [error, setError] = useState('');
   const [phase, setPhase] = useState<Phase>('intro');
   const [idx, setIdx] = useState(0);
-  const [missed, setMissed] = useState<any[]>([]);
-  const [reviewIdx, setReviewIdx] = useState(0);
+  const [items, setItems] = useState<Item[]>([]);
+  const [correctCount, setCorrectCount] = useState(0);
   const [lastLesson, setLastLesson] = useState<any>(null);
   const [xp, setXp] = useState(0);
   const [achievements, setAchievements] = useState<string[]>([]);
@@ -39,7 +45,7 @@ export function LessonPage() {
   const [after, setAfter] = useState<{ streak: ApiStreak; courses: any[] } | null>(null);
   const [step, setStep] = useState(0);
   const [milestone, setMilestone] = useState<number | null>(null);
-  const focused = phase === 'exercises' || phase === 'review';
+  const focused = phase === 'exercises';
 
   useEffect(() => {
     const html = document.documentElement;
@@ -68,7 +74,7 @@ export function LessonPage() {
 
   useEffect(() => {
     if (loading) return;
-    setPhase('intro'); setIdx(0); setMissed([]); setReviewIdx(0); setLastLesson(null); setXp(0); setAchievements([]); sessionId.current = eventId();
+    setPhase('intro'); setIdx(0); setItems([]); setCorrectCount(0); setLastLesson(null); setXp(0); setAchievements([]); sessionId.current = eventId();
     setLesson(null); setError('');
     api(`/api/lessons/${lessonId}`).then(async (l) => {
       if (account) await cacheLesson(account, l).catch(() => {});
@@ -87,23 +93,35 @@ export function LessonPage() {
   }, [lessonId, account, loading]);
 
   const scored = lesson && (lesson.kind === 'challenge' || lesson.kind === 'final');
-  const queue = useMemo(() => {
-    if (!lesson) return [];
-    if (scored) return lesson.exercises;
-    const solved = new Set(lesson.solvedExercises || []);
-    const pending = lesson.exercises.filter((e: any) => !solved.has(e.id) && !(e.alternative && solved.has(e.alternative.id)));
-    return pending.length ? pending : lesson.exercises;
+  const plan = useMemo(() => {
+    if (!lesson) return { fresh: [] as Item[], fixes: [] as Item[] };
+    if (scored) return { fresh: lesson.exercises.map((ex: any) => ({ ex, fix: false })), fixes: [] };
+    const solved = new Set<string>(lesson.solvedExercises || []);
+    const seen = new Set<string>([...(lesson.seenExercises || []), ...solved]);
+    const has = (set: Set<string>, e: any) => set.has(e.id) || (e.alternative && set.has(e.alternative.id));
+    const open = lesson.exercises.filter((e: any) => !has(solved, e));
+    return {
+      fresh: open.filter((e: any) => !has(seen, e)).map((ex: any) => ({ ex, fix: false })),
+      fixes: open.filter((e: any) => has(seen, e)).map((ex: any) => ({ ex, fix: true })),
+    };
   }, [lesson, scored]);
+  const startExercises = () => {
+    const list = [...plan.fresh, ...plan.fixes];
+    sessionId.current = eventId();
+    setItems(list); setIdx(0); setCorrectCount(0);
+    setPhase(list.length ? 'exercises' : 'done');
+  };
 
   if (error) return <div className="card"><div className="alert error" role="alert">{error}</div><Link to="/catalogo">{t('learn.catalog')}</Link></div>;
   if (!lesson) return <p className="muted" role="status">{t('common.loading')}</p>;
 
   const submit = (p: any): Promise<Result> => api(`/api/lessons/${lesson.id}/attempts`, { method: 'POST', body: { ...p, courseVersion: lesson.courseVersion, sessionId: sessionId.current } });
-  const onResult = (r: Result, first: boolean, ex: any) => {
+  const onResult = (r: Result, item: Item) => {
     if (r.lesson) setLastLesson(r.lesson);
     if (r.xpAwarded) setXp((x) => x + (r.xpAwarded || 0));
     if (r.newAchievements?.length) setAchievements((a) => [...a, ...r.newAchievements!]);
-    if (first && !r.correct && ex.variants?.length && !scored) setMissed((m) => [...m, ex.variants[0]]);
+    if (r.correct) setCorrectCount((n) => n + 1);
+    else if (!scored) setItems((list) => [...list, { ex: item.ex, fix: true }]);
   };
   const offlineCtx = account ? { account, courseId: lesson.courseId, courseVersion: lesson.courseVersion, lessonId: lesson.id, sessionId: sessionId.current } : null;
   const header = (
@@ -118,6 +136,7 @@ export function LessonPage() {
   );
 
   const solvedCount = (lesson.solvedExercises || []).length;
+  const finished = !!lesson.completed;
   const resumeAt = Math.min(solvedCount + 1, lesson.exercises.length);
   const go = (id: string) => { const el = document.getElementById(id); el?.scrollIntoView({ behavior: 'smooth', block: 'start' }); el?.focus({ preventScroll: true }); };
   if (phase === 'intro') return (
@@ -128,7 +147,7 @@ export function LessonPage() {
           <ol>
             <li><a href="#m-read" onClick={(e) => { e.preventDefault(); go('m-read'); }}><span>1</span>{t('lesson.sectionRead')}</a></li>
             <li><a href="#m-ex" onClick={(e) => { e.preventDefault(); go('m-ex'); }}><span>2</span>{t('lesson.sectionExercises')}</a></li>
-            {solvedCount > 0 && !scored && <li><a className="mark-link" href="#m-ex" onClick={(e) => { e.preventDefault(); go('m-ex'); }}><Icon name="bookmark" size={16} /> {t('lesson.readingMarkText', { n: resumeAt, total: lesson.exercises.length })}</a></li>}
+            {solvedCount > 0 && !scored && !finished && <li><a className="mark-link" href="#m-ex" onClick={(e) => { e.preventDefault(); go('m-ex'); }}><Icon name="bookmark" size={16} /> {t('lesson.readingMarkText', { n: resumeAt, total: lesson.exercises.length })}</a></li>}
           </ol>
           <div className="progress" aria-hidden="true"><span style={{ width: `${(solvedCount / Math.max(1, lesson.exercises.length)) * 100}%` }} /></div>
         </aside>
@@ -139,8 +158,24 @@ export function LessonPage() {
           <h2 className="manual-section" id="m-read" tabIndex={-1}><span>1</span>{t('lesson.sectionRead')}</h2>
           <ContentBlocks blocks={lesson.content || []} />
           <h2 className="manual-section" id="m-ex" tabIndex={-1}><span>2</span>{t('lesson.sectionExercises')}</h2>
-          {solvedCount > 0 && !scored && <div className="reading-mark"><strong>{t('lesson.readingMark')}</strong> · {t('lesson.readingMarkText', { n: resumeAt, total: lesson.exercises.length })}</div>}
-          <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn gold" onClick={() => setPhase('exercises')}>{solvedCount > 0 && !scored ? t('learn.continueLesson') : t('lesson.start')} <Icon name="arrow" size={18} /></button></div>
+          {solvedCount > 0 && !scored && !finished && <div className="reading-mark"><strong>{t('lesson.readingMark')}</strong> · {t('lesson.readingMarkText', { n: resumeAt, total: lesson.exercises.length })}</div>}
+          {finished ? (
+            <section className="lesson-summary" aria-labelledby="summary-title">
+              <h3 id="summary-title"><Icon name="check" size={20} /> {t('lesson.summaryTitle')}</h3>
+              <p className="small muted">{t('lesson.summaryText')}</p>
+              <ol>
+                {lesson.exercises.map((e: any, i: number) => (
+                  <li key={e.id}><Icon name="check" size={16} /><span><strong>{t('lesson.summaryItem', { n: i + 1 })}</strong> {summaryText(pick(e.prompt, lang))}</span></li>
+                ))}
+              </ol>
+              <div className="row" style={{ justifyContent: 'flex-end' }}>
+                {lesson.nextLessonId && <Link className="btn gold" to={`/aulas/${lesson.nextLessonId}`}>{t('lesson.nextLesson')} <Icon name="arrow" size={18} /></Link>}
+                <Link className="btn ghost" to={me?.authenticated ? '/praticar' : `/cursos/${lesson.courseId}`}>{me?.authenticated ? t('nav.practice') : t('lesson.backCourse')}</Link>
+              </div>
+            </section>
+          ) : (
+            <div className="row" style={{ justifyContent: 'flex-end' }}><button className="btn gold" onClick={startExercises}>{solvedCount > 0 && !scored ? t('learn.continueLesson') : t('lesson.start')} <Icon name="arrow" size={18} /></button></div>
+          )}
         </div>
       </div>
     </article>
@@ -157,32 +192,17 @@ export function LessonPage() {
   );
 
   if (phase === 'exercises') {
-    const ex = queue[idx];
-    const last = idx === queue.length - 1;
+    const item = items[idx];
+    const goNext = () => { if (idx < items.length - 1) setIdx(idx + 1); else setPhase('done'); };
     return (
       <div className="focus-lesson">
-        {focusTop(idx, queue.length)}
+        {focusTop(correctCount, plan.fresh.length + plan.fixes.length)}
         <article className="focus-card">
           <p className="focus-tag"><Link to={`/cursos/${lesson.courseId}`}>{pick(lesson.courseTitle, lang)}</Link> · {pick(lesson.title, lang)}</p>
-          <p className="focus-count" aria-live="polite">{t('lesson.exercise', { n: idx + 1, total: queue.length })}</p>
-          <ExerciseRunner key={ex.id} ex={ex} submit={submit} offline={offlineCtx} singleAttempt={scored}
-            onResult={(r, first) => onResult(r, first, ex)}
-            onNext={() => { if (!last) setIdx(idx + 1); else setPhase(missed.length ? 'review' : 'done'); }} />
-        </article>
-      </div>
-    );
-  }
-
-  if (phase === 'review') {
-    const ex = missed[reviewIdx];
-    return (
-      <div className="focus-lesson">
-        {focusTop(reviewIdx, missed.length)}
-        <article className="focus-card">
-          <p className="focus-tag">{t('lesson.review')}</p>
-          <p className="focus-count">{t('lesson.reviewIntro')}</p>
-          <ExerciseRunner key={ex.id} ex={ex} submit={submit} offline={offlineCtx} onResult={(r, f) => onResult(r, f, ex)}
-            onNext={() => (reviewIdx < missed.length - 1 ? setReviewIdx(reviewIdx + 1) : setPhase('done'))} />
+          {item.fix ? <p className="mistake-tag"><Icon name="reset" size={16} /> {t('lesson.previousMistake')}</p>
+            : <p className="focus-count" aria-live="polite">{t('lesson.exercise', { n: Math.min(idx + 1, plan.fresh.length + plan.fixes.length), total: plan.fresh.length + plan.fixes.length })}</p>}
+          <ExerciseRunner key={`${item.ex.id}-${idx}`} ex={item.ex} submit={submit} offline={offlineCtx} singleAttempt
+            onResult={(r) => onResult(r, item)} onNext={goNext} />
         </article>
       </div>
     );
@@ -227,7 +247,7 @@ export function LessonPage() {
         {passed !== false && <Zolack move="celebrate" size="lg" decorative reserve={step < 1} className="done-zolack" />}
         {achievements.map((a) => <p key={a} className="badge gold"><Icon name="medal" size={16} /> {t('lesson.newAchievement', { name: t(`ach.${a}` as any) })}</p>)}
         <div className="row" style={{ justifyContent: 'center', marginTop: 12 }}>
-          {passed === false && <button className="btn" onClick={() => { sessionId.current = eventId(); setIdx(0); setPhase('exercises'); }}>{t('lesson.tryAgain')}</button>}
+          {passed === false && <button className="btn" onClick={startExercises}>{t('lesson.tryAgain')}</button>}
           {lesson.nextLessonId && passed !== false && <Link className="btn gold" to={`/aulas/${lesson.nextLessonId}`}>{t('lesson.nextLesson')} <Icon name="arrow" size={18} /></Link>}
           <Link className="btn ghost" to={`/cursos/${lesson.courseId}`}>{t('lesson.backCourse')}</Link>
           {me?.authenticated && <Link className="btn ghost" to="/praticar">{t('nav.practice')}</Link>}

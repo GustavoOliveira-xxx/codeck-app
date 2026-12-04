@@ -60,6 +60,15 @@ public class ReviewService {
         }
     }
 
+    public void postpone(String learnerId, String exerciseId) {
+        ReviewItem item = find(learnerId, exerciseId);
+        if (item == null) return;
+        int next = item.intervalIndex() + 1;
+        Instant now = clock.instant();
+        db.sql("UPDATE review_items SET interval_index = ?, due_at = ?, updated_at = ? WHERE learner_id = ? AND exercise_id = ?")
+                .params(next, Times.ts(now.plus(interval(next))), Times.ts(now), learnerId, exerciseId).update();
+    }
+
     public ReviewItem find(String learnerId, String exerciseId) {
         return db.sql("SELECT * FROM review_items WHERE learner_id = ? AND exercise_id = ?").params(learnerId, exerciseId)
                 .query((rs, i) -> map(rs)).optional().orElse(null);

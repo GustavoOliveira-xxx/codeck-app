@@ -11,6 +11,7 @@ import { Markdown } from './Markdown';
 import { Zolack } from './Zolack';
 import { Icon } from './Icon';
 import { emitFx, motionReduced } from '../lib/fx';
+import { codePausedUntil, pauseCode, resumeCode } from '../lib/codePause';
 
 export type SubmitPayload = { clientEventId: string; exerciseId: string; answer: any; hintsUsed: number; durationMs: number; occurredAt: string; timezone: string };
 
@@ -27,6 +28,7 @@ type Props = {
 export function ExerciseRunner({ ex: original, submit, offline, onResult, onNext, nextLabel, singleAttempt }: Props) {
   const { t, lang } = useI18n();
   const [alt, setAlt] = useState<any>(null);
+  const [pausedUntil, setPausedUntil] = useState<number | null>(null);
   const ex = alt || original;
   const [answer, setAnswer] = useAnswer(ex);
   const [result, setResult] = useState<Result | null>(null);
@@ -48,7 +50,14 @@ export function ExerciseRunner({ ex: original, submit, offline, onResult, onNext
     const timer = setTimeout(() => setSlow(true), 2500);
     return () => clearTimeout(timer);
   }, [busy]);
-  useEffect(() => { setAlt(null); setResult(null); setHints(0); attempts.current = 0; started.current = Date.now(); setError(''); heading.current?.focus(); }, [original?.id]);
+  useEffect(() => {
+    const until = original?.type === 'code' && original.alternative ? codePausedUntil() : null;
+    setPausedUntil(until);
+    setAlt(until ? original.alternative : null);
+    setResult(null); setHints(0); attempts.current = 0; started.current = Date.now(); setError(''); heading.current?.focus();
+  }, [original?.id]);
+  const skipCode = () => { setPausedUntil(pauseCode()); setAlt(original.alternative); };
+  const backToCode = () => { resumeCode(); setPausedUntil(null); setAlt(null); };
 
   const check = async () => {
     if (!isAnswered(ex, answer) || busy) return;
@@ -98,7 +107,13 @@ export function ExerciseRunner({ ex: original, submit, offline, onResult, onNext
   const wrong = !!result && !result.correct && !singleAttempt;
   return (
     <section aria-labelledby={`ex-${ex.id}`} ref={sectionRef}>
-      {alt && <div className="alert warn" role="status">{t('lesson.execUnavailable')}</div>}
+      {alt && pausedUntil && (
+        <div className="alert warn row" role="status" style={{ justifyContent: 'space-between' }}>
+          <span>{t('lesson.codePaused', { time: new Date(pausedUntil).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }) })}</span>
+          {!result && <button type="button" className="btn ghost small" onClick={backToCode}>{t('lesson.codeResume')}</button>}
+        </div>
+      )}
+      {alt && !pausedUntil && <div className="alert warn" role="status">{t('lesson.execUnavailable')}</div>}
       <div id={`ex-${ex.id}`} ref={heading} tabIndex={-1}><ExercisePrompt ex={ex} /></div>
       <div className={`ex-input${result && !result.correct && !singleAttempt ? ' gaze' : ''}`} ref={inputRef} key={`in${wrongN}`}>
         {result && !result.correct && !singleAttempt && <p className="fix-tag"><Icon name="arrow" size={14} style={{ transform: 'rotate(90deg)' }} /> {t('lesson.fixHere')}</p>}
@@ -114,9 +129,10 @@ export function ExerciseRunner({ ex: original, submit, offline, onResult, onNext
           : <button type="button" className="btn ghost small hint-btn" onClick={openHint}><Icon name="hint" size={18} /> {t('lesson.hint')}</button>
       )}
       {error && <div className="alert error" role="alert">{error}</div>}
-      {result && <Feedback ex={ex} result={result} aside={result.correct ? <Zolack move="heart" size="sm" decorative className="z-aside" /> : !singleAttempt ? <Zolack move="think" size="sm" decorative className="z-aside" /> : undefined} />}
+      {result && <Feedback ex={ex} result={result} aside={<Zolack move={result.correct ? 'heart' : 'think'} size="sm" decorative className="z-aside" />} />}
       {busy && slow && ex.type === 'code' && <p className="small muted" role="status">{t('lesson.execWaking')}</p>}
       <div className="row ex-actions" ref={actionsRef} style={{ marginTop: 16, justifyContent: 'flex-end' }}>
+        {ex.type === 'code' && original.alternative && !alt && !result && !busy && <button type="button" className="btn ghost" onClick={skipCode}>{t('lesson.codeSkip')}</button>}
         {wrong && <button type="button" className="btn danger" onClick={retry}><Icon name="reset" size={18} /> {t('lesson.tryAgain')}</button>}
         {!done && !wrong && <button type="button" className="btn" onClick={check} disabled={busy || !isAnswered(ex, answer)}>{busy ? t('common.loading') : ex.type === 'code' ? t('lesson.runTests') : t('lesson.check')}</button>}
         {done && <button type="button" className="btn gold" onClick={onNext} autoFocus>{nextLabel || t('lesson.next')}</button>}

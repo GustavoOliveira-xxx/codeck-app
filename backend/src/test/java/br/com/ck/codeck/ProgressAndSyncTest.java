@@ -177,6 +177,29 @@ class ProgressAndSyncTest extends IntegrationTest {
     }
 
     @Test
+    void exercicioJaVistoNaoVoltaNoPraticarECorrecaoApareceNoPrimeiroErro() {
+        Client c = signedUp(uniqueEmail());
+        JsonNode lesson = LESSONS.get(0);
+        JsonNode ex0 = lesson.path("exercises").get(0);
+        JsonNode wrong = attempt(c, "html-estrutura", ex0, Answers.wrong(ex0), ev(), null).json();
+        assertThat(wrong.has("solution")).isTrue();
+        assertThat(c.get("/api/lessons/html-estrutura").json().path("seenExercises").toString()).contains(ex0.path("id").asText());
+        completeLesson(c, lesson);
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        lesson.path("exercises").forEach(e -> seen.add(e.path("id").asText()));
+        for (String mode : List.of("train", "review", "debug")) {
+            JsonNode session = c.post("/api/practice/sessions", Map.of("mode", mode, "minutes", 15, "courseId", "html")).json();
+            for (JsonNode it : session.path("items")) {
+                String id = it.path("exercise").path("id").asText();
+                assertThat(seen).as(mode + " repetiu " + id).doesNotContain(id);
+                JsonNode ex = findExercise(lesson, id);
+                if (ex != null) c.post("/api/practice/sessions/" + session.path("id").asText() + "/attempts", Map.of("clientEventId", ev(), "courseId", "html", "exerciseId", id, "answer", Answers.correct(ex)));
+                seen.add(id);
+            }
+        }
+    }
+
+    @Test
     void revisaoUsaQuestoesEquivalentesESessaoDaXpUmaVez() {
         Client c = signedUp(uniqueEmail());
         JsonNode lesson = LESSONS.get(0);

@@ -28,6 +28,7 @@ Produto: **CodeCK** (Conscious Knowledge). Textos de produto em PT-BR e inglês.
 5. Comércio demo não altera acesso educacional e só aceita chaves `sk_test_`.
 6. Código de estudante só roda no executor isolado; a API nunca executa código.
 7. Segredos só no ambiente ou no cofre do provedor; `.env` e bancos locais ficam fora do Git.
+8. Exercício visto não reaparece: a aula mostra só inéditos e, no fim da sessão, os erros a corrigir (sem "tentar de novo"); aula concluída vira resumo; o Praticar só sorteia exercícios nunca tentados (`PracticeService.seen`, que trata exercício de código e sua atividade equivalente como o mesmo). Exercícios de código podem ser pulados por 1 hora ("Não posso programar agora", `lib/codePause.ts`), trocando pela atividade equivalente.
 
 ## Como produzir conteúdo
 

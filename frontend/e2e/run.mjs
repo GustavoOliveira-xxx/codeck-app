@@ -99,17 +99,24 @@ await step('Landing com logo, Zolack e link de pular conteúdo', async () => {
   await shot(page, '01-landing-desktop');
 });
 
-await step('Visitante faz a aula html-estrutura (erro, nova tentativa e acerto)', async () => {
+async function answerCurrent(page, lesson) {
+  const id = (await page.locator('section[aria-labelledby^="ex-"]').last().getAttribute('aria-labelledby')).slice(3);
+  const ex = lesson.exercises.flatMap((e) => [e, e.alternative].filter(Boolean)).find((e) => e.id === id);
+  await answer(page, ex);
+  return ex;
+}
+
+await step('Visitante erra, vê a correção e segue a aula (sem tentar de novo)', async () => {
   await page.goto(BASE + '/aulas/html-estrutura');
   await page.getByRole('button', { name: 'Começar exercícios' }).click();
   const ex0 = first.exercises[0];
-  if (['multiple_choice', 'output', 'fill_blank'].includes(ex0.type)) {
-    await answer(page, ex0, { correct: false });
-    await page.locator('.feedback.bad').waitFor();
-    await shot(page, '02-feedback-erro');
-    await page.locator('section[aria-labelledby^="ex-"] .btn.gold').count().then((c) => { if (c) throw new Error('avançou após erro'); });
-  }
-  await answer(page, ex0);
+  await answer(page, ex0, { correct: false });
+  await page.locator('.feedback.bad').waitFor();
+  await page.getByText('Resposta esperada', { exact: false }).first().waitFor();
+  if (await page.getByRole('button', { name: 'Tentar de novo' }).count()) throw new Error('ainda oferece tentar de novo');
+  await shot(page, '02-feedback-erro');
+  await nextBtn(page);
+  await answer(page, first.exercises[1]);
   await page.locator('.feedback.ok').waitFor();
 });
 
@@ -135,7 +142,7 @@ await step('Onboarding (começar do zero) e progresso anônimo adotado pela cont
   await page.getByRole('button', { name: 'Começar' }).click();
   await page.waitForURL(/catalogo/);
   const r = await (await page.request.get(BASE + '/api/lessons/html-estrutura')).json();
-  if (!r.solvedExercises.includes(first.exercises[0].id)) throw new Error('tentativa anônima não foi adotada');
+  if (!r.seenExercises.includes(first.exercises[0].id) || !r.solvedExercises.includes(first.exercises[1].id)) throw new Error('tentativa anônima não foi adotada');
 });
 
 await step('Catálogo com 11 tecnologias e disponibilidade por idioma', async () => {
@@ -162,8 +169,15 @@ await step('Retomar e concluir a aula html-estrutura com XP, ofensiva e conquist
   await page.getByRole('link', { name: /Continuar aula|Retomar/ }).click();
   await page.getByText('Você parou aqui').waitFor();
   await page.getByRole('button', { name: /Continuar aula|Começar exercícios/ }).click();
-  const remaining = first.exercises.filter((e) => e.id !== first.exercises[0].id);
-  for (const ex of remaining) { await answer(page, ex); await nextBtn(page); }
+  const answered = [];
+  for (let i = 0; i < first.exercises.length - 1; i++) {
+    if (i === first.exercises.length - 2) await page.getByText('Erro anterior').waitFor();
+    answered.push((await answerCurrent(page, first)).id);
+    await page.locator('.feedback.ok').last().waitFor();
+    await nextBtn(page);
+  }
+  if (answered.includes(first.exercises[1].id)) throw new Error('exercício já acertado voltou');
+  if (answered[answered.length - 1] !== first.exercises[0].id) throw new Error('o erro não voltou no fim: ' + answered.join(','));
   await page.getByText('Aula concluída!').waitFor();
   await page.getByText(/\+15 XP/).waitFor();
   await page.getByText(/Dia garantido\. 1 dia\./).waitFor({ timeout: 8000 });

@@ -95,11 +95,13 @@ function Runner({ session, onDone }: { session: any; onDone: () => void }) {
   const nav = useNavigate();
   const [idx, setIdx] = useState(0);
   const [summary, setSummary] = useState<any>(null);
-  const items = session.items || [];
+  const [items, setItems] = useState<any[]>(() => (session.items || []).map((it: any) => ({ ...it, fix: false })));
+  const [correct, setCorrect] = useState(0);
+  const total = (session.items || []).length;
   if (!items.length) return (
     <div className="card celebrate">
       <Zolack move="idle" size="md" />
-      <p>{session.mode === 'review' ? t('practice.noReviews') : t('practice.empty')}</p>
+      <p>{t('practice.allSeen')}</p>
       <Link className="btn" to="/aprender">{t('nav.learn')}</Link>
     </div>
   );
@@ -130,11 +132,13 @@ function Runner({ session, onDone }: { session: any; onDone: () => void }) {
     <article className="card">
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <h1 style={{ margin: 0 }}>{t(`practice.${session.mode}` as any)}</h1>
-        <span className="small muted">{t('lesson.exercise', { n: idx + 1, total: items.length })}</span>
+        {it.fix ? <span className="mistake-tag"><Icon name="reset" size={16} /> {t('lesson.previousMistake')}</span>
+          : <span className="small muted">{t('lesson.exercise', { n: Math.min(idx + 1, total), total })}</span>}
       </div>
-      <div className="progress" aria-hidden="true" style={{ margin: '12px 0' }}><span style={{ width: `${(idx / items.length) * 100}%` }} /></div>
-      <ExerciseRunner key={it.exercise.id + idx} ex={it.exercise} submit={submit}
+      <div className="progress" aria-hidden="true" style={{ margin: '12px 0' }}><span style={{ width: `${(correct / Math.max(1, total)) * 100}%` }} /></div>
+      <ExerciseRunner key={it.exercise.id + idx} ex={it.exercise} submit={submit} singleAttempt
         offline={me?.id ? { account: me.id, courseId: it.courseId, courseVersion: it.courseVersion, sessionId: session.id } : null}
+        onResult={(r) => { if (r.correct) setCorrect((n) => n + 1); else setItems((list) => [...list, { ...it, fix: true }]); }}
         onNext={() => (idx < items.length - 1 ? setIdx(idx + 1) : finish())} />
       <button className="btn ghost small" style={{ marginTop: 12 }} onClick={finish}>{t('common.close')}</button>
     </article>

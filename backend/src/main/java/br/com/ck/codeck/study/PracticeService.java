@@ -24,6 +24,8 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.HashSet;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -89,26 +91,51 @@ public class PracticeService {
         return out;
     }
 
+    Set<String> seen(String learnerId) {
+        Set<String> out = new HashSet<>(db.sql("SELECT DISTINCT exercise_id FROM attempts WHERE learner_id = ?").param(learnerId).query(String.class).list());
+        for (CourseIndex c : content.publishedCourses()) {
+            for (CourseIndex.ExerciseRef ex : c.exercises().values()) {
+                if (!"alternative".equals(ex.role()) || ex.parentId() == null) continue;
+                if (out.contains(ex.id()) || out.contains(ex.parentId())) { out.add(ex.id()); out.add(ex.parentId()); }
+            }
+        }
+        return out;
+    }
+
     List<Item> reviewItems(String learnerId, int count) {
+        Set<String> seen = seen(learnerId);
         List<Item> out = new ArrayList<>();
-        for (ReviewService.ReviewItem r : reviews.due(learnerId, count)) {
+        Set<String> competencies = new LinkedHashSet<>();
+        for (ReviewService.ReviewItem r : reviews.due(learnerId, Math.max(count * 4, 20))) {
+            if (out.size() >= count) break;
             Optional<CourseIndex> c = content.publishedCourse(r.courseId());
             if (c.isEmpty()) continue;
             Optional<CourseIndex.ExerciseRef> ex = c.get().exercise(r.exerciseId());
             if (ex.isEmpty()) continue;
             List<String> options = new ArrayList<>();
-            if (!"code".equals(ex.get().type())) options.add(ex.get().id());
             ex.get().node().path("variants").forEach(v -> options.add(v.path("id").asText()));
-            if (ex.get().node().has("alternative")) options.add(ex.get().node().get("alternative").path("id").asText());
-            if (options.isEmpty()) continue;
-            String pick = options.get(Math.floorMod(r.intervalIndex() + r.errorCount() + (r.lastCorrect() ? 0 : 1), options.size()));
+            if (!"code".equals(ex.get().type())) options.add(ex.get().id());
+            String pick = options.stream().filter(id -> !seen.contains(id)).findFirst().orElse(null);
+            if (pick == null) {
+                reviews.postpone(learnerId, r.exerciseId());
+                if (r.competencyId() != null) competencies.add(r.competencyId());
+                continue;
+            }
+            seen.add(pick);
             out.add(new Item(c.get().id(), c.get().version(), pick, ex.get().lessonId()));
+        }
+        for (String comp : competencies) {
+            if (out.size() >= count) break;
+            for (Item it : pool(learnerId, null, comp, false, count - out.size(), "review" + comp)) {
+                if (out.stream().noneMatch(o -> o.exerciseId().equals(it.exerciseId()))) out.add(it);
+            }
         }
         return out;
     }
 
     List<Item> pool(String learnerId, String courseId, String competencyId, boolean debugOnly, int count, String salt) {
         var prog = progress.forLearner(learnerId);
+        Set<String> seen = seen(learnerId);
         Map<String, Double> mast = mastery.effectiveByCompetency(learnerId);
         List<CourseIndex> courses = courseId != null ? List.of(content.requireActiveCourse(courseId)) : content.publishedCourses();
         record Cand(CourseIndex course, CourseIndex.ExerciseRef ex, double weight) {}
@@ -117,7 +144,7 @@ public class PracticeService {
             var states = progress.states(c, prog);
             boolean anyStarted = c.lessons().stream().anyMatch(l -> prog.containsKey(l.id()));
             for (CourseIndex.ExerciseRef ex : c.exercises().values()) {
-                if ("alternative".equals(ex.role())) continue;
+                if ("alternative".equals(ex.role()) || seen.contains(ex.id())) continue;
                 CourseIndex.LessonRef l = c.lesson(ex.lessonId()).orElseThrow();
                 if (l.scored()) continue;
                 var st = states.get(l.id());

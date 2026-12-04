@@ -168,6 +168,9 @@ export const ptBR = {
   'lesson.xpToday': 'XP desta aula',
   'learn.continueReading': 'Continue a leitura',
   'learn.continueLesson': 'Continuar aula',
+  'lesson.codeSkip': 'Não posso programar agora', 'lesson.codePaused': 'Exercícios de programar pausados até {time}. Faça esta atividade equivalente:', 'lesson.codeResume': 'Programar agora',
+  'lesson.previousMistake': 'Erro anterior', 'lesson.summaryTitle': 'Você já concluiu esta aula', 'lesson.summaryText': 'Os exercícios não se repetem. Para praticar o mesmo tema com exercícios novos, use o Praticar.',
+  'lesson.summaryItem': 'Exercício {n}', 'practice.allSeen': 'Você já fez todos os exercícios disponíveis para este treino. Conclua novas aulas para liberar mais.',
   'learn.unit': 'Unidade {n}', 'learn.guide': 'Guia', 'learn.path': 'Trilha da unidade', 'learn.continue': 'Continuar',
 } as const;
 export type MessageKey = keyof typeof ptBR;

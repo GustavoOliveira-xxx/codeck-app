@@ -115,11 +115,8 @@ public class AttemptService {
                     .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "in_progress", "Evento em processamento; reenvie em instantes"));
         }
 
-        int wrongBefore = db.sql("SELECT COUNT(*) FROM attempts WHERE learner_id = ? AND exercise_id = ? AND correct = FALSE").params(learnerId, ex.id()).query(Integer.class).single();
-        if (g.correct() || wrongBefore >= 2) {
-            JsonNode sol = Grader.solution(ex.node());
-            if (sol != null) result.set("solution", sol);
-        }
+        JsonNode sol = Grader.solution(ex.node());
+        if (sol != null && !"EXEC_UNAVAILABLE".equals(g.status())) result.set("solution", sol);
 
         if ("lesson".equals(mode)) progress.touch(learnerId, course.id(), course.version(), lesson.id(), occurred);
         mastery.record(learnerId, course.id(), ex.competency(), g.correct(), hints, occurred);

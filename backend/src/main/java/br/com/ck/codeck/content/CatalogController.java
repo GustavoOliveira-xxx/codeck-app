@@ -161,6 +161,9 @@ public class CatalogController {
         o.set("moduleLanguages", ref.moduleId() == null ? c.doc().get("languages") : c.module(ref.moduleId()).map(m -> m.node().get("languages")).orElse(null));
         o.put("state", st == null ? "available" : st.state());
         o.put("completed", prog.containsKey(lessonId) && prog.get(lessonId).completed());
+        ArrayNode seen = o.putArray("seenExercises");
+        db.sql("SELECT DISTINCT exercise_id FROM attempts WHERE learner_id = ? AND lesson_id = ? ORDER BY exercise_id").params(learner, lessonId)
+                .query(String.class).list().forEach(seen::add);
         ArrayNode solved = o.putArray("solvedExercises");
         db.sql("SELECT DISTINCT exercise_id FROM attempts WHERE learner_id = ? AND lesson_id = ? AND correct = TRUE ORDER BY exercise_id").params(learner, lessonId)
                 .query(String.class).list().forEach(solved::add);

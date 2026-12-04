@@ -153,5 +153,8 @@ export const en: Partial<Record<MessageKey, string>> = {
   'lesson.xpToday': 'XP from this lesson',
   'learn.continueReading': 'Keep reading',
   'learn.continueLesson': 'Continue lesson',
+  'lesson.codeSkip': "Can't code right now", 'lesson.codePaused': 'Coding exercises paused until {time}. Do this equivalent activity:', 'lesson.codeResume': 'Code now',
+  'lesson.previousMistake': 'Previous mistake', 'lesson.summaryTitle': 'You already finished this lesson', 'lesson.summaryText': 'Exercises do not repeat. To practice the same topic with new exercises, use Practice.',
+  'lesson.summaryItem': 'Exercise {n}', 'practice.allSeen': 'You have done every exercise available for this practice. Finish new lessons to unlock more.',
   'learn.unit': 'Unit {n}', 'learn.guide': 'Guide', 'learn.path': 'Unit path', 'learn.continue': 'Continue',
 };
