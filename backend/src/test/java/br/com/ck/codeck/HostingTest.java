@@ -25,6 +25,8 @@ class HostingTest extends IntegrationTest {
             Path d = Files.createTempDirectory("codeck-dist");
             Files.writeString(d.resolve("index.html"), "<!doctype html><title>CodeCK</title>");
             Files.writeString(d.resolve("sw.js"), "// sw");
+            Files.createDirectories(d.resolve("inicio"));
+            Files.writeString(d.resolve("inicio").resolve("index.html"), "<!doctype html><title>CodeCK inicio</title>");
             return d;
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -39,9 +41,11 @@ class HostingTest extends IntegrationTest {
     }
 
     @Test
-    void raizERotasDoAppServemOIndexEOServiceWorker() throws Exception {
-        mvc.perform(get("/")).andExpect(status().isOk()).andExpect(forwardedUrl("/index.html"));
+    void raizServeAApresentacaoERotasDoAppServemOIndexEOServiceWorker() throws Exception {
+        mvc.perform(get("/")).andExpect(status().isOk()).andExpect(forwardedUrl("/inicio/index.html"));
+        assertThat(mvc.perform(get("/inicio/index.html")).andReturn().getResponse().getContentAsString()).contains("CodeCK inicio");
         assertThat(mvc.perform(get("/aprender")).andReturn().getResponse().getContentAsString()).contains("<title>CodeCK</title>");
+        assertThat(mvc.perform(get("/entrar")).andReturn().getResponse().getContentAsString()).contains("<title>CodeCK</title>");
         assertThat(mvc.perform(get("/sw.js")).andReturn().getResponse().getContentAsString()).contains("// sw");
         mvc.perform(get("/api/inexistente")).andExpect(status().is4xxClientError());
     }

@@ -32,7 +32,10 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
         String dist = props.frontendDist();
-        if (dist != null && !dist.isBlank() && Files.isDirectory(Path.of(dist))) registry.addViewController("/").setViewName("forward:/index.html");
+        if (dist == null || dist.isBlank() || !Files.isDirectory(Path.of(dist))) return;
+        // A raiz mostra a página de apresentação estática (frontend/public/inicio); as demais rotas seguem para o app.
+        boolean apresentacao = Files.isRegularFile(Path.of(dist).resolve("inicio").resolve("index.html"));
+        registry.addViewController("/").setViewName(apresentacao ? "forward:/inicio/index.html" : "forward:/index.html");
     }
 
     @Override

@@ -6,7 +6,8 @@ const page = await ctx.newPage();
 const fail = (m) => { console.log('✗ ' + m); process.exitCode = 1; };
 const ok = (m) => console.log('✓ ' + m);
 
-await page.goto(BASE + '/');
+// A raiz é a página de apresentação estática (não registra o service worker); o app começa nas rotas dele.
+await page.goto(BASE + '/catalogo');
 await page.evaluate(() => navigator.serviceWorker.ready);
 await page.reload();
 const controlled = await page.evaluate(() => !!navigator.serviceWorker.controller);

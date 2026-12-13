@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { useAuth, hasRole } from './lib/auth';
@@ -34,6 +34,19 @@ function RequireAuth({ children, roles }: { children: ReactNode; roles?: string[
   return <>{children}</>;
 }
 
+// A raiz é a página de apresentação estática (public/inicio), entregue pelo servidor.
+// Se o app abriu direto na raiz, o servidor não a entregou (ou está offline): fica a versão do próprio app.
+const abriuNaRaiz = typeof window !== 'undefined' && window.location.pathname === '/';
+
+function Inicio() {
+  const { me, loading } = useAuth();
+  const recarregar = !abriuNaRaiz && !loading && !me?.authenticated;
+  useEffect(() => { if (recarregar) window.location.replace('/'); }, [recarregar]);
+  if (abriuNaRaiz) return <Landing />;
+  if (!loading && me?.authenticated) return <Navigate to="/aprender" replace />;
+  return <Loading />;
+}
+
 export function App() {
   const loc = useLocation();
   if (loc.pathname.startsWith('/design-lab/v2')) {
@@ -46,7 +59,7 @@ export function App() {
     <Layout>
       <Suspense fallback={<Loading />}>
         <Routes>
-          <Route path="/" element={<Landing />} />
+          <Route path="/" element={<Inicio />} />
           <Route path="/entrar" element={<Login />} />
           <Route path="/cadastro" element={<Register />} />
           <Route path="/verificar-email" element={<VerifyEmail />} />

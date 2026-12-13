@@ -1,7 +1,7 @@
 const VERSION = '__BUILD_ID__';
 const SHELL = 'codeck-shell-' + VERSION;
 const ASSETS = 'codeck-assets-' + VERSION;
-const PRECACHE = ['/', '/index.html', '/manifest.webmanifest', '/favicon.png', '/brand/codeck-arena.svg', '/brand/zolack-cabeca.svg', '/brand/ck-vinheta.js', '/logo-320.png',
+const PRECACHE = ['/index.html', '/manifest.webmanifest', '/favicon.png', '/brand/codeck-arena.svg', '/brand/zolack-cabeca.svg', '/brand/ck-vinheta.js', '/logo-320.png',
   '/icons/icon-192.png', '/zolack/acenar-parado.png', '/zolack/pensar-parado.png', '/zolack/comemorar-parado.png',
   '/zolack/repouso-parado.png', '/zolack/carinho-parado.png'];
 
@@ -20,6 +20,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') || url.pathname.startsWith('/v3/') || url.pathname.startsWith('/swagger-ui')) return;
   if (req.mode === 'navigate') {
+    // A raiz é a página de apresentação (public/inicio): rede sempre, sem ocupar o lugar do app no cache.
+    if (url.pathname === '/' || url.pathname.startsWith('/inicio/')) {
+      event.respondWith(fetch(req).catch(() => caches.match('/index.html')));
+      return;
+    }
     event.respondWith(fetch(req).then((res) => {
       const copy = res.clone();
       caches.open(SHELL).then((c) => c.put('/index.html', copy));

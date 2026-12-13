@@ -16,11 +16,25 @@ function swVersion() {
   };
 }
 
+// A raiz mostra a página de apresentação estática (public/inicio), como no servidor da API (WebConfig).
+function apresentacaoNaRaiz() {
+  const reescrever = (req: { url?: string; method?: string }, _res: unknown, next: () => void) => {
+    const u = req.url || '';
+    if (req.method === 'GET' && (u === '/' || u.startsWith('/?'))) req.url = '/inicio/index.html' + u.slice(1);
+    next();
+  };
+  return {
+    name: 'codeck-apresentacao',
+    configureServer(server: { middlewares: { use: (fn: typeof reescrever) => void } }) { server.middlewares.use(reescrever); },
+    configurePreviewServer(server: { middlewares: { use: (fn: typeof reescrever) => void } }) { server.middlewares.use(reescrever); },
+  };
+}
+
 const apiPort = process.env.CODECK_PORT || '8080';
 const target = `http://127.0.0.1:${apiPort}`;
 
 export default defineConfig({
-  plugins: [react(), swVersion()],
+  plugins: [react(), swVersion(), apresentacaoNaRaiz()],
   server: {
     host: '127.0.0.1',
     port: 5173,

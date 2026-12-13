@@ -89,13 +89,17 @@ const page = await ctx.newPage();
 const consoleErrors = [];
 page.on('pageerror', (e) => consoleErrors.push(e.message));
 
-await step('Landing com logo, Zolack e link de pular conteúdo', async () => {
+await step('Página de apresentação com Zolack, link de pular conteúdo e botões de conta', async () => {
   await page.goto(BASE + '/');
-  await page.getByRole('heading', { name: /Aprenda, treine e revise/ }).waitFor();
+  await page.getByRole('heading', { level: 1, name: /Compile/ }).waitFor();
   await page.keyboard.press('Tab');
   const focused = await page.evaluate(() => document.activeElement?.className);
-  if (!String(focused).includes('skip-link')) throw new Error('primeiro Tab não foca o link de pular: ' + focused);
+  if (!String(focused).includes('pular')) throw new Error('primeiro Tab não foca o link de pular: ' + focused);
   if (!(await page.locator('img[alt*="Zolack"]').count())) throw new Error('Zolack ausente');
+  for (const [nome, rota] of [['Entrar', '/entrar'], ['Criar conta grátis', '/cadastro'], ['Experimentar uma aula sem conta', '/aulas/html-estrutura']]) {
+    const href = await page.getByRole('link', { name: nome, exact: true }).first().getAttribute('href');
+    if (href !== rota) throw new Error(`${nome} aponta para ${href}`);
+  }
   await shot(page, '01-landing-desktop');
 });
 
@@ -369,11 +373,18 @@ await mctx.close();
 const rctx = await browser.newContext({ reducedMotion: 'reduce', locale: 'pt-BR' });
 const rp = await rctx.newPage();
 await step('prefers-reduced-motion usa o quadro parado do próprio GIF do Zolack', async () => {
-  await rp.goto(BASE + '/');
+  // A raiz agora é a página de apresentação estática; o Zolack acenando do app fica na verificação de e-mail,
+  // mantida em espera aqui para a imagem não sumir antes da conferência.
+  await rp.route('**/api/auth/verify-email', () => {});
+  await rp.goto(BASE + '/verificar-email?token=e2e');
   const img = rp.locator('img[alt*="Zolack"]').first();
   await img.evaluate((i) => i.complete || new Promise((r) => i.addEventListener('load', r, { once: true })));
   const src = await img.evaluate((i) => i.currentSrc || i.src);
   if (!/\/zolack\/acenar-parado\.png$/.test(new URL(src).pathname)) throw new Error('src=' + src);
+  await rp.unroute('**/api/auth/verify-email');
+  // e a apresentação, com movimento reduzido, não roda a abertura
+  await rp.goto(BASE + '/');
+  if (await rp.locator('html.com-intro .intro').isVisible()) throw new Error('abertura com movimento reduzido');
 });
 await rctx.close();
 await browser.close();

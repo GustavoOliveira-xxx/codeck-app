@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="pt-BR" class="sem-gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeCK · Compile o seu herói</title>
+<meta name="description" content="CodeCK, da Conscious Knowledge: aprenda, treine e revise programação em sessões curtas, no celular e no computador. Gratuito, com Laboratório e executor isolado para 8 linguagens.">
+<meta name="theme-color" content="#12051c">
+<link rel="icon" type="image/svg+xml" href="/brand/zolack-cabeca.svg">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="CodeCK">
+<meta property="og:title" content="CodeCK · Compile o seu herói">
+<meta property="og:description" content="Aprenda, treine e revise programação em sessões curtas, no celular e no computador. Gratuito, da Conscious Knowledge.">
+<meta property="og:image" content="/inicio/compartilhar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Zolack, o robô roxo e dourado do CodeCK, ao lado do título Compile o seu herói">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function(){try{var m=JSON.parse(localStorage.getItem("codeck.me")||"null");if(m&&m.authenticated)fetch("/api/auth/me",{credentials:"same-origin"}).then(function(r){return r.ok?r.json():null}).then(function(r){if(r&&r.authenticated)location.replace("/aprender")}).catch(function(){})}catch(e){}})()</script>
+<link rel="preload" href="/inicio/fontes/syne-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/inicio/fontes/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/inicio/estilo.css">
+<script>(function(){var h=document.documentElement;h.classList.add("js");try{if(!sessionStorage.getItem("codeck-intro")){h.classList.add("com-intro");sessionStorage.setItem("codeck-intro","1")}}catch(e){h.classList.add("com-intro")}setTimeout(function(){var i=document.getElementById("intro");if(i&&!window.__codeckOk)i.classList.add("saiu")},2500)})()</script>
+<script type="importmap">{"imports":{"three":"/inicio/vendor/three/three.module.js","three/addons/":"/inicio/vendor/three/addons/"}}</script>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<canvas id="arena" aria-hidden="true"></canvas>
+<div class="crt" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"><span class="cursor-mira"></span><span class="cursor-anel"></span></div>
+
+<!-- Intro: o terminal compila o herói -->
+<div class="intro" id="intro">
+  <div class="intro-term">
+    <div class="intro-barra"><i></i><i></i><i></i><span>zolack@codeck: ~/arena</span></div>
+    <pre class="intro-linhas" aria-hidden="true"><span class="intro-cmd"><b class="prompt">$</b> <span id="intro-digitado"></span><span class="caret"></span></span>
+<span id="intro-log"></span></pre>
+    <div class="intro-progresso" aria-hidden="true">
+      <div class="intro-trilho"><i id="intro-barra"></i></div>
+      <span id="intro-pct">000%</span>
+    </div>
+  </div>
+  <button type="button" class="intro-pular" id="intro-pular">Pular intro <kbd>Esc</kbd></button>
+  <p class="intro-status" role="status">Carregando o CodeCK</p>
+</div>
+
+<header class="topo" id="cabecalho">
+  <a class="marca" href="#topo" aria-label="CodeCK, voltar ao início">
+    <img src="/logo-320.png" alt="" width="44" height="46">
+    <span class="marca-nome">Code<b>CK</b></span>
+  </a>
+  <nav class="topo-nav" id="topo-nav" aria-label="Seções da página">
+    <a href="#linguagens">Linguagens</a>
+    <a href="#aprender">Aprender</a>
+    <a href="#praticar">Praticar</a>
+    <a href="#laboratorio">Laboratório</a>
+    <a href="#progresso">Progresso</a>
+  </nav>
+  <div class="topo-acoes">
+    <a class="btn btn-linha btn-peq magnetico" href="/entrar">Entrar</a>
+    <a class="btn btn-ouro btn-peq magnetico so-pc" href="/cadastro"><span>Criar conta</span></a>
+    <button type="button" class="menu-bt" id="menu-bt" aria-expanded="false" aria-controls="topo-nav"><span class="sr">Abrir menu</span><i></i><i></i></button>
+  </div>
+</header>
+
+<main id="conteudo" tabindex="-1">
+
+  <!-- HERÓI -->
+  <section class="hero" id="topo" data-cena="hero" data-anim="aceno" aria-labelledby="hero-titulo">
+    <div class="hud-cantos" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="hero-texto">
+      <p class="hud-linha"><span class="led"></span><span>PLAYER 1</span><span class="sep">/</span><span data-scramble="ZOLACK ONLINE">ZOLACK ONLINE</span></p>
+      <h1 class="hero-titulo" id="hero-titulo"><span class="ht-l1">Compile</span> <span class="ht-l2">o seu <em>herói.</em></span></h1>
+      <p class="hero-sub">Aprenda, treine e revise programação em sessões curtas, no celular e no computador. Gratuito, da Conscious Knowledge.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-ouro btn-grande magnetico" href="/cadastro"><span>Criar conta grátis</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-linha btn-grande magnetico" href="/aulas/html-estrutura"><span>Experimentar uma aula sem conta</span></a>
+      </div>
+      <ul class="hero-hud" aria-label="CodeCK em números do próprio produto">
+        <li><b>8</b><span>linguagens no executor</span></li>
+        <li><b>11</b><span>tecnologias no catálogo</span></li>
+        <li><b>4</b><span>áreas: Aprender, Praticar, Laboratório e Perfil</span></li>
+      </ul>
+    </div>
+    <div class="palco palco-hero" data-palco>
+      <img class="palco-reserva" src="/inicio/modelos/zolack-poster.webp" alt="Zolack, o robô roxo e dourado mascote do CodeCK" width="600" height="600">
+      <div class="palco-tag" aria-hidden="true"><span>ZOLACK.GLB</span><span data-anim-nome>aceno()</span></div>
+    </div>
+    <a class="rolar" href="#linguagens"><span>Role para compilar</span><i aria-hidden="true"></i></a>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee" aria-hidden="true">
+    <div class="mq-faixa mq-a"><div class="mq-trilho">
+      <span>JAVA</span><i>{}</i><span>C</span><i>;</i><span>C++</span><i>::</i><span>C#</span><i>=&gt;</i><span>PYTHON</span><i>#</i><span>JAVASCRIPT</span><i>()</i><span>TYPESCRIPT</span><i>&lt;T&gt;</i><span>SQL</span><i>*</i>
+    </div></div>
+    <div class="mq-faixa mq-b"><div class="mq-trilho">
+      <span>System.out.println("ola")</span><span>printf("%d\n", xp);</span><span>std::cout &lt;&lt; combo;</span><span>Console.WriteLine(fase);</span><span>print(f"{xp} XP")</span><span>console.log(ofensiva)</span><span>let fase: number = 1</span><span>SELECT nome FROM trilhas;</span>
+    </div></div>
+  </div>
+
+  <!-- 01 LINGUAGENS: chuva de código que vira blocos -->
+  <section class="sec sec-ling" id="linguagens" data-cena="ling" data-anim="varredura" aria-labelledby="ling-titulo">
+    <div class="ling-pin">
+      <div class="ling-texto">
+        <p class="rotulo"><span>01</span> chuva de código</p>
+        <h2 id="ling-titulo">Oito linguagens caem do céu. <span class="realce">Todas compilam.</span></h2>
+        <p>Java, C, C++, C#, Python, JavaScript, TypeScript e SQL rodam no executor isolado do CodeCK. O catálogo soma 11 tecnologias, com HTML, CSS e Git, e Java é o percurso mais profundo.</p>
+        <p class="ling-contador" aria-hidden="true"><span>blocos compilados</span><b id="ling-n">0</b><span>/ 8</span></p>
+      </div>
+      <ul class="ling-blocos" data-blocos aria-label="Linguagens do executor">
+        <li class="bloco" style="--c:#ff8a3d"><b>Java 21</b><small>javac + java</small></li>
+        <li class="bloco" style="--c:#7fb4ff"><b>C</b><small>gcc, C17</small></li>
+        <li class="bloco" style="--c:#4dd6ff"><b>C++</b><small>g++, C++20</small></li>
+        <li class="bloco" style="--c:#c77dff"><b>C# 12</b><small>.NET 8</small></li>
+        <li class="bloco" style="--c:#ffd54a"><b>Python</b><small>3.12</small></li>
+        <li class="bloco" style="--c:#f5e663"><b>JavaScript</b><small>Node 22 ou navegador</small></li>
+        <li class="bloco" style="--c:#3d9bff"><b>TypeScript</b><small>node, tipos removidos</small></li>
+        <li class="bloco" style="--c:#3dff8b"><b>SQL</b><small>SQLite</small></li>
+      </ul>
+      <div class="palco palco-ling" data-palco><img class="palco-reserva" src="/inicio/modelos/zolack-poster.webp" alt="" width="600" height="600" loading="lazy"></div>
+    </div>
+  </section>
+
+  <!-- 02 APRENDER -->
+  <section class="sec sec-aprender" id="aprender" data-cena="aprender" data-anim="pista" aria-labelledby="aprender-titulo">
+    <div class="sec-grade">
+      <div class="sec-texto">
+        <p class="rotulo"><span>02</span> Aprender</p>
+        <h2 id="aprender-titulo" class="titulo-split">Uma trilha de fases, não uma apostila.</h2>
+        <p class="lead">Microaulas com exemplo e prática, e feedback que explica o raciocínio. Travou? Peça outra explicação e siga em frente.</p>
+        <div class="mapa-caixa">
+        <svg class="mapa-linha" viewBox="0 0 4 600" preserveAspectRatio="none" aria-hidden="true"><path d="M2 0 V600"/></svg>
+        <ol class="mapa" aria-label="Como o percurso funciona">
+          <li><span class="mapa-no">1</span><div><h3>Diagnóstico</h3><p>8 questões adaptativas de lógica. A dificuldade se ajusta às suas respostas, e dá para pular e retomar depois.</p></div></li>
+          <li><span class="mapa-no">2</span><div><h3>Trilha</h3><p>Cursos em sequência, etapa por etapa, no seu ritmo.</p></div></li>
+          <li><span class="mapa-no">3</span><div><h3>Microaula</h3><p>A explicação, os exemplos e os exercícios, nessa ordem.</p></div></li>
+          <li><span class="mapa-no">4</span><div><h3>Desafio do módulo</h3><p>Já domina? Passe no desafio para liberar o módulo e pular o que já sabe.</p></div></li>
+          <li><span class="mapa-no mapa-boss">5</span><div><h3>Avaliação final</h3><p>Aprovado nas atividades obrigatórias e na avaliação final, você emite o certificado.</p></div></li>
+        </ol>
+        </div>
+      </div>
+      <div class="palco palco-lado" data-palco><img class="palco-reserva" src="/inicio/modelos/zolack-poster.webp" alt="" width="600" height="600" loading="lazy"></div>
+    </div>
+    <div class="cartas">
+      <article class="carta" style="--c:#a308c8"><span class="carta-ico" aria-hidden="true">?!</span><h3>Feedback com o porquê</h3><p>Errou? A correção mostra a resposta esperada e explica o raciocínio.</p></article>
+      <article class="carta" style="--c:#f5b829"><span class="carta-ico" aria-hidden="true">&#8635;</span><h3>Revisão espaçada</h3><p>O que foi difícil volta na hora certa, com uma questão equivalente.</p></article>
+      <article class="carta" style="--c:#3dff8b"><span class="carta-ico" aria-hidden="true">&#8800;</span><h3>Nada de repetir</h3><p>Os exercícios não se repetem. Para treinar o mesmo tema, o Praticar traz exercícios novos.</p></article>
+      <article class="carta" style="--c:#4dd6ff"><span class="carta-ico" aria-hidden="true">&#8677;</span><h3>Sem teclado agora?</h3><p>Toque em "Não posso programar agora": o código pausa por 1 hora e entra uma atividade equivalente.</p></article>
+    </div>
+  </section>
+
+  <!-- 03 PRATICAR: mini exercício de verdade -->
+  <section class="sec sec-praticar" id="praticar" data-cena="praticar" data-anim="compilar" aria-labelledby="praticar-titulo">
+    <div class="sec-grade sec-grade-inv">
+      <div class="palco palco-lado" data-palco><img class="palco-reserva" src="/inicio/modelos/zolack-poster.webp" alt="" width="600" height="600" loading="lazy"></div>
+      <div class="sec-texto">
+        <p class="rotulo"><span>03</span> Praticar</p>
+        <h2 id="praticar-titulo" class="titulo-split">Complete a linha. Ganhe o combo.</h2>
+        <p class="lead">No Praticar você escolhe Treinar, Revisar ou Debug. Teste aqui uma rodada de demonstração: arraste a peça para a lacuna ou toque nela.</p>
+
+        <div class="jogo" id="jogo" aria-labelledby="jogo-rotulo">
+          <div class="jogo-hud">
+            <span class="jogo-rotulo" id="jogo-rotulo">Exercício <b id="jogo-n">1</b> de <b id="jogo-total">4</b></span>
+            <span class="jogo-lang" id="jogo-lang">Python</span>
+            <span class="jogo-combo" id="jogo-combo" aria-label="Combo">x1</span>
+          </div>
+          <div class="jogo-xp" aria-hidden="true"><i id="jogo-xpbar"></i><span><b id="jogo-xp">0</b> XP</span></div>
+          <div class="jogo-palco" id="jogo-palco">
+            <pre class="jogo-codigo" id="jogo-codigo"></pre>
+            <p class="jogo-saida" id="jogo-saida"></p>
+            <div class="jogo-pecas" id="jogo-pecas" role="group" aria-label="Peças para a lacuna"></div>
+          </div>
+          <p class="jogo-feedback" id="jogo-feedback" aria-live="polite"></p>
+          <div class="jogo-acoes">
+            <button type="button" class="btn btn-fantasma btn-peq" id="jogo-pular">Não posso programar agora</button>
+            <button type="button" class="btn btn-ouro btn-peq magnetico" id="jogo-prox" hidden><span>Próximo</span></button>
+          </div>
+          <p class="nota">Rodada de demonstração. Os pontos e o combo desta página são ilustrativos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 LABORATÓRIO -->
+  <section class="sec sec-lab" id="laboratorio" data-cena="lab" data-anim="raio" aria-labelledby="lab-titulo">
+    <div class="sec-grade">
+      <div class="sec-texto">
+        <p class="rotulo"><span>04</span> Laboratório</p>
+        <h2 id="lab-titulo" class="titulo-split">Escreva. Execute. Veja o raio sair.</h2>
+        <p class="lead">No Laboratório você roda código livre. JavaScript, SQL e HTML/CSS rodam no próprio navegador; as linguagens compiladas vão para o executor isolado.</p>
+        <div class="editor" id="editor">
+          <div class="ed-barra">
+            <i></i><i></i><i></i>
+            <div class="ed-abas" role="group" aria-label="Escolha a linguagem do exemplo" id="ed-abas"></div>
+          </div>
+          <pre class="ed-codigo" id="ed-codigo" aria-label="Código de exemplo"></pre>
+          <div class="ed-rodape">
+            <span class="ed-onde" id="ed-onde">Roda no seu navegador</span>
+            <button type="button" class="btn btn-verde btn-peq magnetico" id="ed-executar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg><span>Executar</span></button>
+          </div>
+          <div class="ed-saida" aria-live="polite"><span class="ed-saida-rot">Saída</span><pre id="ed-saida"></pre></div>
+        </div>
+        <p class="nota">Editor ilustrativo: nesta página a saída é uma encenação, o código não é executado.</p>
+      </div>
+      <div class="palco palco-lado" data-palco><img class="palco-reserva" src="/inicio/modelos/zolack-poster.webp" alt="" width="600" height="600" loading="lazy"></div>
+    </div>
+  </section>
+
+  <!-- 05 EXECUTOR ISOLADO -->
+  <section class="sec sec-exec" id="executor" data-cena="exec" data-anim="escudo" aria-labelledby="exec-titulo">
+    <div class="exec-topo">
+      <p class="rotulo"><span>05</span> executor isolado</p>
+      <h2 id="exec-titulo" class="titulo-split">Seu código roda atrás de um escudo.</h2>
+      <p class="lead">A API nunca executa código de estudante. Cada execução vai para um processo separado e descartável, sem acesso ao banco nem às credenciais do app.</p>
+    </div>
+    <div class="exec-grade">
+      <ul class="limites limites-a">
+        <li><span>Rede</span><b>desligada</b><code>--network none</code></li>
+        <li><span>Disco</span><b>somente leitura</b><code>/tmp em memória</code></li>
+        <li><span>Usuário</span><b>nobody</b><code>--cap-drop ALL</code></li>
+        <li><span>Memória</span><b>256 MB</b><code>sem swap</code></li>
+      </ul>
+      <div class="palco palco-exec" data-palco><img class="palco-reserva" src="/inicio/modelos/zolack-poster.webp" alt="" width="600" height="600" loading="lazy"></div>
+      <ul class="limites limites-b">
+        <li><span>CPU</span><b>1 núcleo</b><code>por execução</code></li>
+        <li><span>Processos</span><b>até 64</b><code>--pids-limit</code></li>
+        <li><span>Tempo</span><b>3 a 5 s</b><code>por linguagem</code></li>
+        <li><span>Saída</span><b>64 KB</b><code>stdout e stderr</code></li>
+      </ul>
+    </div>
+    <div class="exec-status" aria-label="Resultados possíveis de uma execução">
+      <span class="st st-ok">OK</span><span class="st">COMPILE_ERROR</span><span class="st">RUNTIME_ERROR</span><span class="st">TIMEOUT</span><span class="st">OUTPUT_LIMIT</span>
+    </div>
+    <p class="exec-nota">Executor fora do ar? A aula oferece uma atividade equivalente, que também cumpre o requisito.</p>
+  </section>
+
+  <!-- 06 PROGRESSO -->
+  <section class="sec sec-prog" id="progresso" data-cena="prog" data-anim="marco" aria-labelledby="prog-titulo">
+    <div class="sec-grade sec-grade-inv">
+      <div class="palco palco-lado" data-palco><img class="palco-reserva" src="/inicio/modelos/zolack-poster.webp" alt="" width="600" height="600" loading="lazy"></div>
+      <div class="sec-texto">
+        <p class="rotulo"><span>06</span> Perfil e progresso</p>
+        <h2 id="prog-titulo" class="titulo-split">Cada dia de estudo acende um marco.</h2>
+        <p class="lead">XP, ofensiva diária, proteções, conquistas e certificados. No Perfil você vê as competências fortes, as que estão em desenvolvimento e as revisões dos próximos 7 dias.</p>
+        <div class="painel" id="painel">
+          <div class="painel-xp">
+            <span class="painel-rot">XP total</span>
+            <b class="painel-num"><span id="xp-num">0</span><small>XP</small></b>
+            <div class="painel-barra" aria-hidden="true"><i id="xp-barra"></i></div>
+          </div>
+          <div class="painel-ofensiva">
+            <span class="painel-rot">Ofensiva</span>
+            <b class="painel-num"><span id="of-num">0</span><small>dias</small></b>
+            <ol class="semana" aria-label="Sete dias de exemplo">
+              <li><i></i><span>S</span></li><li><i></i><span>T</span></li><li><i></i><span>Q</span></li><li><i></i><span>Q</span></li><li class="protegido"><i></i><span>S</span></li><li><i></i><span>S</span></li><li><i></i><span>D</span></li>
+            </ol>
+          </div>
+          <div class="painel-prot">
+            <span class="painel-rot">Proteções</span>
+            <div class="escudos" aria-hidden="true"><i></i><i></i></div>
+            <p>Um dia sem estudo? Uma proteção cobre o dia e a sequência continua. Você ganha uma a cada 7 dias estudados, até 2.</p>
+          </div>
+          <ul class="conquistas" aria-label="Algumas conquistas">
+            <li><b>7</b><span>Ofensiva de 7 dias</span></li>
+            <li><b>30</b><span>Ofensiva de 30 dias</span></li>
+            <li><b>10</b><span>10 revisões certas</span></li>
+            <li><b>50</b><span>50 exercícios</span></li>
+            <li><b>&#10003;</b><span>Curso concluído</span></li>
+            <li><b>&#9733;</b><span>Primeiro certificado</span></li>
+          </ul>
+        </div>
+        <p class="nota">Valores de exemplo, só para ilustrar o painel.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 CHAMADA FINAL -->
+  <section class="sec sec-final" id="comecar" data-cena="final" data-anim="deploy" aria-labelledby="final-titulo">
+    <div class="final-texto">
+      <p class="rotulo rotulo-centro"><span>07</span> deploy</p>
+      <h2 id="final-titulo" class="glitch" data-text="Pronto para o deploy?">Pronto para o deploy?</h2>
+      <p class="lead">Crie a conta grátis, faça o diagnóstico (ou pule) e comece a primeira sessão curta de hoje.</p>
+      <div class="final-ctas">
+        <a class="btn btn-ouro btn-grande magnetico" href="/cadastro"><span>Criar conta grátis</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-linha btn-grande magnetico" href="/aulas/html-estrutura"><span>Experimentar uma aula</span></a>
+        <a class="btn btn-fantasma btn-grande magnetico" href="/entrar"><span>Já tenho conta</span></a>
+      </div>
+    </div>
+    <div class="palco palco-final" data-palco><img class="palco-reserva" src="/inicio/modelos/zolack-poster.webp" alt="" width="600" height="600" loading="lazy"></div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="rodape-marca">
+    <img src="/logo-320.png" alt="CodeCK" width="72" height="75" loading="lazy">
+    <div>
+      <p class="rodape-assina">Um produto CK Group · Conscious Knowledge</p>
+      <p class="rodape-sub">Aprender, Praticar, Laboratório e Perfil. Gratuito, no celular e no computador.</p>
+    </div>
+  </div>
+  <p class="rodape-term" aria-hidden="true"><span>$</span> codeck exit <span class="caret"></span></p>
+</footer>
+
+<script src="/inicio/vendor/gsap/gsap.min.js"></script>
+<script src="/inicio/vendor/gsap/ScrollTrigger.min.js"></script>
+<script src="/inicio/vendor/gsap/SplitText.min.js"></script>
+<script src="/inicio/vendor/gsap/ScrambleTextPlugin.min.js"></script>
+<script src="/inicio/vendor/gsap/Draggable.min.js"></script>
+<script src="/inicio/vendor/gsap/DrawSVGPlugin.min.js"></script>
+<script type="module" src="/inicio/main.js"></script>
+</body>
+</html>
